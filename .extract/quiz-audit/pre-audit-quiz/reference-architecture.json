@@ -1,0 +1,105 @@
+{
+  "sectionId": "reference-architecture",
+  "questions": [
+    {
+      "id": "reference-architecture-q01",
+      "sectionId": "reference-architecture",
+      "topic": "Opening a design round",
+      "type": "application",
+      "difficulty": 1,
+      "stem": "A system design round has just begun and the prompt is broad. How should the candidate use the enterprise GenAI platform reference architecture?",
+      "options": [
+        "Sketch only the layer you know best, then defend it in full detail",
+        "Hold the picture back until the interviewer asks for an architecture",
+        "Sketch the whole picture early, then go deep on the layer under test",
+        "Sketch the whole picture, then cover every layer in the same depth"
+      ],
+      "answerIndex": 2,
+      "explanation": "The picture is drawn in the first 10 minutes of a design round to frame the whole system, and the discussion then zooms into the layer the question is really about. Covering every layer in the same depth uses the picture but never reaches the layer being tested.",
+      "source": {
+        "page": 25,
+        "quote": "Memorise this picture and draw it in the first 10 minutes of any design round, then zoom into the layer the question is really about."
+      }
+    },
+    {
+      "id": "reference-architecture-q02",
+      "sectionId": "reference-architecture",
+      "topic": "AI gateway role",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "Four product teams each call model providers directly with their own keys. Finance cannot attribute spend, quotas are missing, and every team has built different safety filters. Which element of an enterprise GenAI platform addresses all three?",
+      "options": [
+        "The orchestration layer's step and cost budgets",
+        "The observability stack's cost and latency traces",
+        "The governance function's model registry",
+        "The shared AI gateway and policy layer"
+      ],
+      "answerIndex": 3,
+      "explanation": "The gateway is the one place where routing, quotas, guardrails and cost tagging live for every team, so it fixes attribution, limits and uneven filters together. Observability would show cost after the fact, but it neither enforces quotas nor applies guardrails.",
+      "source": {
+        "page": 26,
+        "quote": "The gateway is highlighted because it is where routing, quotas, guardrails and cost tagging live for every team"
+      }
+    },
+    {
+      "id": "reference-architecture-q03",
+      "sectionId": "reference-architecture",
+      "topic": "Missing gateway",
+      "type": "scenario",
+      "difficulty": 3,
+      "stem": "For a small single-team internal tool, a candidate decides to leave the AI gateway out of the design. What is the sound way to handle that choice in the interview?",
+      "options": [
+        "Say nothing, since a gateway only matters once several teams share models",
+        "Raise the omission and justify it, since interviewers will ask why",
+        "Move quotas and guardrails into the system prompt of the tool instead",
+        "Drop the cost tagging as well, since one team needs no attribution"
+      ],
+      "answerIndex": 1,
+      "explanation": "A design with no gateway prompts the question why, because routing, quotas, guardrails and cost tagging normally live there, so the candidate should name the omission and defend it. Staying silent assumes the single-team case speaks for itself, which is the very reasoning interviewers will want spelled out.",
+      "source": {
+        "page": 26,
+        "quote": "if a design has no gateway, interviewers will ask why"
+      }
+    },
+    {
+      "id": "reference-architecture-q04",
+      "sectionId": "reference-architecture",
+      "topic": "Layer mapping check",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "With five minutes left, a candidate has covered channels, gateway, orchestration, retrieval, models and data pipelines for a case study. Mapping the design onto the reference architecture's layers is meant to catch which omission?",
+      "options": [
+        "Evaluation, observability and governance",
+        "Model routing, failover and caching",
+        "Chunking, embedding and reranking",
+        "Prompt registry, memory and checkpoints"
+      ],
+      "answerIndex": 0,
+      "explanation": "The mapping exercise exists to make sure evaluation, observability and governance have not been skipped; they cut across every layer and are easy to forget once the request path is drawn. Routing, failover and caching sit inside the gateway, which this candidate has already covered.",
+      "source": {
+        "page": 26,
+        "quote": "Map any case study onto these layers to make sure you have not skipped evaluation, observability or governance."
+      }
+    },
+    {
+      "id": "reference-architecture-q05",
+      "sectionId": "reference-architecture",
+      "topic": "Platform structure",
+      "type": "recall",
+      "difficulty": 1,
+      "stem": "How is the enterprise GenAI platform reference architecture organised?",
+      "options": [
+        "Three tiers: presentation, business logic and data",
+        "Six layers, with governance as the bottom layer",
+        "Five layers plus a set of cross-cutting concerns",
+        "Four layers plus a separate security perimeter"
+      ],
+      "answerIndex": 2,
+      "explanation": "The picture has five layers (channels, gateway, orchestration, capabilities and data foundation) plus cross-cutting concerns wired into every layer. Governance is one of those cross-cutting concerns, alongside evaluation and observability, not a layer at the bottom.",
+      "source": {
+        "page": 26,
+        "quote": "Enterprise GenAI platform · 5 layers + cross-cutting concerns"
+      }
+    }
+  ]
+}

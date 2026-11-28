@@ -1,0 +1,120 @@
+{
+  "id": "module-02",
+  "kind": "module",
+  "number": 2,
+  "title": "LLM fundamentals and model selection",
+  "pages": [5, 7],
+  "summary": "This is the round where interviewers check you understand what is happening under the API. You should be able to explain a transformer in 2 minutes and pick a model for a use case with numbers.",
+  "blocks": [
+    { "type": "heading", "text": "Key concepts" },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Tokenisation (BPE and similar subword algorithms, via libraries such as SentencePiece): cost and context limits are in tokens; non-English text such as Hindi or Bengali costs noticeably more tokens than English, so measure it on the target model.",
+        "Transformer: self-attention (Q, K, V), multi-head attention, positional encoding (RoPE), feed-forward layers, residuals, layer norm. Attention cost grows quadratically with sequence length.",
+        "Training stages: pre-training (next-token prediction) → supervised fine-tuning (instruction following) → preference tuning (RLHF, DPO, constitutional methods).",
+        "Inference: prefill (process prompt, compute-bound) vs decode (one token at a time, memory-bandwidth-bound); KV cache; time to first token (TTFT) vs tokens per second.",
+        "Sampling: temperature, top-p, top-k; temperature 0 is not fully deterministic across hardware/batches.",
+        "Context window vs effective context: long-context models still lose recall in the middle (\"lost in the middle\"); test retrieval at your real lengths.",
+        "Reasoning / thinking models: spend extra test-time compute; better on multi-step problems, slower and pricier; control with an effort or thinking-level setting and a cap on output tokens.",
+        "Structured output: JSON mode, schema-constrained decoding, function/tool calling.",
+        "Mixture-of-Experts (MoE): many parameters, few active per token; cheaper inference per quality point.",
+        "Multimodal: vision, audio, document understanding; OCR-free PDF parsing.",
+        "Hallucination: causes (training gaps, decoding, missing grounding) and mitigations (RAG, citations, verification, abstain option)."
+      ]
+    },
+    {
+      "type": "callout",
+      "label": "Model selection framework",
+      "text": "— score candidates on: task quality on YOUR eval set, latency (TTFT, p95), cost per 1K requests, context length, tool-use reliability, data residency and deployment (API, VPC, on-prem), licence, and vendor risk."
+    },
+    { "type": "heading", "text": "Design patterns" },
+    {
+      "type": "patterns",
+      "rows": [
+        {
+          "pattern": "Model router / cascade",
+          "useWhen": "Mixed-difficulty traffic",
+          "tradeOff": "Big cost savings (measure them on your own traffic mix); router itself can misroute"
+        },
+        {
+          "pattern": "Small model + large fallback",
+          "useWhen": "Most requests are easy",
+          "tradeOff": "Low average cost; needs confidence signal"
+        },
+        {
+          "pattern": "Model abstraction layer (gateway)",
+          "useWhen": "Multi-vendor or fast-moving market",
+          "tradeOff": "Avoids lock-in; lowest-common-denominator features"
+        },
+        {
+          "pattern": "Open-weight self-hosting",
+          "useWhen": "Data residency, high steady volume, customisation",
+          "tradeOff": "Control and unit cost; you own GPUs, ops, upgrades"
+        },
+        {
+          "pattern": "Structured output contract",
+          "useWhen": "LLM output feeds code",
+          "tradeOff": "Reliable parsing; schema limits, and values still need validating"
+        },
+        {
+          "pattern": "Reasoning model for planning, fast model for execution",
+          "useWhen": "Agents with plan + many steps",
+          "tradeOff": "Quality where it matters; two models to manage"
+        }
+      ]
+    },
+    { "type": "heading", "text": "Interview questions" },
+    {
+      "type": "questions",
+      "items": [
+        {
+          "id": "module-02-iq01",
+          "question": "Explain self-attention to a product manager, then to an engineer.",
+          "pointer": "Each token weighs every other token to build context; Q·K similarity, softmax, weighted sum of V; quadratic cost."
+        },
+        {
+          "id": "module-02-iq02",
+          "question": "What is the KV cache and why does it matter for cost?",
+          "pointer": "Stores keys/values of past tokens so decode doesn't recompute; grows with batch size and context, on top of the fixed weights; drives batching limits and prompt-caching discounts."
+        },
+        {
+          "id": "module-02-iq03",
+          "question": "TTFT vs throughput: which do you optimise for a chat app vs a batch summariser?",
+          "pointer": "Chat: TTFT and streaming; batch: throughput and cost, use batch APIs."
+        },
+        {
+          "id": "module-02-iq04",
+          "question": "How do you choose between a frontier API model and a self-hosted open-weight model?",
+          "pointer": "Quality gap on your evals, volume and break-even, data residency, team ops capacity, latency, licence. Show a break-even calculation."
+        },
+        {
+          "id": "module-02-iq05",
+          "question": "Why does temperature 0 still give different outputs?",
+          "pointer": "Floating-point non-associativity, triggered by batch composition and hardware; validate every output and make downstream actions idempotent instead of expecting identical text."
+        },
+        {
+          "id": "module-02-iq06",
+          "question": "When would you use a reasoning model?",
+          "pointer": "Multi-step logic, planning, code, math; not for simple extraction or latency-critical chat."
+        },
+        {
+          "id": "module-02-iq07",
+          "question": "A model works in English but fails for Hindi users. What do you check?",
+          "pointer": "Tokenisation cost, eval set coverage, multilingual embeddings, translation pipeline vs native multilingual model."
+        },
+        {
+          "id": "module-02-iq08",
+          "question": "How do you reduce hallucinations without RAG?",
+          "pointer": "Constrain task, ask for abstention, self-consistency, verification step, lower temperature, structured output, citations to provided text."
+        },
+        {
+          "id": "module-02-iq09",
+          "question": "1M-token context exists, so why do we need RAG?",
+          "pointer": "Cost per call, latency, lost-in-the-middle, access control per document, freshness, auditability."
+        }
+      ]
+    }
+  ]
+}

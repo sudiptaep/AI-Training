@@ -1,0 +1,514 @@
+{
+  "sectionId": "module-05",
+  "topics": [
+    {
+      "id": "module-05-t01",
+      "title": "Workflow vs agent",
+      "covers": ["Workflow vs agent"],
+      "explanation": "A workflow is a fixed code path with LLM steps in it. An agent lets the model choose the next action in a loop, which costs more, runs slower and is harder to test.",
+      "takeaway": "If I can draw the flowchart it is a workflow; agents are for paths that truly cannot be known in advance.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "task", "label": "Task", "kind": "client" },
+          { "id": "choice", "label": "Path known up front?", "kind": "decision", "note": "can you draw the flowchart?" },
+          { "id": "workflow", "label": "Workflow", "kind": "service", "note": "code fixes the order" },
+          { "id": "llm", "label": "LLM step", "kind": "model", "note": "extract, classify, draft" },
+          { "id": "agent", "label": "Agent", "kind": "model", "note": "model picks next action" },
+          { "id": "tools", "label": "Tools", "kind": "tool" },
+          { "id": "result", "label": "Result", "kind": "data" }
+        ],
+        "edges": [
+          { "from": "task", "to": "choice" },
+          { "from": "choice", "to": "workflow", "label": "yes" },
+          { "from": "choice", "to": "agent", "label": "no" },
+          { "from": "workflow", "to": "llm", "label": "calls" },
+          { "from": "agent", "to": "tools", "label": "loop" },
+          { "from": "workflow", "to": "result" },
+          { "from": "agent", "to": "result" }
+        ]
+      },
+      "scenario": {
+        "title": "The claims agent that skipped a check",
+        "setting": "An insurer handles 6,000 motor claims a day. Its first build sends every claim to an agent that decides for itself what to do next.",
+        "steps": [
+          { "nodes": ["task", "agent", "tools"], "text": "Every claim goes to the agent. It takes about 9 model calls and 40 seconds, and in 4% of runs it skips the policy check.", "mood": "problem" },
+          { "nodes": ["choice"], "text": "The architect asks: can we draw the flowchart? For 95% of claims, yes: extract fields, check the policy, compute the payout, draft the letter." },
+          { "nodes": ["workflow", "llm"], "text": "Those claims move to a workflow. Code fixes the order and runs the policy check; an LLM only extracts fields and drafts the letter.", "mood": "fix" },
+          { "nodes": ["choice", "agent", "tools"], "text": "The other 5%, such as claims with a third party or a police report, go to the agent. It picks its own tools, but code still runs the policy check before any payout." },
+          { "nodes": ["result"], "text": "Both paths write the same result record, so downstream systems do not care which one ran." }
+        ],
+        "outcome": "Median handling time falls from 40 s to 8 s and cost per claim by about 70%. The policy check is never skipped, because code runs it."
+      }
+    },
+    {
+      "id": "module-05-t02",
+      "title": "The agent loop",
+      "covers": ["The agent loop"],
+      "explanation": "An agent is a loop: the model reads the context, picks an action, a tool runs it, and the result goes back into the context. It ends when the task is done or a budget is hit, so cost and latency vary from run to run.",
+      "takeaway": "Observe, think, act, observe the result, and repeat until the task is done or the budget is hit.",
+      "diagram": {
+        "direction": "TB",
+        "nodes": [
+          { "id": "task", "label": "Task", "kind": "user" },
+          { "id": "context", "label": "Context window", "kind": "data", "note": "task + results so far" },
+          { "id": "llm", "label": "LLM", "kind": "model", "note": "think, choose next action" },
+          { "id": "check", "label": "Done or budget hit?", "kind": "decision", "note": "e.g. max 15 steps" },
+          { "id": "tool", "label": "Tool call", "kind": "tool", "note": "act" },
+          { "id": "answer", "label": "Final answer", "kind": "client" }
+        ],
+        "edges": [
+          { "from": "task", "to": "context" },
+          { "from": "context", "to": "llm", "label": "observe" },
+          { "from": "llm", "to": "check", "label": "proposed action" },
+          { "from": "check", "to": "tool", "label": "continue" },
+          { "from": "tool", "to": "context", "label": "result" },
+          { "from": "check", "to": "answer", "label": "stop" }
+        ]
+      },
+      "scenario": {
+        "title": "Wi-Fi keeps dropping in the library",
+        "setting": "A university IT helpdesk agent handles 1,200 tickets a week. A student writes: \"Wi-Fi keeps dropping in the library.\"",
+        "steps": [
+          { "nodes": ["task", "context"], "text": "The ticket goes into the context, next to the descriptions of the tools the agent may call." },
+          { "nodes": ["llm", "check", "tool"], "text": "Think: is it the laptop or the network? Act: the model asks for get_device_status, the step count is fine, and the tool runs." },
+          { "nodes": ["context"], "text": "The tool returns an error: device not registered. Nothing crashes; the error text enters the context as the next observation.", "mood": "problem" },
+          { "nodes": ["llm", "check", "tool"], "text": "The model reads the error and changes course: it calls get_access_point_health, which reports 2 of the library's 6 access points down.", "mood": "fix" },
+          { "nodes": ["context", "llm"], "text": "That result is the last observation the model needs: this is a network fault, not the student's laptop." },
+          { "nodes": ["check", "answer"], "text": "No further tool call is proposed, so the loop stops after 2 tool calls, well inside its 15-step budget, and the agent replies." }
+        ],
+        "outcome": "The ticket closes in 20 seconds. Nobody scripted that path: the model chose each action from the result of the one before."
+      }
+    },
+    {
+      "id": "module-05-t03",
+      "title": "Tool design",
+      "covers": ["Tool design"],
+      "explanation": "A tool is a function the agent may call, described to the model by a name, a typed schema and a short description. The model sees only that description, so vague or overlapping tools cause wrong calls.",
+      "takeaway": "Fewer, better tools beat many overlapping ones: narrow, well named, typed, idempotent, with errors the model can act on.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "catalog", "label": "Tool catalog", "kind": "data", "note": "8 clear tools, not 40" },
+          { "id": "agent", "label": "Agent", "kind": "model" },
+          { "id": "schema", "label": "Typed schema check", "kind": "guard", "note": "rejects bad arguments" },
+          { "id": "tool", "label": "refund_order", "kind": "tool", "note": "one job, returns few fields" },
+          { "id": "idem", "label": "Idempotency keys", "kind": "data", "note": "retry returns first result" },
+          { "id": "api", "label": "Payments API", "kind": "service" }
+        ],
+        "edges": [
+          { "from": "catalog", "to": "agent", "label": "names + descriptions" },
+          { "from": "agent", "to": "schema", "label": "tool call" },
+          { "from": "schema", "to": "tool", "label": "valid" },
+          { "from": "schema", "to": "agent", "label": "helpful error", "style": "control" },
+          { "from": "tool", "to": "idem", "label": "check key", "style": "control" },
+          { "from": "tool", "to": "api", "label": "refund" }
+        ]
+      },
+      "scenario": {
+        "title": "Forty tools and a double refund",
+        "setting": "An online grocer's support agent handles 3,000 refund requests a day. It started with 40 tools copied one-to-one from internal APIs.",
+        "steps": [
+          { "nodes": ["catalog", "agent"], "text": "Three different tools look up an order. The agent picks the wrong one in 12% of runs and gets 4,000 tokens of raw JSON back.", "mood": "problem" },
+          { "nodes": ["catalog", "agent"], "text": "The team cuts the catalog to 8 tools: one clear name per job, each returning only the fields the agent needs.", "mood": "fix" },
+          { "nodes": ["agent", "schema"], "text": "The agent calls refund_order with amount \"18,40\". The schema check rejects it and says why: amount must be a number such as 18.40." },
+          { "nodes": ["tool", "api"], "text": "The corrected call passes, but the payments API times out. The agent cannot tell whether the money moved, so it calls again.", "mood": "problem" },
+          { "nodes": ["tool", "idem"], "text": "Both calls carry the same idempotency key, built from the ticket and order IDs, so the tool finds the first refund and returns it instead of paying twice.", "mood": "fix" }
+        ],
+        "outcome": "Wrong-tool calls fall from 12% to 2%, tokens per ticket halve, and duplicate refunds drop to zero."
+      }
+    },
+    {
+      "id": "module-05-t04",
+      "title": "Agent memory",
+      "covers": ["Memory"],
+      "explanation": "Short-term memory is the context window, working memory is a scratchpad of task state, and long-term memory is a store that outlives the session: episodic (what happened) and semantic (facts). Scope it per user, or one user's data leaks to another.",
+      "takeaway": "Long-term memory is a per-user scoped store with an explicit write policy, and every recall filters by user.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "user", "label": "User A", "kind": "user" },
+          { "id": "agent", "label": "Agent", "kind": "model", "note": "context window: short-term" },
+          { "id": "scratch", "label": "Scratchpad", "kind": "data", "note": "working: task state" },
+          { "id": "policy", "label": "Write policy", "kind": "guard", "note": "what to keep, PII filtered" },
+          { "id": "filter", "label": "User filter", "kind": "guard", "note": "user_id = A only" },
+          { "id": "store", "label": "Long-term store", "kind": "data", "note": "episodic + semantic" },
+          { "id": "other", "label": "User B's memories", "kind": "data" }
+        ],
+        "edges": [
+          { "from": "user", "to": "agent", "label": "message" },
+          { "from": "agent", "to": "scratch", "label": "task state" },
+          { "from": "agent", "to": "filter", "label": "recall" },
+          { "from": "filter", "to": "store", "label": "user A only" },
+          { "from": "agent", "to": "policy", "label": "save this?" },
+          { "from": "policy", "to": "store", "label": "write" },
+          { "from": "other", "to": "filter", "label": "denied", "style": "blocked" }
+        ]
+      },
+      "scenario": {
+        "title": "\"Same as last time, please\"",
+        "setting": "A hotel chain's booking assistant talks to 50,000 guests a month. A returning guest opens a chat and types: \"Same as last time, please.\"",
+        "steps": [
+          { "nodes": ["user", "agent"], "text": "Nothing in this session's context window says what \"last time\" was. The agent has to recall it from long-term memory." },
+          { "nodes": ["agent", "filter"], "text": "Version one had no user filter: it searched the whole store by similarity alone. A test query for one guest brought back another guest's room preferences.", "mood": "problem" },
+          { "nodes": ["filter", "store", "other"], "text": "Now every recall passes the user filter first: only memories tagged with this guest's ID can be candidates.", "mood": "fix" },
+          { "nodes": ["store", "agent", "scratch"], "text": "The agent recalls \"quiet room, feather-free pillows\" and keeps dates, hotel and price in its scratchpad while it books." },
+          { "nodes": ["policy", "store"], "text": "Afterwards the write policy saves the stay as a new episode and refuses to keep the card number the guest typed." }
+        ],
+        "outcome": "A 200-case cross-user test returns zero foreign memories, and repeat guests finish a booking in 3 turns instead of 7."
+      }
+    },
+    {
+      "id": "module-05-t05",
+      "title": "Planning and re-planning",
+      "covers": ["Planning"],
+      "explanation": "ReAct thinks and acts one step at a time; plan-and-execute writes the whole plan first so a cheaper model can run the steps; tree search tries several branches. Plans go stale, so a failed step must go back to the planner.",
+      "takeaway": "Plan-and-execute buys a cheaper executor for long tasks, but plans go stale, so I re-plan on failure.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "goal", "label": "Goal", "kind": "user" },
+          { "id": "planner", "label": "Planner", "kind": "model", "note": "large model, writes the plan" },
+          { "id": "plan", "label": "Plan", "kind": "data", "note": "ordered step list" },
+          { "id": "executor", "label": "Executor", "kind": "model", "note": "small model, one step" },
+          { "id": "tools", "label": "Tools", "kind": "tool" },
+          { "id": "check", "label": "Step worked?", "kind": "decision" }
+        ],
+        "edges": [
+          { "from": "goal", "to": "planner" },
+          { "from": "planner", "to": "plan", "label": "writes" },
+          { "from": "plan", "to": "executor", "label": "next step" },
+          { "from": "executor", "to": "tools", "label": "calls" },
+          { "from": "executor", "to": "check", "label": "step result" },
+          { "from": "check", "to": "plan", "label": "yes: continue", "style": "control" },
+          { "from": "check", "to": "planner", "label": "no: re-plan", "style": "control" }
+        ]
+      },
+      "scenario": {
+        "title": "The annual report that had moved",
+        "setting": "A market research firm's agent builds competitor briefings. One briefing takes about 15 steps: search, download, extract, compare, write.",
+        "steps": [
+          { "nodes": ["goal", "planner", "plan"], "text": "An analyst asks for a briefing on three rivals. The large planner model writes a 15-step plan in a single call." },
+          { "nodes": ["executor", "tools"], "text": "A small, cheap executor model takes the steps one at a time, calling search and download tools." },
+          { "nodes": ["tools", "check"], "text": "Step 6, download rival B's annual report, fails: the page has moved. Steps 7 to 9 assume that file exists.", "mood": "problem" },
+          { "nodes": ["check", "planner"], "text": "The failure goes back to the planner, which rewrites steps 6 to 9 to use the regulator's filing instead.", "mood": "fix" },
+          { "nodes": ["plan", "executor", "check"], "text": "The executor runs the revised steps. Each one passes its check, and the briefing covers all three rivals." }
+        ],
+        "outcome": "Two planner calls plus about 15 cheap executor calls cost roughly 60% less than the large model at every step, and no briefing ships with a rival missing."
+      }
+    },
+    {
+      "id": "module-05-t06",
+      "title": "Multi-agent topologies",
+      "covers": ["Multi-agent topologies"],
+      "explanation": "A topology is who talks to whom: a supervisor handing subtasks to workers, a hierarchy of supervisors, a fixed pipeline, peers in a swarm, or agents that debate. Every hand-off adds cost and a chance of error, so use the fewest agents that work.",
+      "takeaway": "At 95% per step a 10-step chain succeeds about 60% of the time, so I use fewer hops and verify after each one.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "request", "label": "Request", "kind": "user" },
+          { "id": "orch", "label": "Orchestrator", "kind": "model", "note": "splits work, merges results" },
+          { "id": "w1", "label": "Clause worker", "kind": "model", "note": "own clean context" },
+          { "id": "w2", "label": "Risk worker", "kind": "model" },
+          { "id": "w3", "label": "Precedent worker", "kind": "model" },
+          { "id": "verify", "label": "Verifier", "kind": "guard", "note": "checks every result" }
+        ],
+        "edges": [
+          { "from": "request", "to": "orch", "label": "task" },
+          { "from": "orch", "to": "w1", "label": "subtask" },
+          { "from": "orch", "to": "w2", "label": "subtask" },
+          { "from": "orch", "to": "w3", "label": "subtask" },
+          { "from": "w1", "to": "verify" },
+          { "from": "w2", "to": "verify" },
+          { "from": "w3", "to": "verify", "label": "summary" },
+          { "from": "verify", "to": "orch", "label": "pass or retry", "style": "control" }
+        ]
+      },
+      "scenario": {
+        "title": "Ten agents in a row, 60% right",
+        "setting": "A law firm reviews 400 supplier contracts a month. Its first design chained 10 agents; at 95% per hand-off only about 60% of memos came out right.",
+        "steps": [
+          { "nodes": ["request", "orch"], "text": "In the redesign a lawyer uploads a 90-page contract, and one orchestrator splits the review into three independent subtasks." },
+          { "nodes": ["w1", "w2", "w3"], "text": "Three specialist workers run in parallel, each in its own clean context. A result is now 3 hops from the lawyer, not 10.", "mood": "fix" },
+          { "nodes": ["w3", "verify"], "text": "The precedent worker cites a case that does not exist. Its summary reads well, so the orchestrator alone would accept it.", "mood": "problem" },
+          { "nodes": ["verify", "orch", "w3"], "text": "The verifier checks each citation against the case database and fails the result. The orchestrator re-runs only that worker.", "mood": "fix" },
+          { "nodes": ["verify", "orch"], "text": "All three results pass, and the orchestrator merges them into one memo for the lawyer." }
+        ],
+        "outcome": "Memos passing partner review rise from about 60% to 94%. The price: extra tokens for the checks, and an orchestrator that is a single point of failure."
+      }
+    },
+    {
+      "id": "module-05-t07",
+      "title": "State and durability",
+      "covers": ["State and durability"],
+      "explanation": "A long agent run saves its state after every step, so a crash, a deploy or a timeout resumes from the last checkpoint instead of starting again. Durable execution engines (Temporal, step functions, LangGraph checkpointers) do this for you.",
+      "takeaway": "Checkpoint after every step and keep side effects idempotent, so a run can resume without redoing or repeating work.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "request", "label": "Run request", "kind": "client", "note": "long job, many steps" },
+          { "id": "engine", "label": "Durable engine", "kind": "service", "note": "Temporal, step functions" },
+          { "id": "worker", "label": "Agent worker", "kind": "service", "note": "holds no state itself" },
+          { "id": "llm", "label": "LLM", "kind": "model" },
+          { "id": "tools", "label": "Tools", "kind": "tool", "note": "idempotent side effects" },
+          { "id": "store", "label": "Checkpoint store", "kind": "data", "note": "state after every step" }
+        ],
+        "edges": [
+          { "from": "request", "to": "engine", "label": "start run" },
+          { "from": "engine", "to": "worker", "label": "run next step" },
+          { "from": "worker", "to": "llm" },
+          { "from": "worker", "to": "tools" },
+          { "from": "worker", "to": "store", "label": "checkpoint" },
+          { "from": "store", "to": "engine", "label": "resume point", "style": "control" }
+        ]
+      },
+      "scenario": {
+        "title": "The deploy that hit step 23",
+        "setting": "A pharmaceutical company's literature-review agent reads 300 papers per run. One run is 40 steps and takes about 3.5 hours.",
+        "steps": [
+          { "nodes": ["request", "engine", "worker"], "text": "A scientist starts a review. The engine hands the run to a worker, one step at a time." },
+          { "nodes": ["worker", "llm", "store"], "text": "After each step, such as reading a batch of papers with the LLM, the worker saves its state: notes so far and the next step number." },
+          { "nodes": ["worker"], "text": "At step 23, two hours in, a routine deploy kills the worker. With state held only in memory, the run would start again from zero.", "mood": "problem" },
+          { "nodes": ["store", "engine", "worker"], "text": "The engine sees that step 23 never finished, reads the step-22 checkpoint and schedules step 23 on a fresh worker.", "mood": "fix" },
+          { "nodes": ["worker", "tools"], "text": "Step 23 had already written one results row before the crash. The write carries an idempotency key, so repeating it changes nothing." }
+        ],
+        "outcome": "The run finishes about 5 minutes late instead of 2 hours late, with none of the first 22 steps repeated and no duplicate rows."
+      }
+    },
+    {
+      "id": "module-05-t08",
+      "title": "Human-in-the-loop approval",
+      "covers": ["Human-in-the-loop"],
+      "explanation": "The agent pauses and asks a person before an action that cannot be undone, or when its confidence is low. The gate buys safety but slows the run and needs a good approval screen, so place it only where a mistake is costly.",
+      "takeaway": "Approval gates go on irreversible actions and low-confidence cases; everything else runs without waiting.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "agent", "label": "Agent", "kind": "model", "note": "proposes an action" },
+          { "id": "risk", "label": "Irreversible or unsure?", "kind": "decision" },
+          { "id": "auto", "label": "Reversible action", "kind": "tool", "note": "draft, look up, label" },
+          { "id": "gate", "label": "Approval gate", "kind": "guard", "note": "run paused, state saved" },
+          { "id": "approver", "label": "Approver", "kind": "human", "note": "approve, edit or reject" },
+          { "id": "write", "label": "Irreversible action", "kind": "tool", "note": "pay, send, delete" },
+          { "id": "audit", "label": "Audit log", "kind": "data" }
+        ],
+        "edges": [
+          { "from": "agent", "to": "risk", "label": "proposed action" },
+          { "from": "risk", "to": "auto", "label": "no" },
+          { "from": "risk", "to": "gate", "label": "yes" },
+          { "from": "gate", "to": "approver", "label": "review request" },
+          { "from": "approver", "to": "write", "label": "approve" },
+          { "from": "approver", "to": "agent", "label": "reject + reason", "style": "control" },
+          { "from": "approver", "to": "audit", "label": "decision", "style": "control" }
+        ]
+      },
+      "scenario": {
+        "title": "The bank details that changed yesterday",
+        "setting": "A logistics company's accounts-payable agent handles 900 supplier invoices a week: it matches them to purchase orders and prepares payments.",
+        "steps": [
+          { "nodes": ["agent", "risk", "auto"], "text": "The agent matches an invoice to its purchase order and drafts a payment entry. A draft can be undone, so it runs with no wait." },
+          { "nodes": ["agent", "risk"], "text": "Next it proposes paying 48,000 to a supplier whose bank details changed yesterday. A sent payment cannot be pulled back.", "mood": "problem" },
+          { "nodes": ["gate", "approver"], "text": "Payments are irreversible, so the run pauses at the gate. The approver sees the invoice, the changed details and the agent's reasoning.", "mood": "fix" },
+          { "nodes": ["approver", "agent"], "text": "She rejects it with a reason: confirm the new account by phone first. The agent resumes from its saved state with that instruction." },
+          { "nodes": ["approver", "audit"], "text": "The call shows the change request was fraud. Nothing is paid, and the log records who rejected the payment and why." },
+          { "nodes": ["approver", "write"], "text": "Genuine payments wait at the same gate. When she approves one, the payment tool runs at once." }
+        ],
+        "outcome": "About 6% of actions wait for a person, for a median of 4 minutes; the rest run straight through. A fraudulent 48,000 payment never left the account."
+      }
+    },
+    {
+      "id": "module-05-t09",
+      "title": "Budgets and stop conditions",
+      "covers": ["Budgets and stop conditions"],
+      "explanation": "An agent loop has no guaranteed end, so the runtime enforces hard limits outside the model: maximum steps, tokens, cost and wall-clock time, plus detection of repeated actions. Without them, one stuck run can burn money all night.",
+      "takeaway": "Every run has step, token, cost and time budgets plus loop detection, enforced in code, with alerts and a kill switch.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "agent", "label": "Agent loop", "kind": "model", "note": "proposes next action" },
+          { "id": "budget", "label": "Budget check", "kind": "guard", "note": "steps, tokens, cost, time" },
+          { "id": "loop", "label": "Loop detector", "kind": "guard", "note": "same call repeated" },
+          { "id": "tool", "label": "Tool call", "kind": "tool" },
+          { "id": "stop", "label": "Stop run", "kind": "service", "note": "partial result + reason" },
+          { "id": "alert", "label": "Alerts", "kind": "metric", "note": "spend and stopped runs" },
+          { "id": "operator", "label": "Operator", "kind": "human", "note": "kill switch" }
+        ],
+        "edges": [
+          { "from": "agent", "to": "budget", "label": "next action" },
+          { "from": "budget", "to": "loop", "label": "within limits" },
+          { "from": "loop", "to": "tool", "label": "not a repeat" },
+          { "from": "tool", "to": "agent", "label": "result" },
+          { "from": "budget", "to": "stop", "label": "limit hit" },
+          { "from": "loop", "to": "stop", "label": "loop found" },
+          { "from": "stop", "to": "alert", "label": "notify", "style": "control" },
+          { "from": "operator", "to": "stop", "label": "kill switch", "style": "control" }
+        ]
+      },
+      "scenario": {
+        "title": "The lookup that never came back",
+        "setting": "A telecom runs a billing-dispute agent over 8,000 cases each night. A normal case takes 6 steps and costs about 2 cents.",
+        "steps": [
+          { "nodes": ["agent", "tool"], "text": "Case 3,112 has a mistyped account number, so the lookup returns nothing and the agent repeats the same call. Unchecked, one such run once reached 400 steps.", "mood": "problem" },
+          { "nodes": ["agent", "budget"], "text": "Now every proposed action first passes the budget check, which runs in the runtime and not in the model. Step 3 of 20: within limits." },
+          { "nodes": ["loop"], "text": "Next the loop detector compares the call with recent ones. It is the third identical lookup in a row." },
+          { "nodes": ["stop"], "text": "The detector trips and the run stops with a reason: repeated lookup, no new information.", "mood": "fix" },
+          { "nodes": ["budget", "stop"], "text": "Had the calls differed slightly, the budget would still have ended it: each case is capped at 20 steps, 50,000 tokens, 20 cents and 5 minutes." },
+          { "nodes": ["stop", "alert", "operator"], "text": "The case goes to a human queue with its partial findings. A spike in stopped runs raises an alert, and the operator can kill the whole batch." }
+        ],
+        "outcome": "The worst case now costs 20 cents, ten times a normal one, instead of an open-ended bill. About 0.4% of cases stop on a limit and go to people."
+      }
+    },
+    {
+      "id": "module-05-t10",
+      "title": "MCP: Model Context Protocol",
+      "covers": ["MCP (Model Context Protocol)"],
+      "explanation": "MCP is an open standard for connecting models to tools, resources and prompts: build a server once and any MCP client can use it. The 2026-07-28 spec made the protocol core stateless, so any server instance can serve any request.",
+      "takeaway": "Stateless MCP scales behind a plain load balancer: no sticky sessions, simpler ops, serverless and multi-region.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "host", "label": "Agent host", "kind": "client", "note": "MCP client inside" },
+          { "id": "authz", "label": "OAuth server", "kind": "guard", "note": "scoped token, issuer checked" },
+          { "id": "lb", "label": "Load balancer", "kind": "gateway", "note": "no sticky sessions" },
+          { "id": "s1", "label": "MCP server 1", "kind": "tool", "note": "tools, resources, prompts" },
+          { "id": "s2", "label": "MCP server 2", "kind": "tool", "note": "same code, no session state" },
+          { "id": "backend", "label": "Booking system", "kind": "data" }
+        ],
+        "edges": [
+          { "from": "host", "to": "authz", "label": "gets token", "style": "control" },
+          { "from": "host", "to": "lb", "label": "request + token" },
+          { "from": "lb", "to": "s1", "label": "any request" },
+          { "from": "lb", "to": "s2", "label": "any request" },
+          { "from": "s1", "to": "backend" },
+          { "from": "s2", "to": "backend" }
+        ]
+      },
+      "scenario": {
+        "title": "The storm that cancelled 300 flights",
+        "setting": "An airline exposes its booking system to support agents through an MCP server. Normal load is 50 tool calls a second on 4 instances.",
+        "steps": [
+          { "nodes": ["host", "authz"], "text": "A rebooking agent's MCP client gets an access token scoped to bookings, and checks that it came from the issuer it expected." },
+          { "nodes": ["host", "lb", "s1"], "text": "The agent calls the search_flights tool. The load balancer hands the request to instance 1." },
+          { "nodes": ["lb", "s1"], "text": "A storm cancels 300 flights and calls jump tenfold. In a session-based design each client stays pinned to its instance, so new instances sit idle.", "mood": "problem" },
+          { "nodes": ["lb", "s2"], "text": "With the stateless core any instance can serve any request, so the balancer can send the very next call to a newly started instance.", "mood": "fix" },
+          { "nodes": ["s2", "backend"], "text": "Instance 1 is recycled mid-conversation. The agent's next call lands on instance 2, which reaches the same booking system; nothing is lost." }
+        ],
+        "outcome": "The fleet scales from 4 to 40 instances behind an ordinary load balancer, and failed tool calls stay under 0.1% through the surge."
+      }
+    },
+    {
+      "id": "module-05-t11",
+      "title": "A2A: Agent2Agent protocol",
+      "covers": ["A2A (Agent2Agent)"],
+      "explanation": "A2A is an open protocol that lets agents from different teams or vendors work together. Each agent publishes an Agent Card saying what it can do; another agent discovers it, delegates a task and gets the result back.",
+      "takeaway": "A2A is for agents owned by different teams or vendors: discover by Agent Card, delegate a task, exchange results.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "buyer", "label": "Buyer", "kind": "user" },
+          { "id": "ours", "label": "Our agent", "kind": "model", "note": "A2A client" },
+          { "id": "card", "label": "Agent Card", "kind": "data", "note": "skills, endpoint, auth" },
+          { "id": "theirs", "label": "Supplier's agent", "kind": "external", "note": "other vendor, A2A server" },
+          { "id": "internals", "label": "Its private tools", "kind": "tool", "note": "never exposed to us" }
+        ],
+        "edges": [
+          { "from": "buyer", "to": "ours", "label": "request" },
+          { "from": "ours", "to": "card", "label": "discovers", "style": "control" },
+          { "from": "theirs", "to": "card", "label": "publishes", "style": "control" },
+          { "from": "ours", "to": "theirs", "label": "delegates task" },
+          { "from": "theirs", "to": "ours", "label": "status + result" },
+          { "from": "theirs", "to": "internals", "label": "uses" }
+        ]
+      },
+      "scenario": {
+        "title": "Thirty suppliers, thirty frameworks",
+        "setting": "A car maker's procurement agent needs quotes from 30 suppliers. Each supplier runs its own agent, built by a different vendor.",
+        "steps": [
+          { "nodes": ["buyer", "ours"], "text": "A buyer asks our procurement agent for quotes on 10,000 brake pads from the approved suppliers." },
+          { "nodes": ["ours"], "text": "Our agent must reach 30 supplier agents, each with its own framework and API. A custom integration per supplier used to take about 3 weeks.", "mood": "problem" },
+          { "nodes": ["card"], "text": "With A2A each supplier's agent publishes an Agent Card. Ours reads it to learn the agent's skills, its endpoint and how to authenticate.", "mood": "fix" },
+          { "nodes": ["ours", "theirs"], "text": "Our agent delegates a task, \"quote 10,000 pads, delivery by Friday\", and gets a task ID back while the supplier's agent works." },
+          { "nodes": ["theirs", "internals"], "text": "The supplier's agent uses its own pricing tools and stock data. We never see them: A2A carries only the task, its status and the result." },
+          { "nodes": ["theirs", "ours"], "text": "The finished task returns the quote. Our agent ranks all 30 and shows the buyer the best three." }
+        ],
+        "outcome": "Adding a supplier drops from about 3 weeks of integration work to under a day, and 30 quotes arrive in 20 minutes instead of 2 days."
+      }
+    },
+    {
+      "id": "module-05-t12",
+      "title": "MCP vs A2A",
+      "covers": ["MCP vs A2A in one line"],
+      "explanation": "MCP connects one agent down to its own tools and data. A2A connects that agent across to other agents, and the two are complementary: A2A between teams or vendors, MCP inside each agent.",
+      "takeaway": "MCP connects an agent to tools and data (vertical); A2A connects agents to other agents (horizontal); they are complementary.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "user", "label": "Customer", "kind": "user" },
+          { "id": "agent", "label": "Our agent", "kind": "model" },
+          { "id": "tools", "label": "Core banking tools", "kind": "tool", "note": "our MCP server" },
+          { "id": "kb", "label": "Lending policies", "kind": "data", "note": "our MCP server" },
+          { "id": "partner", "label": "Partner's agent", "kind": "external", "note": "another company" },
+          { "id": "ptools", "label": "Partner's tools", "kind": "tool", "note": "their MCP servers" }
+        ],
+        "edges": [
+          { "from": "user", "to": "agent" },
+          { "from": "agent", "to": "tools", "label": "MCP" },
+          { "from": "agent", "to": "kb", "label": "MCP" },
+          { "from": "agent", "to": "partner", "label": "A2A" },
+          { "from": "partner", "to": "ptools", "label": "MCP" }
+        ]
+      },
+      "scenario": {
+        "title": "A mortgage offer that needs a valuation",
+        "setting": "A regional bank's mortgage agent prepares 250 offers a week. Each offer needs the bank's own data and a valuation from an outside firm.",
+        "steps": [
+          { "nodes": ["user", "agent"], "text": "A customer asks the bank's mortgage agent for an offer on a house priced at 320,000." },
+          { "nodes": ["agent", "tools", "kb"], "text": "The agent pulls the customer's income from core banking and the lending rules from the policy store, both through MCP servers the bank runs." },
+          { "nodes": ["partner", "ptools"], "text": "It also needs a valuation. The valuation firm will not expose its property database and pricing model as tools to another company.", "mood": "problem" },
+          { "nodes": ["agent", "partner"], "text": "The firm offers an agent over A2A instead. The bank's agent delegates \"value this property\" as a task and tracks its status.", "mood": "fix" },
+          { "nodes": ["partner", "ptools"], "text": "Inside the firm, its agent reaches its own systems through its own MCP servers. The bank sees only the finished valuation." }
+        ],
+        "outcome": "The offer goes out in 15 minutes instead of 3 days. The bank runs 2 MCP servers and one A2A link, and neither company exposes its internal systems."
+      }
+    },
+    {
+      "id": "module-05-t13",
+      "title": "Choosing an agent framework",
+      "covers": ["Frameworks to know by name"],
+      "explanation": "A framework supplies the agent loop, state handling, tool wiring and tracing. They differ in how much control they give (explicit graphs), how tied they are to one vendor's models and how fast you can start, so choose on those trade-offs.",
+      "takeaway": "Know one framework deeply and the rest by trade-off, and keep tools, models and evals behind seams you own.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "app", "label": "Your product", "kind": "client" },
+          { "id": "framework", "label": "Agent framework", "kind": "service", "note": "loop, state, tracing" },
+          { "id": "gateway", "label": "Model gateway", "kind": "gateway", "note": "your seam to any LLM" },
+          { "id": "llm", "label": "LLM", "kind": "model" },
+          { "id": "tools", "label": "Tools via MCP", "kind": "tool", "note": "work with any framework" },
+          { "id": "state", "label": "Checkpoints", "kind": "data", "note": "run state, approvals" },
+          { "id": "evals", "label": "Eval suite", "kind": "metric", "note": "outlives the framework" }
+        ],
+        "edges": [
+          { "from": "app", "to": "framework", "label": "task" },
+          { "from": "framework", "to": "gateway", "label": "model calls" },
+          { "from": "gateway", "to": "llm" },
+          { "from": "framework", "to": "tools", "label": "tool calls" },
+          { "from": "framework", "to": "state", "label": "saves state" },
+          { "from": "evals", "to": "framework", "label": "regression tests", "style": "control" }
+        ]
+      },
+      "scenario": {
+        "title": "The demo framework that could not pause",
+        "setting": "An energy utility builds an outage-triage agent for 200 control-room staff. The team has 6 weeks and must pick a framework.",
+        "steps": [
+          { "nodes": ["app", "framework"], "text": "For the demo the team picks a role-based framework, because three agents with roles can be running in two days." },
+          { "nodes": ["framework", "state"], "text": "Production needs runs that pause for a supervisor's approval and survive a restart. The demo setup keeps its state in memory only.", "mood": "problem" },
+          { "nodes": ["framework", "state"], "text": "They move to a graph framework such as LangGraph, where the flow is an explicit state machine with checkpoints and approval interrupts built in.", "mood": "fix" },
+          { "nodes": ["tools", "gateway", "llm"], "text": "The move is cheap because the seams were theirs: tools sit behind MCP servers and models behind a gateway, so neither is rewritten." },
+          { "nodes": ["evals", "framework"], "text": "The same 120-scenario eval suite runs against the old and the new build, so the team can see that nothing regressed." }
+        ],
+        "outcome": "The switch takes 8 working days instead of a rewrite, and task success holds at 91% on the 120-scenario suite."
+      }
+    }
+  ]
+}

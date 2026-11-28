@@ -1,0 +1,343 @@
+[
+ {
+  "id": "module-05-q01",
+  "sectionId": "module-05",
+  "stem": "An invoice-intake system always runs the same three steps in the same order: extract fields with an LLM, validate them against the purchase order, then post to the ERP. A developer proposes an autonomous agent with tools. Which design fits best?",
+  "options": [
+   "A single autonomous agent with a rich tool set",
+   "An orchestrator that spawns workers per invoice",
+   "A workflow with a fixed code path and LLM steps",
+   "A hierarchy of specialist agents under a supervisor"
+  ]
+ },
+ {
+  "id": "module-05-q02",
+  "sectionId": "module-05",
+  "stem": "An agent has 40 tools, including three overlapping search tools with vague names, and it often calls the wrong one. Which change addresses the root cause?",
+  "options": [
+   "Consolidate into fewer, narrowly scoped, clearly named tools",
+   "Move to a larger model that can weigh more tool descriptions",
+   "Raise the step budget so that wrong tool calls can be retried",
+   "Extend the system prompt with rules for choosing among tools"
+  ]
+ },
+ {
+  "id": "module-05-q03",
+  "sectionId": "module-05",
+  "stem": "A multi-hour agent run is lost at step 37 when its container restarts, and it has to start again from step 1. Which capability was missing?",
+  "options": [
+   "A human approval gate, so an operator confirms each restart",
+   "Checkpointing on a durable engine, so the run can resume",
+   "A longer context window, so the whole history fits in one request",
+   "A higher step budget, so the repeated run has room to finish"
+  ]
+ },
+ {
+  "id": "module-05-q04",
+  "sectionId": "module-05",
+  "stem": "A platform team runs its MCP servers on a small pool of long-lived hosts and wants to move them to serverless functions in two regions. Why does the stateless protocol core of the 2026-07-28 spec make this easier?",
+  "options": [
+   "Tool calls become idempotent, so a retry in another region is always safe",
+   "Servers hold no credentials, so authorization moves entirely to the client",
+   "Any instance can serve any request, so a plain load balancer is enough",
+   "Agents keep no memory, so every region can answer from a shared cache"
+  ]
+ },
+ {
+  "id": "module-05-q05",
+  "sectionId": "module-05",
+  "stem": "A procurement agent must query the company's own inventory database and also delegate a negotiation task to a supplier's agent built on another vendor's stack. Which protocol fits each link?",
+  "options": [
+   "MCP for the inventory database; A2A for the supplier's agent",
+   "A2A for the inventory database; MCP for the supplier's agent",
+   "MCP for both links, because A2A is limited to a single vendor",
+   "A2A for both links, because A2A has superseded MCP for tools"
+  ]
+ },
+ {
+  "id": "module-05-q06",
+  "sectionId": "module-05",
+  "stem": "Many teams publish tools that many agents call, and security wants authentication, audit and rate limits enforced in one place. Which pattern fits, and what does it cost?",
+  "options": [
+   "A blackboard shared by the agents; writes can conflict and race",
+   "A tool gateway in front of the tools; every call takes an extra hop",
+   "An orchestrator that owns the tools; it is a single point of failure",
+   "A router in front of the agents; some requests get misrouted"
+  ]
+ },
+ {
+  "id": "module-05-q07",
+  "sectionId": "module-05",
+  "stem": "A research assistant receives questions where the number and kind of sub-investigations only become clear once work begins. Which pattern fits, and what is its trade-off?",
+  "options": [
+   "Prompt chaining workflow; the fixed sequence of steps has no flexibility",
+   "Router; a share of the requests is sent to the wrong specialist",
+   "Parallelisation by sectioning; the extra parallel calls cost more money",
+   "Orchestrator-workers; the orchestrator is a single point of failure"
+  ]
+ },
+ {
+  "id": "module-05-q08",
+  "sectionId": "module-05",
+  "stem": "An agent on a long data migration uses a strong model to write the plan and a cheaper model to execute it. Midway the target schema changes, and the remaining steps, written for the old schema, start to fail one after another. Which known trade-off of this pattern has appeared, and what should the design do about it?",
+  "options": [
+   "The request was misrouted; add a confidence threshold to the router",
+   "The summary has lost detail; pass the full context to the executor",
+   "The orchestrator has failed; add a standby orchestrator instance",
+   "The plan has gone stale; trigger re-planning when steps fail"
+  ]
+ },
+ {
+  "id": "module-05-q09",
+  "sectionId": "module-05",
+  "stem": "A coding agent exploring a very large codebase loads so many file contents into its prompt that it loses track of the original task. Which pattern helps, and at what cost?",
+  "options": [
+   "Sub-agents with clean context; their summaries lose detail",
+   "Blackboard shared state; concurrent writes can conflict and race",
+   "Evaluator-optimizer; the extra refinement loops cost money",
+   "Parallelisation by voting; the repeated runs add to the cost"
+  ]
+ },
+ {
+  "id": "module-05-q10",
+  "sectionId": "module-05",
+  "stem": "Each step in an agent chain succeeds 95% of the time. Roughly how often does a 10-step chain succeed end to end, and why?",
+  "options": [
+   "About 60%, because the per-step success rates multiply",
+   "About 90%, because a retry recovers half of the failed steps",
+   "About 95%, because a chain is as reliable as its weakest step",
+   "About 50%, because each of the ten steps subtracts 5%"
+  ]
+ },
+ {
+  "id": "module-05-q11",
+  "sectionId": "module-05",
+  "stem": "A 12-step multi-agent release pipeline completes correctly on barely half of its runs, although every step looks reliable when tested alone. Which redesign best addresses the cause?",
+  "options": [
+   "Raise the step and token budgets so that each run has more room to finish",
+   "Split the weakest steps into smaller specialist agents with narrower prompts",
+   "Add one reviewer agent after the final step to reject bad end results",
+   "Cut the number of steps and verify the output after each one that remains"
+  ]
+ },
+ {
+  "id": "module-05-q12",
+  "sectionId": "module-05",
+  "stem": "An agent calls a \"create payment\" tool, the call times out, and the agent retries. The first call had in fact succeeded, so the supplier is paid twice. Which tool property would have made the retry safe?",
+  "options": [
+   "Helpful error messages, so that the agent can tell why the call failed",
+   "Idempotency, so that repeating a call has the same effect as making it once",
+   "Typed schemas, so that malformed arguments are rejected before the call runs",
+   "Pagination, so that large result sets come back in smaller pieces"
+  ]
+ },
+ {
+  "id": "module-05-q13",
+  "sectionId": "module-05",
+  "stem": "An agent got stuck calling the same failing tool all night and ran up a large model bill before anyone noticed. Which set of controls targets this failure?",
+  "options": [
+   "Step and cost budgets, loop detection, and a kill switch",
+   "Scoped credentials, allow-lists, and sandboxing",
+   "Scenario evals, tool-call mocks, and regression suites",
+   "Checkpointing and resumable runs on a durable execution engine"
+  ]
+ },
+ {
+  "id": "module-05-q14",
+  "sectionId": "module-05",
+  "stem": "An assistant is to remember facts about each user across sessions. Which design gives it long-term memory without leaking data between users?",
+  "options": [
+   "Per-user scoped stores, with retrieval filtered by user",
+   "The context window only, with history cleared between sessions",
+   "One shared store, with a prompt rule to ignore other users' data",
+   "One shared store, with PII removed before each write"
+  ]
+ },
+ {
+  "id": "module-05-q15",
+  "sectionId": "module-05",
+  "stem": "An agent's regression suite runs every scenario against the live refund and email tools. Runs are slow and flaky, and one test emailed a real customer. Which change fixes the test setup?",
+  "options": [
+   "Run the suite at night when the live tools are quiet",
+   "Run fewer scenarios so that live tool calls become rarer",
+   "Run scenarios in a sandbox with the tool calls mocked",
+   "Run only unit tests on the code behind each tool"
+  ]
+ },
+ {
+  "id": "module-05-q16",
+  "sectionId": "module-05",
+  "stem": "Five specialist agents each add sections to one design document, reading what the others have written so far. The team wants them loosely coupled, with no agent directing another. Which pattern fits, and what must the design handle?",
+  "options": [
+   "Orchestrator-workers; a single point of failure in the orchestrator",
+   "Prompt chaining workflow; a fixed order with no room for flexibility",
+   "Sub-agents with clean context; summaries that lose some of the detail",
+   "Blackboard / shared state; conflicting writes and race conditions"
+  ]
+ },
+ {
+  "id": "module-05-q17",
+  "sectionId": "module-05",
+  "stem": "A security-review assistant gives a different verdict on some pull requests each time it runs. The team now runs the same review five times in parallel and acts on the majority verdict. Which pattern is this, and what does it cost?",
+  "options": [
+   "Parallelisation by voting; more robust results for more cost",
+   "Evaluator-optimizer; higher quality for loops that cost money",
+   "Orchestrator-workers; flexibility for a single point of failure",
+   "Parallelisation by sectioning; faster results for more cost"
+  ]
+ },
+ {
+  "id": "module-05-q18",
+  "sectionId": "module-05",
+  "stem": "A single agent with eight tools handles short IT-helpdesk requests reliably. An engineer proposes replacing it with a supervisor and twelve specialist agents so that the system can \"scale\". What is the strongest objection?",
+  "options": [
+   "Small tasks gain little, while coordination overhead and error compounding grow",
+   "Agents in a hierarchy cannot share tools, which forces twelve separate integrations",
+   "Specialist agents need fine-tuned models, which turns this into a training project",
+   "A supervisor is a single point of failure, which only a peer-to-peer swarm avoids"
+  ]
+ },
+ {
+  "id": "module-06-q01",
+  "sectionId": "module-06",
+  "stem": "A business sponsor wants to fine-tune a model on the company's policy documents so that it \"knows\" them. The documents change every month and access differs by department. What should the architect advise?",
+  "options": [
+   "Fine-tune again each month on the latest version of the documents",
+   "Run continued pre-training on the complete document corpus",
+   "Train one LoRA adapter per department on that department's documents",
+   "Use RAG for knowledge; keep fine-tuning for style and format"
+  ]
+ },
+ {
+  "id": "module-06-q02",
+  "sectionId": "module-06",
+  "stem": "A zero-shot prompt returns summaries in an inconsistent layout, and an engineer proposes a LoRA fine-tune to fix it. What should the architect have the team try first?",
+  "options": [
+   "A distilled student model, the cheapest one to retrain",
+   "Better prompts and few-shot examples, the easiest to undo",
+   "QLoRA on a 4-bit quantised base, the cheapest way to fine-tune",
+   "Continued pre-training, the most durable fix for format"
+  ]
+ },
+ {
+  "id": "module-06-q03",
+  "sectionId": "module-06",
+  "stem": "A platform must give 200 tenants their own narrow behaviour on one shared base model. Why is LoRA a cheap fit for this?",
+  "options": [
+   "The base keeps its early layers; each tenant retrains the final layers",
+   "The base stays frozen; each tenant trains small low-rank matrices",
+   "The base is quantised to 4 bits; each tenant then retrains all weights",
+   "The base acts as a teacher; each tenant distils its own small student"
+  ]
+ },
+ {
+  "id": "module-06-q04",
+  "sectionId": "module-06",
+  "stem": "A large model classifies support tickets accurately. The task is stable, volume is millions of tickets a day, and inference cost and latency are now the main complaint. Which move fits, and what should be checked first?",
+  "options": [
+   "Add a LoRA adapter to the large model; check that base upgrades are budgeted",
+   "Add RAG to the large model; check that retrieval quality does not cap the answers",
+   "Distil to a small model; check the break-even of savings against training cost",
+   "Tune the large model with DPO; check that the preference pairs are consistent"
+  ]
+ },
+ {
+  "id": "module-06-q05",
+  "sectionId": "module-06",
+  "stem": "A team has pairs of preferred and rejected responses and wants to tune a model toward the preferred style. It values a simple, stable training setup over flexibility. Which preference-tuning method fits, and why?",
+  "options": [
+   "RLHF, because it is the more flexible of the two approaches",
+   "RLHF, because it trains on the pairs without an RL loop",
+   "DPO, because it trains on the pairs without a reward model",
+   "DPO, because it optimises a learned reward model with PPO"
+  ]
+ },
+ {
+  "id": "module-06-q06",
+  "sectionId": "module-06",
+  "stem": "A fine-tuned model beats the baseline on its target-task eval, and the team wants to ship it today. Which check is still missing before deployment?",
+  "options": [
+   "A re-embedding of the document corpus, since the model weights have changed",
+   "A larger training set, since the quantity of examples drives final quality",
+   "A second tuning pass on the hold-out set, since it closes the remaining errors",
+   "A general capability regression run, since tuning can degrade other skills"
+  ]
+ },
+ {
+  "id": "module-06-q07",
+  "sectionId": "module-06",
+  "stem": "A vendor releases a new version of the base model on which 30 production LoRA adapters were trained. What does this mean for the adapters?",
+  "options": [
+   "They need only a registry update; the adapter files point at the new base",
+   "They need retraining and new evals; pin versions and budget the migration",
+   "They carry over unchanged; adapter weights are independent of the base weights",
+   "They should be merged into the new base; merged weights survive later upgrades"
+  ]
+ },
+ {
+  "id": "module-06-q08",
+  "sectionId": "module-06",
+  "stem": "A legal assistant writes well-formed answers, but its vector search often fails to surface the relevant documents when queries use specialist legal terms. Which customisation targets the problem, and what follow-up work does it create?",
+  "options": [
+   "Fine-tune the generator on legal text; its adapters must be versioned",
+   "Distil the generator to a small model; data and evals must be built",
+   "Fine-tune the embedding model; the corpus must then be re-embedded",
+   "Generate synthetic legal documents; bias in them must be monitored"
+  ]
+ },
+ {
+  "id": "module-06-q09",
+  "sectionId": "module-06",
+  "stem": "A team has only 80 labelled examples and plans to have an LLM generate thousands more for supervised fine-tuning. Which risk does this approach specifically introduce?",
+  "options": [
+   "Stale knowledge once the underlying facts have changed",
+   "Retrieval quality that caps the accuracy of the answers",
+   "A corpus that must be re-embedded after each tuning run",
+   "Bias and model collapse from the generated training data"
+  ]
+ },
+ {
+  "id": "module-06-q10",
+  "sectionId": "module-06",
+  "stem": "For a supervised fine-tune, a team can use 300,000 scraped examples with duplicates and inconsistent labels, or 2,000 curated, deduplicated examples with a hold-out test set. Which is the sounder starting point?",
+  "options": [
+   "The 300,000 scraped examples, with the hold-out set folded in for extra coverage",
+   "The 2,000 curated examples, with the learning curve measured as data grows",
+   "The 300,000 scraped examples, since scale averages out the label noise",
+   "The 2,000 curated examples, repeated many times to match the larger set's size"
+  ]
+ },
+ {
+  "id": "module-06-q11",
+  "sectionId": "module-06",
+  "stem": "A clinical assistant must write notes in a strict house format that prompting and few-shot examples have not made reliable, and it must reflect guidelines that are revised every month. Which design fits, and what is its trade-off?",
+  "options": [
+   "A generator fine-tuned monthly on guidelines and format; one model to maintain",
+   "RAG for the guidelines and the format on a base model; retrieval caps the answers",
+   "A small model distilled monthly from the guidelines; cheaper inference per note",
+   "RAG for guidelines plus a format-tuned generator; two things to maintain"
+  ]
+ },
+ {
+  "id": "module-06-q12",
+  "sectionId": "module-06",
+  "stem": "Before approving a LoRA fine-tune for a narrow classification task, a sponsor asks how many labelled examples to budget for. Which planning answer is soundest?",
+  "options": [
+   "Often 20-50 examples; LoRA trains only a few small matrices",
+   "Often 500-5,000 quality examples; confirm with a learning curve",
+   "Often 500-5,000 examples; label quality can be fixed after training",
+   "Often 100,000 or more; smaller sets cause catastrophic forgetting"
+  ]
+ },
+ {
+  "id": "module-06-q13",
+  "sectionId": "module-06",
+  "stem": "A team wants to train a LoRA adapter on a large open-weight model, but the base model at full precision does not fit on the one GPU it has. Which technique is designed for this situation?",
+  "options": [
+   "RLHF: train a reward model first, then optimise the base with PPO",
+   "Continued pre-training: update all base weights on domain text",
+   "QLoRA: train the adapter on a 4-bit quantised copy of the base",
+   "Distillation: train a small student on the large model's outputs"
+  ]
+ }
+]

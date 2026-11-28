@@ -1,0 +1,31 @@
+AI Architect Interview Handbook
+
+Train / validation / test splits, cross-validation, data leakage, temporal splits for timeseries. Metrics: precision, recall, F1, ROC-AUC, PR-AUC (use PR-AUC for imbalanced data), MAE/RMSE, calibration. Neural network basics: embeddings, backpropagation, gradient descent, Adam, learning-rate schedules, batch size. Architectures: CNNs (vision), RNN/LSTM (legacy sequence), Transformers (everything now), encoder vs decoder vs encoder-decoder. Embeddings and similarity: cosine vs dot product vs Euclidean; why normalised vectors make cosine and dot product equivalent. Classical ML still wins for tabular data: gradient-boosted trees (XGBoost, LightGBM) beat LLMs on cost, latency and explainability for forecasting, churn, fraud.
+Design patterns
+
+Pattern
+Classical ML first
+LLM as feature extractor
+Embedding + classifier
+LLM zero/few-shot classifier
+Champion / challenger
+Human-in-the-loop labelling
+
+Use when Structured/tabular prediction with labelled data Unstructured text feeding a tabular model High-volume text classification
+Low volume, changing labels, no training data Replacing an existing model
+Cold start, low-confidence cases
+
+Trade-off
+Cheap and explainable, but needs feature engineering
+Adds signal; adds latency and cost per row
+Fast and cheap at inference; needs labelled set
+Fast to ship; costly at scale, less consistent
+Safe rollout; needs traffic split and metrics
+Builds training data; human cost
+
+Interview questions
+1. When would you NOT use an LLM? Tabular prediction, strict latency (<50 ms), deterministic rules, regulated decisions needing explainability, very high volume where cost per call dominates. Give a concrete example.
+
+Page 4 of 34
+
+

@@ -1,0 +1,107 @@
+{
+  "id": "module-03",
+  "kind": "module",
+  "number": 3,
+  "title": "Prompt and context engineering",
+  "pages": [7, 9],
+  "summary": "Architects treat prompts as versioned, tested code and treat the context window as a scarce resource to be budgeted. \"Context engineering\" (deciding what goes into the window, in what order, at what cost) is now the more senior framing than \"prompt engineering\".",
+  "blocks": [
+    { "type": "heading", "text": "Key concepts" },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Prompt anatomy: system instructions, role, task, constraints, examples, input data, output format.",
+        "Techniques: zero-shot, few-shot, chain-of-thought, self-consistency, ReAct, decomposition, critique-and-revise.",
+        "Context budget: system prompt + tool definitions + retrieved docs + conversation history + scratchpad must fit; every token costs money and attention.",
+        "Context management: summarise or truncate history, compaction for long agent runs, retrieve-on-demand instead of preloading, structured memory.",
+        "Prompt caching: stable prefix first (system prompt, tool schemas, static docs), variable content last; big savings on cost and TTFT.",
+        "Separating instructions from data: delimiters / XML tags, never trust instructions inside retrieved content.",
+        "Prompt versioning and registries; prompts reviewed like code; A/B testing prompts with eval sets.",
+        "Structured outputs: JSON Schema, Pydantic / Zod validation, retry-on-invalid."
+      ]
+    },
+    { "type": "heading", "text": "Design patterns" },
+    {
+      "type": "patterns",
+      "rows": [
+        {
+          "pattern": "Prompt template + registry",
+          "useWhen": "Many prompts across teams",
+          "tradeOff": "Governance and reuse; needs tooling"
+        },
+        {
+          "pattern": "Few-shot with dynamic example selection",
+          "useWhen": "Varied inputs, quality-sensitive",
+          "tradeOff": "Better accuracy; extra retrieval and tokens"
+        },
+        {
+          "pattern": "Prompt chaining (pipeline)",
+          "useWhen": "Task splits into fixed steps",
+          "tradeOff": "Debuggable, testable; more calls and latency"
+        },
+        {
+          "pattern": "Generator + critic (reflection)",
+          "useWhen": "Quality matters more than latency",
+          "tradeOff": "Higher quality; 2-3x cost"
+        },
+        {
+          "pattern": "Cache-friendly prompt layout",
+          "useWhen": "High-volume, repeated prefix",
+          "tradeOff": "Large cost/TTFT savings; discipline in ordering"
+        },
+        {
+          "pattern": "Context compaction",
+          "useWhen": "Long-running agents or chats",
+          "tradeOff": "Stays within window; may lose detail"
+        },
+        {
+          "pattern": "Output schema + validator + repair loop",
+          "useWhen": "Output feeds downstream code",
+          "tradeOff": "Robust; occasional extra call"
+        }
+      ]
+    },
+    { "type": "heading", "text": "Interview questions" },
+    {
+      "type": "questions",
+      "items": [
+        {
+          "id": "module-03-iq01",
+          "question": "How do you manage prompts across 20 teams in an enterprise?",
+          "pointer": "Central registry, versioning, owners, eval gate in CI, rollback, environment promotion, usage analytics."
+        },
+        {
+          "id": "module-03-iq02",
+          "question": "What is context engineering and how is it different from prompt engineering?",
+          "pointer": "Deciding what information enters the window and when: retrieval, memory, tool results, compaction, ordering, caching; prompts are one input."
+        },
+        {
+          "id": "module-03-iq03",
+          "question": "Your agent's context fills after 30 steps. What do you do?",
+          "pointer": "Summarise/compact history, offload to external memory, sub-agents with clean contexts, trim tool outputs, retrieve-on-demand."
+        },
+        {
+          "id": "module-03-iq04",
+          "question": "How does prompt caching change how you design prompts?",
+          "pointer": "Static prefix first, dynamic last; keep tool definitions stable; measure cache hit rate."
+        },
+        {
+          "id": "module-03-iq05",
+          "question": "How do you guarantee valid JSON from an LLM?",
+          "pointer": "Schema-constrained decoding or tool calling, validator, repair retry, fallback; never regex-parse free text."
+        },
+        {
+          "id": "module-03-iq06",
+          "question": "Chain-of-thought increases accuracy but also latency. How do you decide?",
+          "pointer": "Eval accuracy delta vs latency/cost SLO; use a reasoning model only for hard routes; hide reasoning from users if needed."
+        },
+        {
+          "id": "module-03-iq07",
+          "question": "How do you test a prompt change before production?",
+          "pointer": "Golden dataset, automated metrics + LLM-as-judge, regression comparison vs current, canary release, online metrics."
+        }
+      ]
+    }
+  ]
+}

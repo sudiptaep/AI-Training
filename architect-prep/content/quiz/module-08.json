@@ -1,0 +1,305 @@
+{
+  "sectionId": "module-08",
+  "questions": [
+    {
+      "id": "module-08-q01",
+      "sectionId": "module-08",
+      "topic": "Eval-driven development",
+      "type": "scenario",
+      "difficulty": 1,
+      "stem": "A team plans to ship a GenAI summarisation feature and write its evaluations later, once the prompt has settled. What does eval-driven development prescribe instead?",
+      "options": [
+        "Build the eval set before or with the feature, and measure every change against it",
+        "Build the eval set after launch, once real production traffic shows which cases matter most",
+        "Build the feature first, and judge each prompt change by reading a few sample outputs",
+        "Build several prompt variants first, and evaluate only the one that the team prefers"
+      ],
+      "answerIndex": 0,
+      "explanation": "Eval-driven development means the eval set exists before or alongside the feature, so every change is measured against it. Waiting for production traffic sounds data-driven, but it leaves every pre-launch change unmeasured.",
+      "source": {
+        "page": 19,
+        "quote": "Eval-driven development: build the eval set before (or with) the feature; every change is measured against it."
+      }
+    },
+    {
+      "id": "module-08-q02",
+      "sectionId": "module-08",
+      "topic": "Eval set from scratch",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "A new assistant has no usage logs. To get an eval set before launch, the team has an LLM generate 300 test cases and plans to use them exactly as generated. What is the most important change to this plan?",
+      "options": [
+        "Generate several thousand more cases, since 300 is too few for a golden dataset",
+        "Have humans review the generated cases, and add cases written by domain experts",
+        "Drop the generated cases, since synthetic data has no place in an eval set",
+        "Wait for production logs, since only real traffic can supply valid eval cases"
+      ],
+      "answerIndex": 1,
+      "explanation": "With no data, the set starts from cases written by domain experts and synthetic generation reviewed by humans, plus pilot logs and adversarial cases, and then grows from failures. Volume is not the gap: a golden dataset is 50-500 representative cases, so 300 unreviewed cases fall short on review, not on size.",
+      "source": {
+        "page": 21,
+        "quote": "Domain experts write cases, synthetic generation reviewed by humans, logs from a pilot, adversarial cases; grow from failures."
+      }
+    },
+    {
+      "id": "module-08-q03",
+      "sectionId": "module-08",
+      "topic": "Metric types",
+      "type": "application",
+      "difficulty": 1,
+      "stem": "A feature extracts invoice data into a fixed schema that a downstream system consumes. Which metric type fits this output best?",
+      "options": [
+        "Reference-free scoring by an LLM judge with a rubric",
+        "Human ratings gathered from a weekly review panel",
+        "Exact or structural checks: JSON valid, fields correct",
+        "Online signals such as copy rate, edits and thumbs up/down"
+      ],
+      "answerIndex": 2,
+      "explanation": "Structured output with a known right answer is checked with exact or structural metrics: is the JSON valid and are the fields correct. An LLM judge with a rubric is meant for open-ended outputs at scale, where no deterministic check exists.",
+      "source": {
+        "page": 19,
+        "quote": "exact/structural (JSON valid, fields correct)"
+      }
+    },
+    {
+      "id": "module-08-q04",
+      "sectionId": "module-08",
+      "topic": "RAG metrics",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "In a RAG assistant, retrieval returns the right passages and the citations point to them, but the answers add claims that those passages do not support. Which metric is built to catch this?",
+      "options": [
+        "Context recall, on the retrieval step",
+        "Answer relevance, on the final answer",
+        "Context precision, on the retrieval step",
+        "Faithfulness, on the final answer"
+      ],
+      "answerIndex": 3,
+      "explanation": "Faithfulness, or groundedness, asks whether the answer's claims are supported by the retrieved context, which is what fails here. Answer relevance asks whether the answer addresses the question, which it can do while still adding unsupported claims. Context precision and recall score the retrieval step, and that step is already returning the right passages.",
+      "source": {
+        "page": 19,
+        "quote": "RAG metrics: context precision/recall, faithfulness (groundedness), answer relevance, citation correctness."
+      }
+    },
+    {
+      "id": "module-08-q05",
+      "sectionId": "module-08",
+      "topic": "LLM-as-judge calibration",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "A team wants to use an LLM judge's rubric scores as the release gate for an open-ended writing feature. What should they do before trusting those scores?",
+      "options": [
+        "Use the same model as the generator, so the judge shares its notion of quality",
+        "Measure its agreement with human labels, so the judge is calibrated before use",
+        "Ask the judge for longer written rationales, so each score is easier to audit",
+        "Run the judge five times per item and average, so that random noise cancels out"
+      ],
+      "answerIndex": 1,
+      "explanation": "An LLM judge earns trust by agreeing with human labels (measured, for example, with Cohen's kappa), backed by a clear rubric, bias checks and periodic re-calibration. Averaging repeated runs reduces noise but cannot expose a judge that is consistently wrong, and the advice is to use a different model family from the generator, not the same one.",
+      "source": {
+        "page": 20,
+        "quote": "Measure agreement with human labels (e.g. Cohen's kappa), clear rubric, pairwise format, bias checks, periodic re-calibration."
+      }
+    },
+    {
+      "id": "module-08-q06",
+      "sectionId": "module-08",
+      "topic": "Pairwise judging",
+      "type": "application",
+      "difficulty": 3,
+      "stem": "Pairwise judging on the golden set shows prompt v2 preferred over v1 in 68% of comparisons. Which conclusion does this result support?",
+      "options": [
+        "v2 is better than v1, but whether v2 meets the launch bar is still unknown",
+        "v2 meets the launch bar, because pairwise results are more reliable than scores",
+        "v2 and v1 cannot be ranked, because pairwise judging yields no usable signal",
+        "v2 is better than v1, but only if absolute 1-10 scores confirm the same gap"
+      ],
+      "answerIndex": 0,
+      "explanation": "Pairwise comparison is more reliable than absolute scores, so the preference for v2 is credible, but it is only relative: it does not say whether either version is good enough to launch. Requiring absolute scores to confirm the result gets the reliability ordering backwards.",
+      "source": {
+        "page": 20,
+        "quote": "More reliable than scores; only relative"
+      }
+    },
+    {
+      "id": "module-08-q07",
+      "sectionId": "module-08",
+      "topic": "Shadow deployment",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "A bank wants to swap the model behind its dispute-handling assistant. Offline evals pass, but the team wants evidence on real production inputs before any customer sees an answer from the new model. Which pattern fits, and what does it cost?",
+      "options": [
+        "Canary release at 1-5%; a small share of customers see the new model",
+        "Shadow deployment; inference cost doubles while both models run",
+        "Pairwise A/B judging; the result is relative and uses the golden set",
+        "Sampling + human review; reviewers must be paid for every sample"
+      ],
+      "answerIndex": 1,
+      "explanation": "Shadow deployment is the pattern for a risky model swap: the new model processes real traffic without user impact, at double cost. A 1-5% canary also uses real traffic, but it puts the new model's answers in front of real customers, which this team wants to avoid for now.",
+      "source": {
+        "page": 20,
+        "quote": "Real traffic without user impact; double cost"
+      }
+    },
+    {
+      "id": "module-08-q08",
+      "sectionId": "module-08",
+      "topic": "Vendor model changes",
+      "type": "scenario",
+      "difficulty": 3,
+      "stem": "Answer quality on a hosted model dropped over a weekend although the team deployed nothing, so the CI/CD eval gate never ran. Which control would have caught the change?",
+      "options": [
+        "A stricter CI/CD eval gate, with a larger golden set and a higher pass threshold",
+        "A semantic cache before the model, with earlier answers still served to users",
+        "Scheduled eval runs on the production config, with alerts on online metrics",
+        "A second LLM judge from another model family, with re-scoring of every pull request"
+      ],
+      "answerIndex": 2,
+      "explanation": "A vendor-side model change triggers no pipeline on the team's side, so the defence is evals that run on a schedule against the production config plus alerts on online metrics, with model versions pinned so that updates are deliberate. A stricter CI/CD gate is tempting, but it only runs when the team itself changes something.",
+      "source": {
+        "page": 21,
+        "quote": "Pin model versions, scheduled eval runs against production config, online metric alerts."
+      }
+    },
+    {
+      "id": "module-08-q09",
+      "sectionId": "module-08",
+      "topic": "Agent evaluation",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "An agent's final answers score 95% on accuracy, yet a review finds runs that took dozens of unnecessary steps and one that called a destructive tool. What should the evaluation add?",
+      "options": [
+        "A larger golden set of final answers, so that accuracy is measured more precisely",
+        "Reference-based similarity scores, so that answers are compared with gold wording",
+        "Thumbs up/down collection, so that users can flag the runs that they found slow",
+        "Trajectory and tool-call checks, so that steps, cost and safety are also scored"
+      ],
+      "answerIndex": 3,
+      "explanation": "Evaluating an agent means judging the path as well as the result: task success in sandboxed scenarios, trajectory checks, tool-call correctness, cost and steps, and safety violations. More final-answer cases only sharpen a number that is blind to how the agent got there.",
+      "source": {
+        "page": 21,
+        "quote": "Task success in sandboxed scenarios, trajectory checks, tool-call correctness, cost/steps, safety violations."
+      }
+    },
+    {
+      "id": "module-08-q10",
+      "sectionId": "module-08",
+      "topic": "Logging and PII",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "To debug a multi-step support agent, a team wants end-to-end traces of every LLM call, retrieval and tool call. Prompts often contain customer account details. Which logging policy is right?",
+      "options": [
+        "Full unredacted traces, kept internal and open to every engineer on the team",
+        "Latency and token counts only, with prompts and outputs never written to logs",
+        "Traces with PII and secrets redacted, retention limits and controlled access",
+        "Full traces encrypted at rest, kept indefinitely in case of a later audit"
+      ],
+      "answerIndex": 2,
+      "explanation": "Tracing makes multi-step systems debuggable, with storage and PII handling as the trade-off: log traces, tokens, latency, versions and feedback, but redact PII and secrets, set retention limits and control access to logs. Dropping prompts and outputs entirely solves the privacy problem by giving up the debuggability the traces were for.",
+      "source": {
+        "page": 21,
+        "quote": "Traces, tokens, latency, versions, feedback; redact PII and secrets, retention limits, access control on logs."
+      }
+    },
+    {
+      "id": "module-08-q11",
+      "sectionId": "module-08",
+      "topic": "Production-failure flywheel",
+      "type": "scenario",
+      "difficulty": 3,
+      "stem": "A two-year-old assistant still passes its offline eval at 96%, yet escalations to human agents keep rising as customers ask about newer products. Which pattern addresses the gap, and what does it require?",
+      "options": [
+        "Production-failure flywheel; a triage process to turn failures into eval cases",
+        "Pairwise A/B judging; a second prompt version to compare with the current one",
+        "Eval gate in CI/CD; a higher pass threshold on the existing golden dataset",
+        "Shadow deployment; a duplicate model running on a copy of live traffic"
+      ],
+      "answerIndex": 0,
+      "explanation": "When the eval set no longer matches what customers ask, a production-failure flywheel keeps it reflecting reality by feeding failures back in, and it needs a triage process. Raising the threshold on the existing golden set is tempting, but it measures the old query distribution more strictly instead of the new one.",
+      "source": {
+        "page": 20,
+        "quote": "Eval set reflects reality; needs triage process"
+      }
+    },
+    {
+      "id": "module-08-q12",
+      "sectionId": "module-08",
+      "topic": "Support dashboard",
+      "type": "application",
+      "difficulty": 1,
+      "stem": "A head of customer service asks for one dashboard that shows whether the AI support assistant is working. Which set of metrics fits best?",
+      "options": [
+        "GPU utilisation, tokens per second, queue depth, cache hit rate, p95 latency and service uptime",
+        "Benchmark rank, parameter count, context window size, release date and price per token",
+        "Thumbs-up share, average answer length, daily active users, session count and retries",
+        "Resolution and escalation rates, CSAT, groundedness, p95 latency and cost per conversation"
+      ],
+      "answerIndex": 3,
+      "explanation": "A strong dashboard ties metrics to business outcomes: resolution rate, escalation rate and CSAT, alongside groundedness, latency, cost per conversation, error rate and top failure categories. A pure infrastructure view shows that the system is running, not that customers' problems are being solved.",
+      "source": {
+        "page": 21,
+        "quote": "Resolution rate, escalation rate, CSAT, groundedness, latency p50/p95, cost per conversation, error rate, top failure categories."
+      }
+    },
+    {
+      "id": "module-08-q13",
+      "sectionId": "module-08",
+      "topic": "Eval gate upkeep",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "A team's CI/CD eval gate has blocked regressions for a year. Lately it fails sound changes, because many golden cases describe features that have since been redesigned. What does this show about the pattern?",
+      "options": [
+        "The gate has outlived its use: mature products should rely on online metrics alone",
+        "The gate is too strict: the pass threshold should drop until good changes get through",
+        "The gate has an upkeep cost: the eval set must be maintained as the product changes",
+        "The gate is misplaced: evals belong after release, where real traffic can judge"
+      ],
+      "answerIndex": 2,
+      "explanation": "An eval gate in CI/CD prevents regressions on any prompt, model or retrieval change, and its stated price is eval maintenance: the cases have to be updated as the product changes. Lowering the threshold lets real regressions through together with the false failures.",
+      "source": {
+        "page": 20,
+        "quote": "Prevents regressions; eval maintenance cost"
+      }
+    },
+    {
+      "id": "module-08-q14",
+      "sectionId": "module-08",
+      "topic": "Sampling + human review",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "An insurer uses an LLM to draft claim-denial letters. Structural checks and an LLM judge already score every letter, but compliance wants assurance beyond automated scores for these high-stakes outputs. Which pattern fits, and what does it cost?",
+      "options": [
+        "Shadow deployment; double inference cost while two models run",
+        "Pairwise A/B judging; a result that is only relative",
+        "End-to-end tracing; storage and PII handling for the traces",
+        "Sampling + human review; the cost of the reviewers' time"
+      ],
+      "answerIndex": 3,
+      "explanation": "For regulated or high-stakes outputs, sampling plus human review adds quality assurance that automated metrics cannot give, at the price of reviewer cost. Shadow deployment tests a model swap on real traffic; it adds no human judgement of the letters.",
+      "source": {
+        "page": 20,
+        "quote": "Quality assurance; reviewer cost"
+      }
+    },
+    {
+      "id": "module-08-q15",
+      "sectionId": "module-08",
+      "topic": "Online signals",
+      "type": "application",
+      "difficulty": 1,
+      "stem": "Only 2% of the users of a drafting assistant ever click thumbs up or down, so the team says it has no usable quality signal from production. Which signals could it be reading instead?",
+      "options": [
+        "Faithfulness and context recall measured on the offline golden set",
+        "Edits, copy rate, retries and abandonment in the product logs",
+        "Token counts, prefill time and tokens per second for each call",
+        "Benchmark rank and release notes for the model now in use"
+      ],
+      "answerIndex": 1,
+      "explanation": "Online signals go well beyond explicit ratings: edits, copy rate, retries, abandonment, escalation to a human and resolution rate all show how users actually treat the output. Golden-set scores are useful, but they are offline metrics and say nothing about live traffic.",
+      "source": {
+        "page": 19,
+        "quote": "Online signals: thumbs up/down, edits, copy rate, retries, abandonment, escalation to human, resolution rate."
+      }
+    }
+  ]
+}

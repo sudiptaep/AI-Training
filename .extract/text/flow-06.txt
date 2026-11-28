@@ -1,0 +1,36 @@
+AI Architect Interview Handbook
+
+Sampling: temperature, top-p, top-k; temperature 0 is not fully deterministic across hardware/batches. Context window vs effective context: long-context models still lose recall in the middle ("lost in the middle"); test retrieval at your real lengths. Reasoning / thinking models: spend extra test-time compute; better on multi-step problems, slower and pricier; control with a thinking budget. Structured output: JSON mode, schema-constrained decoding, function/tool calling. Mixture-of-Experts (MoE): many parameters, few active per token; cheaper inference per quality point. Multimodal: vision, audio, document understanding; OCR-free PDF parsing. Hallucination: causes (training gaps, decoding, missing grounding) and mitigations (RAG, citations, verification, abstain option).
+Model selection framework — score candidates on: task quality on YOUR eval set, latency (TTFT, p95), cost per 1K requests, context length, tool-use reliability, data residency and deployment (API, VPC, on-prem), licence, and vendor risk.
+Design patterns
+
+Pattern Model router / cascade
+
+Use when Mixed-difficulty traffic
+
+Small model + large fallback Most requests are easy
+
+Model abstraction layer (gateway)
+
+Multi-vendor or fast-moving market
+
+Open-weight self-hosting Structured output contract
+
+Data residency, high steady volume, customisation
+LLM output feeds code
+
+Reasoning model for planning, fast model for execution
+
+Agents with plan + many steps
+
+Trade-off
+Big cost savings (often 4070%); router itself can misroute
+Low average cost; needs confidence signal
+Avoids lock-in; lowestcommon-denominator features
+Control and unit cost; you own GPUs, ops, upgrades
+Reliable parsing; slightly lower creativity
+Quality where it matters; two models to manage
+
+Page 6 of 34
+
+

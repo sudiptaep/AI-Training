@@ -1,0 +1,478 @@
+{
+  "sectionId": "module-02",
+  "topics": [
+    {
+      "id": "module-02-t01",
+      "title": "Tokenisation and token cost",
+      "covers": ["Tokenisation (BPE and similar subword algorithms"],
+      "explanation": "A tokeniser cuts text into sub-word pieces (BPE is the usual algorithm), and those pieces are all the model sees. Cost and context limits are counted in tokens, and non-English text such as Hindi or Bengali needs noticeably more of them.",
+      "takeaway": "Budget in tokens, not characters: about 4 English characters per token, more for Indic scripts, measured per model.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "msg", "label": "Citizen", "kind": "user", "note": "asks in English or Hindi" },
+          { "id": "passages", "label": "Retrieved passages", "kind": "data", "note": "scheme rules" },
+          { "id": "tok", "label": "Tokeniser", "kind": "service", "note": "BPE / SentencePiece" },
+          { "id": "budget", "label": "Token budget", "kind": "guard", "note": "count tokens, trim to fit" },
+          { "id": "llm", "label": "LLM", "kind": "model", "note": "limits are in tokens" },
+          { "id": "bill", "label": "Token bill", "kind": "metric", "note": "input + output tokens" }
+        ],
+        "edges": [
+          { "from": "msg", "to": "tok" },
+          { "from": "passages", "to": "tok" },
+          { "from": "tok", "to": "budget", "label": "token count" },
+          { "from": "budget", "to": "llm", "label": "within limit" },
+          { "from": "llm", "to": "bill", "label": "tokens used" }
+        ]
+      },
+      "scenario": {
+        "title": "The Hindi answers that stopped mid-sentence",
+        "setting": "A public-services portal answers 100,000 chats a day about benefit schemes; 40% are in Hindi. Its limits were sized from English tests.",
+        "steps": [
+          { "nodes": ["msg", "tok"], "text": "A question that takes 75 tokens in English takes about 220 in Hindi: the tokeniser splits Devanagari words into many small pieces." },
+          { "nodes": ["budget", "llm"], "text": "Passages are trimmed by characters and answers are capped at 300 tokens, enough for English. Hindi answers hit the cap and stop mid-sentence.", "mood": "problem" },
+          { "nodes": ["bill"], "text": "18% of Hindi answers are cut off, and each Hindi chat costs about 3x an English one.", "mood": "problem" },
+          { "nodes": ["tok", "passages", "budget"], "text": "The app now counts with the model's own tokeniser, trims passages to a token budget and sets the answer cap per language.", "mood": "fix" },
+          { "nodes": ["bill"], "text": "The forecast is redone in tokens: 60% English at 1x plus 40% Hindi at 3x comes to 1.8x the English-only estimate." }
+        ],
+        "outcome": "Cut-off Hindi answers fell from 18% to under 1%, and the token-based forecast matched the first month's bill within 5%."
+      }
+    },
+    {
+      "id": "module-02-t02",
+      "title": "Transformer and self-attention",
+      "covers": ["Transformer"],
+      "explanation": "In self-attention each token scores every other token (its query against their keys) and takes a weighted mix of their values, so every word is read in context. Because all tokens look at all others, the cost of attention grows with the square of the length.",
+      "takeaway": "Each token weighs every other token to build context, so attention cost grows quadratically with sequence length.",
+      "diagram": {
+        "direction": "TB",
+        "nodes": [
+          { "id": "tokens", "label": "Prompt tokens", "kind": "data", "note": "n tokens" },
+          { "id": "embed", "label": "Token embeddings", "kind": "service", "note": "one vector per token" },
+          { "id": "pos", "label": "Position (RoPE)", "kind": "service", "note": "rotates Q and K by position" },
+          { "id": "attn", "label": "Multi-head attention", "kind": "service", "note": "Q·K scores, mix of V" },
+          { "id": "ffn", "label": "Feed-forward layer", "kind": "service", "note": "refines each token" },
+          { "id": "norm", "label": "Residual + layer norm", "kind": "service", "note": "around every sub-layer" },
+          { "id": "out", "label": "Next-token scores", "kind": "data", "note": "one per vocabulary token" },
+          { "id": "cost", "label": "Attention cost", "kind": "metric", "note": "n x n token pairs" }
+        ],
+        "edges": [
+          { "from": "tokens", "to": "embed" },
+          { "from": "embed", "to": "attn" },
+          { "from": "pos", "to": "attn", "label": "word order", "style": "control" },
+          { "from": "attn", "to": "ffn" },
+          { "from": "ffn", "to": "norm" },
+          { "from": "norm", "to": "out", "label": "after N layers" },
+          { "from": "attn", "to": "cost", "label": "n squared", "style": "control" }
+        ]
+      },
+      "scenario": {
+        "title": "Eight times the tokens, twelve times the wait",
+        "setting": "A law firm reviews contracts with an open-weight model on its own GPUs. Lawyers start pasting whole 32,000-token contracts instead of 4,000-token clauses.",
+        "steps": [
+          { "nodes": ["tokens", "embed", "pos"], "text": "Each token becomes a vector, and RoPE marks its position inside attention so that word order survives." },
+          { "nodes": ["attn"], "text": "In clause 14, \"the Supplier\" has to find its definition 20,000 tokens back. Its query matches that definition's key and pulls in the value." },
+          { "nodes": ["ffn", "norm", "out"], "text": "Feed-forward layers refine each token, residuals with layer norm keep the signal stable through dozens of layers, and the last layer scores the next token." },
+          { "nodes": ["attn", "cost"], "text": "Eight times the tokens is 64 times the token pairs in every attention layer, while the rest of the model grows 8x. Time to first token goes from 0.5 s to about 6 s.", "mood": "problem" },
+          { "nodes": ["tokens", "embed"], "text": "The app now sends only the clauses under review plus the definitions section: about 6,000 tokens per request.", "mood": "fix" },
+          { "nodes": ["attn", "cost"], "text": "6,000 tokens make about 28 times fewer token pairs than 32,000 did, so every attention layer is cheap again.", "mood": "fix" }
+        ],
+        "outcome": "Time to first token came back under 1 s and GPU time per review fell by about 80%, with the same findings on 120 test contracts."
+      }
+    },
+    {
+      "id": "module-02-t03",
+      "title": "LLM training stages",
+      "covers": ["Training stages"],
+      "explanation": "An LLM is built in three stages: pre-training on raw text to predict the next token, supervised fine-tuning to follow instructions, then preference tuning (RLHF, DPO) to favour the answers people rate higher. Teams adapt the later stages; they almost never pre-train.",
+      "takeaway": "Pre-training gives knowledge, fine-tuning gives instruction following, preference tuning gives the behaviour people prefer.",
+      "diagram": {
+        "direction": "TB",
+        "nodes": [
+          { "id": "corpus", "label": "Raw text", "kind": "data", "note": "trillions of tokens" },
+          { "id": "pretrain", "label": "Pre-training", "kind": "service", "note": "next-token prediction" },
+          { "id": "base", "label": "Base model", "kind": "model", "note": "can only continue text" },
+          { "id": "sft", "label": "Supervised fine-tuning", "kind": "service", "note": "instruction pairs" },
+          { "id": "pref", "label": "Preference tuning", "kind": "service", "note": "RLHF, DPO, constitutional" },
+          { "id": "raters", "label": "Human raters", "kind": "human", "note": "pick the better answer" },
+          { "id": "chat", "label": "Assistant model", "kind": "model", "note": "follows instructions" }
+        ],
+        "edges": [
+          { "from": "corpus", "to": "pretrain" },
+          { "from": "pretrain", "to": "base" },
+          { "from": "base", "to": "sft" },
+          { "from": "sft", "to": "pref", "label": "instruct model" },
+          { "from": "raters", "to": "pref", "label": "A-vs-B choices", "style": "control" },
+          { "from": "pref", "to": "chat" }
+        ]
+      },
+      "scenario": {
+        "title": "The base model that kept writing the record",
+        "setting": "A hospital group wants an open-weight model to draft discharge summaries across 12 hospitals. Its ML team first downloads the base checkpoint.",
+        "steps": [
+          { "nodes": ["corpus", "pretrain", "base"], "text": "Pre-training on raw text gave the base model broad knowledge but only one skill: continuing whatever text it is given." },
+          { "nodes": ["base"], "text": "Asked to \"Summarise this record\", it adds more made-up notes to the record. It was never taught that a prompt is an instruction.", "mood": "problem" },
+          { "nodes": ["sft"], "text": "The team switches to the instruction-tuned checkpoint and fine-tunes it on 3,000 record-summary pairs in the house format.", "mood": "fix" },
+          { "nodes": ["raters", "pref"], "text": "Clinicians pick the better of two drafts for 1,500 records, and DPO shifts the model toward the style they chose." },
+          { "nodes": ["chat"], "text": "The finished assistant follows the instruction, keeps the format and prefers short, cautious wording." }
+        ],
+        "outcome": "Summaries in the required format went from 61% with the stock instruct model to 97%, and clinicians preferred the tuned drafts in 78% of blind comparisons."
+      }
+    },
+    {
+      "id": "module-02-t04",
+      "title": "Prefill, decode and KV cache",
+      "covers": ["Inference"],
+      "explanation": "Inference has two phases: prefill reads the whole prompt in one parallel pass, then decode emits one token at a time. The KV cache stores the keys and values of past tokens so decode does not recompute them, at the price of GPU memory.",
+      "takeaway": "Chat optimises time to first token and streams; batch work optimises throughput and cost, so it goes to a batch API.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "prompt", "label": "Prompt", "kind": "data", "note": "rules, policies, history" },
+          { "id": "prefill", "label": "Prefill", "kind": "service", "note": "parallel, compute-bound" },
+          { "id": "kv", "label": "KV cache", "kind": "data", "note": "keys/values of past tokens" },
+          { "id": "decode", "label": "Decode loop", "kind": "service", "note": "serial, memory-bandwidth-bound" },
+          { "id": "stream", "label": "Streamed answer", "kind": "client" },
+          { "id": "ttft", "label": "Time to first token", "kind": "metric", "note": "set by prompt length" },
+          { "id": "tps", "label": "Tokens per second", "kind": "metric", "note": "set by decode speed" }
+        ],
+        "edges": [
+          { "from": "prompt", "to": "prefill" },
+          { "from": "prefill", "to": "kv", "label": "fills" },
+          { "from": "kv", "to": "decode", "label": "reused" },
+          { "from": "decode", "to": "stream", "label": "one by one" },
+          { "from": "prefill", "to": "ttft", "style": "control" },
+          { "from": "decode", "to": "tps", "style": "control" },
+          { "from": "decode", "to": "kv", "label": "appends", "style": "control" }
+        ]
+      },
+      "scenario": {
+        "title": "Nine seconds of spinner",
+        "setting": "A food-delivery app's support chat sends a 6,000-token prompt on every turn: rules, policies and history. It serves 50,000 chats a day.",
+        "steps": [
+          { "nodes": ["prompt", "prefill"], "text": "Prefill has to process all 6,000 tokens before the first word of the answer can appear." },
+          { "nodes": ["ttft"], "text": "Time to first token is 2.8 s, and the app waits for the complete answer, so customers watch a spinner for about 9 s.", "mood": "problem" },
+          { "nodes": ["kv", "prefill"], "text": "Prompt caching keeps the KV state of the 5,000-token prefix that never changes, so prefill computes only the 1,000 new tokens.", "mood": "fix" },
+          { "nodes": ["decode", "kv", "stream"], "text": "Decode reuses the cache and adds each new token to it, and the answer is now streamed as it is produced, at about 60 tokens per second.", "mood": "fix" },
+          { "nodes": ["tps"], "text": "The nightly job that summarises the day's 50,000 closed chats ignores first-token time: it goes to a batch API, built for throughput and cost." }
+        ],
+        "outcome": "Time to first token fell from 2.8 s to 0.6 s and the spinner is gone. The nightly summaries run at roughly half the per-token cost."
+      }
+    },
+    {
+      "id": "module-02-t05",
+      "title": "Sampling and temperature",
+      "covers": ["Sampling"],
+      "explanation": "The model gives a probability to every possible next token; temperature, top-p and top-k control how one is chosen. Temperature 0 always takes the likeliest token, yet results can still differ across hardware and batches.",
+      "takeaway": "Temperature 0 is not fully deterministic: I validate every output and make the actions that follow idempotent.",
+      "diagram": {
+        "direction": "TB",
+        "nodes": [
+          { "id": "llm", "label": "LLM forward pass", "kind": "model", "note": "a score for every vocab token" },
+          { "id": "temp", "label": "Temperature", "kind": "service", "note": "0 = greedy, higher = flatter" },
+          { "id": "filter", "label": "Top-p / top-k", "kind": "service", "note": "drop the unlikely tail" },
+          { "id": "pick", "label": "Pick next token", "kind": "decision", "note": "then repeat for the next one" },
+          { "id": "validate", "label": "Output validator", "kind": "guard", "note": "schema + business rules" },
+          { "id": "store", "label": "Result store", "kind": "data", "note": "keyed by document hash" }
+        ],
+        "edges": [
+          { "from": "llm", "to": "temp", "label": "logits" },
+          { "from": "temp", "to": "filter" },
+          { "from": "filter", "to": "pick" },
+          { "from": "pick", "to": "validate", "label": "finished output" },
+          { "from": "validate", "to": "store", "label": "first valid result" },
+          { "from": "pick", "to": "llm", "label": "append, repeat", "style": "control" }
+        ]
+      },
+      "scenario": {
+        "title": "Temperature 0, two different answers",
+        "setting": "An insurer extracts 12 fields from 30,000 claim forms a month at temperature 0 and expects every rerun to match.",
+        "steps": [
+          { "nodes": ["llm"], "text": "For each form the model scores every possible next token, one step at a time." },
+          { "nodes": ["temp", "filter", "pick"], "text": "At temperature 0 the sampler takes the top token every time, so top-p and top-k have nothing left to cut." },
+          { "nodes": ["llm", "pick"], "text": "An audit reruns the month and 1.3% of outputs differ: float rounding in a different GPU batch tips a near-tie, and every later token follows the new one.", "mood": "problem" },
+          { "nodes": ["validate"], "text": "Every output is now checked against a JSON schema and business rules, the same checks on every run.", "mood": "fix" },
+          { "nodes": ["store"], "text": "The first valid result is stored under the document's hash, and a rerun of the same form returns it.", "mood": "fix" }
+        ],
+        "outcome": "The next audit found 0 mismatched field values across 30,000 forms. Repeatability came from the design, not from temperature."
+      }
+    },
+    {
+      "id": "module-02-t06",
+      "title": "Effective context window",
+      "covers": ["Context window vs effective context"],
+      "explanation": "The context window is how many tokens a model accepts; effective context is how much of that it actually uses well. Long-context models still miss facts placed in the middle of a long prompt, an effect called lost in the middle.",
+      "takeaway": "Long-context models still lose recall in the middle, so test retrieval at your real prompt lengths.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "user", "label": "Engineer", "kind": "user" },
+          { "id": "docs", "label": "Maintenance manual", "kind": "data", "note": "600,000 tokens" },
+          { "id": "retr", "label": "Retrieve + rerank", "kind": "service", "note": "fetch 50, keep top 5" },
+          { "id": "ctx", "label": "Short context", "kind": "data", "note": "about 4,000 tokens" },
+          { "id": "llm", "label": "Long-context LLM", "kind": "model", "note": "1M-token window" },
+          { "id": "test", "label": "Position test", "kind": "metric", "note": "facts at start, middle, end" }
+        ],
+        "edges": [
+          { "from": "user", "to": "retr", "label": "question" },
+          { "from": "docs", "to": "retr" },
+          { "from": "retr", "to": "ctx", "label": "top chunks" },
+          { "from": "ctx", "to": "llm" },
+          { "from": "docs", "to": "llm", "label": "whole manual", "style": "blocked" },
+          { "from": "llm", "to": "test", "label": "by depth", "style": "control" }
+        ]
+      },
+      "scenario": {
+        "title": "The rule buried at token 300,000",
+        "setting": "An airline's engineering team sends its full 600,000-token maintenance manual with every question, because the model's window allows 1M tokens.",
+        "steps": [
+          { "nodes": ["user", "docs", "llm"], "text": "Each question travels with the whole manual. It fits, so the team assumes the model reads all of it equally well." },
+          { "nodes": ["llm"], "text": "Answers that hinge on a rule deep inside the manual are wrong about a third of the time, and each call takes 40 s.", "mood": "problem" },
+          { "nodes": ["test"], "text": "A test plants 60 known facts at different depths: recall is 96% near the start and end but 68% in the middle." },
+          { "nodes": ["user", "docs", "retr"], "text": "Each question now goes to a retriever first: it fetches the 50 closest chunks of the manual and reranks them.", "mood": "fix" },
+          { "nodes": ["ctx", "llm"], "text": "Only the top 5 chunks reach the model: about 4,000 tokens, chosen for relevance.", "mood": "fix" },
+          { "nodes": ["llm", "test"], "text": "The position test is rerun at the new length and on every model upgrade; the weak middle is gone." }
+        ],
+        "outcome": "Accuracy on 150 test questions rose from 74% to 93%, latency fell from 40 s to 3 s, and tokens per call dropped by over 99%."
+      }
+    },
+    {
+      "id": "module-02-t07",
+      "title": "Reasoning models",
+      "covers": ["Reasoning / thinking models"],
+      "explanation": "A reasoning model spends extra tokens thinking before it answers, which means more compute at inference time. It does better on multi-step problems but is slower and pricier, so you send it only the hard work and bound it with an effort setting and an output cap.",
+      "takeaway": "Reasoning models for multi-step logic, planning, code and math; not for simple extraction or latency-critical chat.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "req", "label": "Client question", "kind": "user" },
+          { "id": "route", "label": "Multi-step?", "kind": "decision", "note": "logic, planning, code, math" },
+          { "id": "fast", "label": "Fast model", "kind": "model", "note": "lookups, extraction, chat" },
+          { "id": "reason", "label": "Reasoning model", "kind": "model", "note": "thinks, then answers" },
+          { "id": "budget", "label": "Effort setting", "kind": "guard", "note": "depth of thinking, output cap" },
+          { "id": "answer", "label": "Answer in the app", "kind": "client" }
+        ],
+        "edges": [
+          { "from": "req", "to": "route" },
+          { "from": "route", "to": "fast", "label": "simple" },
+          { "from": "route", "to": "reason", "label": "multi-step" },
+          { "from": "budget", "to": "reason", "label": "caps", "style": "control" },
+          { "from": "fast", "to": "answer", "label": "about 1 s" },
+          { "from": "reason", "to": "answer", "label": "slower" }
+        ]
+      },
+      "scenario": {
+        "title": "Paying for thinking only where it counts",
+        "setting": "A tax-advisory firm's assistant answers 20,000 questions a day. 85% are simple lookups; 15% need a calculation over several steps.",
+        "steps": [
+          { "nodes": ["req", "route", "fast"], "text": "At launch the route is fixed: every question goes to the fast model, which answers lookups well in about 1 s." },
+          { "nodes": ["fast", "answer"], "text": "Multi-step questions, such as capital gains across three tax years, come back wrong 30% of the time.", "mood": "problem" },
+          { "nodes": ["route", "reason"], "text": "Sending everything to a reasoning model fixes the accuracy, but p95 latency climbs to 25 s and cost per question is about 5x.", "mood": "problem" },
+          { "nodes": ["route"], "text": "The route becomes a real decision: only the questions that need calculation or planning, about 15%, go to the reasoning model.", "mood": "fix" },
+          { "nodes": ["budget", "reason", "answer"], "text": "An effort setting and a cap on output tokens bound the reasoning per question, so a hard case cannot run on without limit.", "mood": "fix" }
+        ],
+        "outcome": "Errors on multi-step questions fell from 30% to 6%, 85% of answers still arrive in about 1 s, and total cost is 1.6x launch instead of 5x."
+      }
+    },
+    {
+      "id": "module-02-t08",
+      "title": "Structured output",
+      "covers": ["Structured output"],
+      "explanation": "When code consumes a model's answer, free text is not enough. JSON mode gives valid JSON but not necessarily your fields, schema-constrained decoding only lets the model emit tokens that fit your schema, and tool calling returns a function name with typed arguments.",
+      "takeaway": "When LLM output feeds code I enforce a schema: it guarantees the shape, never the values, so I still validate.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "doc", "label": "Supplier invoice", "kind": "data" },
+          { "id": "llm", "label": "LLM", "kind": "model" },
+          { "id": "schema", "label": "JSON schema", "kind": "data", "note": "fields, types, enums" },
+          { "id": "decoder", "label": "Constrained decoding", "kind": "guard", "note": "schema-valid tokens" },
+          { "id": "validate", "label": "Business checks", "kind": "guard", "note": "do line items sum to the total?" },
+          { "id": "code", "label": "ERP posting code", "kind": "service", "note": "expects typed fields" }
+        ],
+        "edges": [
+          { "from": "doc", "to": "llm" },
+          { "from": "llm", "to": "decoder" },
+          { "from": "schema", "to": "decoder", "label": "defines", "style": "control" },
+          { "from": "decoder", "to": "validate", "label": "valid JSON" },
+          { "from": "validate", "to": "code", "label": "passes" },
+          { "from": "llm", "to": "code", "label": "free text", "style": "blocked" }
+        ]
+      },
+      "scenario": {
+        "title": "240 invoices a week that would not parse",
+        "setting": "A wholesale distributor extracts fields from 8,000 supplier invoices a week and posts them to its ERP. The prompt just says \"reply in JSON\".",
+        "steps": [
+          { "nodes": ["doc", "llm"], "text": "Most replies are clean JSON, so the pipeline parses the model's text directly." },
+          { "nodes": ["llm", "code"], "text": "3% of replies break the parser: a markdown fence, a sentence after the JSON, a date as free text. That is 240 failed postings a week.", "mood": "problem" },
+          { "nodes": ["schema", "decoder"], "text": "The team supplies a JSON schema and turns on constrained decoding, so the model can only emit tokens that fit it.", "mood": "fix" },
+          { "nodes": ["decoder"], "text": "Every reply now parses, with the right field names, types and enum values." },
+          { "nodes": ["validate", "code"], "text": "A schema fixes shape, not truth, so a validator checks that line items sum to the total before anything is posted.", "mood": "fix" }
+        ],
+        "outcome": "Parse failures went from 240 a week to 0. The validator still holds back about 120 invoices a week whose numbers do not add up."
+      }
+    },
+    {
+      "id": "module-02-t09",
+      "title": "Mixture-of-Experts models",
+      "covers": ["Mixture-of-Experts (MoE)"],
+      "explanation": "A Mixture-of-Experts model replaces each feed-forward block with several parallel \"experts\" and a router that picks a few of them per token. It holds many parameters but computes only a fraction of them per token, so inference is cheaper per quality point.",
+      "takeaway": "MoE: many parameters, few active per token. Speed follows the active ones; memory must hold them all.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "token", "label": "Token vector", "kind": "data", "note": "after attention" },
+          { "id": "router", "label": "Gating router", "kind": "decision", "note": "keeps top 2 of 8 experts" },
+          { "id": "ea", "label": "Expert 3", "kind": "model", "note": "active" },
+          { "id": "eb", "label": "Expert 6", "kind": "model", "note": "active" },
+          { "id": "idle", "label": "6 other experts", "kind": "model", "note": "in memory, not computed" },
+          { "id": "sum", "label": "Weighted sum", "kind": "service", "note": "on to the next layer" }
+        ],
+        "edges": [
+          { "from": "token", "to": "router" },
+          { "from": "router", "to": "ea", "label": "weight 0.7" },
+          { "from": "router", "to": "eb", "label": "weight 0.3" },
+          { "from": "router", "to": "idle", "label": "skipped", "style": "blocked" },
+          { "from": "ea", "to": "sum" },
+          { "from": "eb", "to": "sum" }
+        ]
+      },
+      "scenario": {
+        "title": "The bigger model that ran faster",
+        "setting": "A software company self-hosts an LLM for 2 million requests a day. It compares a 70B dense model with a 120B MoE model that uses about 30B parameters per token.",
+        "steps": [
+          { "nodes": ["token", "router"], "text": "In every layer a small router scores the 8 experts for each token and keeps the top 2." },
+          { "nodes": ["ea", "eb", "sum"], "text": "Only those two experts run; their outputs are blended by the router's weights and passed to the next layer." },
+          { "nodes": ["idle"], "text": "The other 6 do no work for this token, so compute per token is close to a 30B model's, not a 120B model's." },
+          { "nodes": ["idle"], "text": "But every expert must stay loaded: 120B parameters at FP16 need about 240 GB, against 140 GB for the 70B dense model.", "mood": "problem" },
+          { "nodes": ["ea", "eb", "idle"], "text": "The team sizes GPU memory by total parameters and throughput by active ones, then lets its eval set pick the model.", "mood": "fix" }
+        ],
+        "outcome": "The MoE model scored 3 points higher on the team's eval set at about 2x the tokens per second, for 240 GB of weights instead of 140 GB."
+      }
+    },
+    {
+      "id": "module-02-t10",
+      "title": "Multimodal document understanding",
+      "covers": ["Multimodal"],
+      "explanation": "A multimodal model accepts images, audio or whole document pages as input, not only text. For PDFs this allows OCR-free parsing: the model reads the page image itself, so tables, stamps and layout are not lost on the way in.",
+      "takeaway": "Send pages as images when layout carries the meaning; it costs more tokens, so keep plain pages on the text path.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "pdf", "label": "Shipping documents", "kind": "data", "note": "scans, tables, stamps" },
+          { "id": "triage", "label": "Page triage", "kind": "decision", "note": "does layout carry meaning?" },
+          { "id": "ocr", "label": "OCR + text LLM", "kind": "service", "note": "cheap, loses layout" },
+          { "id": "vlm", "label": "Vision-language model", "kind": "model", "note": "reads the page image" },
+          { "id": "check", "label": "Field validator", "kind": "guard", "note": "weights and totals agree" },
+          { "id": "human", "label": "Reviewer", "kind": "human", "note": "failed checks only" },
+          { "id": "sys", "label": "Customs system", "kind": "service", "note": "structured fields" }
+        ],
+        "edges": [
+          { "from": "pdf", "to": "triage" },
+          { "from": "triage", "to": "ocr", "label": "plain page" },
+          { "from": "triage", "to": "vlm", "label": "complex page" },
+          { "from": "ocr", "to": "check", "label": "fields" },
+          { "from": "vlm", "to": "check", "label": "fields" },
+          { "from": "check", "to": "sys", "label": "passes" },
+          { "from": "check", "to": "human", "label": "fails" }
+        ]
+      },
+      "scenario": {
+        "title": "The weight that landed in the wrong column",
+        "setting": "A freight forwarder extracts 20 fields from 15,000 customs documents a day: bills of lading, packing lists and stamped certificates.",
+        "steps": [
+          { "nodes": ["pdf", "triage", "ocr"], "text": "At first every page takes the OCR path, whatever it looks like, and the text is sent to an LLM that fills in the 20 fields." },
+          { "nodes": ["ocr"], "text": "OCR flattens tables into a stream of words, so weights end up in the quantity column. 11% of documents have a wrong field.", "mood": "problem" },
+          { "nodes": ["vlm"], "text": "Pages are sent as images to a vision-language model, which sees rows, columns and stamps as they were printed.", "mood": "fix" },
+          { "nodes": ["triage", "ocr", "vlm"], "text": "A page image costs about 3x the tokens of its text, so triage keeps the 60% of plain pages on the cheap path.", "mood": "fix" },
+          { "nodes": ["check", "human", "sys"], "text": "A validator confirms that weights and totals agree; the 3% that fail go to a reviewer and the rest post to the customs system." }
+        ],
+        "outcome": "Field errors fell from 11% to 2%, and cost per document rose 1.8x instead of 3x because only 40% of pages take the vision path."
+      }
+    },
+    {
+      "id": "module-02-t11",
+      "title": "Hallucination and mitigations",
+      "covers": ["Hallucination"],
+      "explanation": "A hallucination is a fluent answer that the facts do not support. It comes from gaps in training data, from decoding that always produces some next token, and from missing grounding, so the fixes supply sources and check the answer against them.",
+      "takeaway": "Ground answers in retrieved sources, cite them, verify each claim, and give the model a way to say it does not know.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "user", "label": "Customer", "kind": "user" },
+          { "id": "kb", "label": "Policy documents", "kind": "data" },
+          { "id": "retr", "label": "Retriever", "kind": "service", "note": "grounding passages" },
+          { "id": "llm", "label": "LLM", "kind": "model", "note": "answer only from passages" },
+          { "id": "verify", "label": "Claim verifier", "kind": "guard", "note": "is each claim in its source?" },
+          { "id": "cited", "label": "Answer + citations", "kind": "client" },
+          { "id": "abstain", "label": "\"I don't know\"", "kind": "client", "note": "hand off to an agent" }
+        ],
+        "edges": [
+          { "from": "user", "to": "retr", "label": "question" },
+          { "from": "kb", "to": "retr" },
+          { "from": "retr", "to": "llm", "label": "passages" },
+          { "from": "llm", "to": "verify", "label": "cited draft" },
+          { "from": "verify", "to": "cited", "label": "supported" },
+          { "from": "verify", "to": "abstain", "label": "unsupported" },
+          { "from": "user", "to": "llm", "label": "memory only", "style": "blocked" }
+        ]
+      },
+      "scenario": {
+        "title": "The 60-day return policy that never existed",
+        "setting": "A furniture retailer's support bot handles 5,000 chats a day. Its return window is 30 days, and the bot answers from the model's memory alone.",
+        "steps": [
+          { "nodes": ["user", "llm"], "text": "A customer asks about returning a sofa. With no source in the prompt, the model writes a confident \"60-day free returns\" answer.", "mood": "problem" },
+          { "nodes": ["kb", "retr"], "text": "Each question now first retrieves the matching passages from the retailer's policy documents.", "mood": "fix" },
+          { "nodes": ["llm"], "text": "The model is told to answer only from those passages and to cite the passage behind every claim." },
+          { "nodes": ["verify", "cited"], "text": "A verifier checks each sentence against its cited passage; only supported answers are shown, with their citations.", "mood": "fix" },
+          { "nodes": ["abstain"], "text": "Asked about a product line the policies do not cover, the bot says it does not know and offers a human agent." }
+        ],
+        "outcome": "On a 300-question golden set, unsupported claims fell from 14% to 1%, and the bot now abstains on 6% of questions instead of guessing."
+      }
+    },
+    {
+      "id": "module-02-t12",
+      "title": "Model selection framework",
+      "covers": ["Model selection framework"],
+      "explanation": "Score candidate models on your own requirements, not on a leaderboard. Data residency and deployment, licence and context length usually act as pass/fail gates; quality on your eval set, tool-use reliability, latency, cost per 1K requests and vendor risk rank the rest.",
+      "takeaway": "Before choosing a model, agree on the eval set and the bars; then take the cheapest candidate that clears every one.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "cands", "label": "Candidate models", "kind": "model", "note": "A, B and C on the shortlist" },
+          { "id": "reqs", "label": "Requirements", "kind": "data", "note": "quality bar, SLO, data rules" },
+          { "id": "gate", "label": "Hard constraints", "kind": "guard", "note": "residency, licence, context" },
+          { "id": "quality", "label": "Quality on your eval set", "kind": "metric", "note": "task score, tool-call success" },
+          { "id": "latency", "label": "Latency", "kind": "metric", "note": "TTFT and p95 at real load" },
+          { "id": "cost", "label": "Cost per 1K requests", "kind": "metric", "note": "(in x price + out x price) x 1K" },
+          { "id": "score", "label": "Scorecard", "kind": "decision", "note": "bars first, then cost and risk" },
+          { "id": "pick", "label": "Chosen model", "kind": "model", "note": "fallback kept for vendor risk" }
+        ],
+        "edges": [
+          { "from": "cands", "to": "gate" },
+          { "from": "reqs", "to": "gate", "label": "must-haves", "style": "control" },
+          { "from": "gate", "to": "cost" },
+          { "from": "gate", "to": "latency", "label": "survivors" },
+          { "from": "gate", "to": "quality" },
+          { "from": "cost", "to": "score" },
+          { "from": "latency", "to": "score" },
+          { "from": "quality", "to": "score" },
+          { "from": "score", "to": "pick", "label": "cheapest passing" }
+        ]
+      },
+      "scenario": {
+        "title": "Model A tops the leaderboard, model B gets the job",
+        "setting": "A health insurer plans a claims-help assistant: 40,000 requests a day, one LLM call each, about 3,000 input and 400 output tokens. Member data must stay in the EU.",
+        "steps": [
+          { "nodes": ["cands"], "text": "The sponsor wants model A because it tops a public leaderboard. Nobody has tested it on claims questions or priced it at 40,000 requests a day.", "mood": "problem" },
+          { "nodes": ["reqs", "gate"], "text": "The team scores three candidates instead. Gates first: all fit the 3,400-token request and their licences allow the use, but C has no EU deployment and is out.", "mood": "fix" },
+          { "nodes": ["quality", "latency"], "text": "On the team's own 200-case eval set A scores 93% and B 90%; the agreed bar is 85%. p95 for a full answer is 5.2 s on A and 2.3 s on B; the SLO is 6 s." },
+          { "nodes": ["cost"], "text": "Example prices per 1M tokens: A $3 in, $15 out; B $0.50 in, $2 out. One request costs 3,000 x $3/1M + 400 x $15/1M = $0.015 on A, and $0.0023 on B." },
+          { "nodes": ["quality", "latency", "cost"], "text": "Side by side: A is 3 points better and slower, at $15 per 1K requests against $2.30 for B. Over a 30-day month that is $18,000 against $2,760." },
+          { "nodes": ["score", "pick"], "text": "Both clear every bar, so the cheaper one wins: B is chosen. A's 3 extra points are not worth 6.5 times the price here.", "mood": "fix" }
+        ],
+        "outcome": "Model B went live at about $2,760 a month, not $18,000. Model A stays behind the gateway as a fallback against vendor risk, and both are re-scored when prices or models change."
+      }
+    }
+  ]
+}

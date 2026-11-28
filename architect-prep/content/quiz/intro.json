@@ -1,0 +1,125 @@
+{
+  "sectionId": "intro",
+  "questions": [
+    {
+      "id": "intro-q01",
+      "sectionId": "intro",
+      "topic": "Role expectations",
+      "type": "scenario",
+      "difficulty": 1,
+      "stem": "A candidate plans to spend most preparation time re-deriving backpropagation and practising model training from scratch. Why is this a poor fit for an AI Architect interview loop?",
+      "options": [
+        "Interviewers rarely test model training; they test designing and de-risking systems",
+        "ML fundamentals carry no weight in these loops, so the time cannot improve the result",
+        "Model training is tested only in the coding round, which some loops leave out",
+        "ML knowledge is assumed from the CV, so no interview round asks about fundamentals"
+      ],
+      "answerIndex": 0,
+      "explanation": "The role is about defensible decisions on production AI systems, so interviewers rarely test training a model and instead test designing, justifying and de-risking a system end to end. ML fundamentals do still carry some weight, but only enough to talk to data scientists and spot bad evaluation.",
+      "source": {
+        "page": 1,
+        "quote": "Interviewers rarely test whether you can train a model; they test whether you can design, justify and de-risk a system end to end."
+      }
+    },
+    {
+      "id": "intro-q02",
+      "sectionId": "intro",
+      "topic": "Judged dimensions",
+      "type": "application",
+      "difficulty": 2,
+      "stem": "Interviewers for AI Architect roles typically weight judgment as highly as system design. Which behaviour is the clearest evidence of judgment?",
+      "options": [
+        "Drawing a layered architecture and naming its failure modes",
+        "Arguing that a use case needs no LLM, or only a better prompt",
+        "Quoting latency and cost per request alongside a rollback plan",
+        "Explaining RAG and agent internals beyond the level of API calls"
+      ],
+      "answerIndex": 1,
+      "explanation": "Judgment is shown by knowing when NOT to use an LLM and by build-vs-buy and fine-tune-vs-prompt-vs-RAG calls. A layered architecture with named failure modes is also strong, but it is evidence for the system design dimension.",
+      "source": {
+        "page": 1,
+        "quote": "When NOT to use an LLM, build vs buy, fine-tune vs prompt vs RAG"
+      }
+    },
+    {
+      "id": "intro-q03",
+      "sectionId": "intro",
+      "topic": "Interview loop",
+      "type": "application",
+      "difficulty": 1,
+      "stem": "The next round in an AI Architect loop is the AI fundamentals deep-dive. Which preparation best matches its usual format?",
+      "options": [
+        "Rehearsing a 45-60 minute whiteboard design of a knowledge assistant",
+        "Preparing a critique of an existing design or of a past project",
+        "Practising quick answers on LLM internals, RAG, agents and evaluation",
+        "Building a small RAG pipeline or tool-calling loop against the clock"
+      ],
+      "answerIndex": 2,
+      "explanation": "The fundamentals deep-dive covers LLM internals, RAG, agents and evaluation and is often rapid-fire, so short, quick answers are what to rehearse. The 45-60 minute whiteboard exercise belongs to the system design rounds.",
+      "source": {
+        "page": 1,
+        "quote": "AI fundamentals deep-dive: LLM internals, RAG, agents, evaluation. Often rapid-fire."
+      }
+    },
+    {
+      "id": "intro-q04",
+      "sectionId": "intro",
+      "topic": "Study method",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "A candidate studies each topic by reading the key concepts and then writing a detailed one-page answer to every interview question. Which change best prepares the candidate to deliver those answers in a live interview?",
+      "options": [
+        "Memorise each answer pointer word for word before moving on to the next",
+        "Expand the written answers until every pattern lists all of its trade-offs",
+        "Postpone the questions until all ten modules have been read through once",
+        "Answer aloud in under two minutes, naming each pattern and one trade-off"
+      ],
+      "answerIndex": 3,
+      "explanation": "The method is to learn patterns by name with one trade-off each and to answer every question out loud in under 2 minutes, because interviews are spoken and time-boxed. Memorising the answer pointers misses their purpose: they list the points a strong answer must hit, not a script.",
+      "source": {
+        "page": 2,
+        "quote": "Read the key concepts, learn the patterns by name with one trade-off each, then answer every interview question out loud in under 2 minutes."
+      }
+    },
+    {
+      "id": "intro-q05",
+      "sectionId": "intro",
+      "topic": "Preparation builds",
+      "type": "application",
+      "difficulty": 2,
+      "stem": "In a 12-week preparation path, the phases in weeks 3-9 each end in a hands-on build such as a RAG pipeline, an agent, or tracing with an eval gate. Beyond learning the material, what is the main interview payoff of those builds?",
+      "options": [
+        "Each build doubles as a fresh story to tell in interviews",
+        "Each build replaces the need to rehearse answers out loud",
+        "Each build mirrors the coding round that every loop includes",
+        "Each build removes the need for timed system design practice"
+      ],
+      "answerIndex": 0,
+      "explanation": "Every build in weeks 3-9 doubles as a fresh interview story, giving concrete evidence to draw on. Builds do not replace speaking practice, and a coding or hands-on round appears only in some loops.",
+      "source": {
+        "page": 3,
+        "quote": "Every build in weeks 3-9 doubles as a fresh interview story."
+      }
+    },
+    {
+      "id": "intro-q06",
+      "sectionId": "intro",
+      "topic": "Compressing the plan",
+      "type": "scenario",
+      "difficulty": 3,
+      "stem": "An experienced software architect is halfway through a 12-week plan (foundations, then retrieval, agent and production builds, then timed system design practice in weeks 10-11 and mock interviews in week 12) when the interview moves to three weeks away. Which adjustment fits best?",
+      "options": [
+        "Finish every remaining build first, because builds supply the interview stories",
+        "Move to timed design practice and mock interviews, cutting the builds short",
+        "Shorten all remaining phases equally, so that each topic keeps its share of time",
+        "Drop the mock interviews, because design practice already covers speaking aloud"
+      ],
+      "answerIndex": 1,
+      "explanation": "When the interview is sooner, the guidance is to protect weeks 10-12, because system design carries the most weight in AI Architect loops. Finishing every build is tempting since builds supply stories, but it would consume exactly the weeks that must be protected.",
+      "source": {
+        "page": 3,
+        "quote": "If your interview is sooner, compress weeks 1-2 into a weekend (you know most of it) and protect weeks 10-12."
+      }
+    }
+  ]
+}

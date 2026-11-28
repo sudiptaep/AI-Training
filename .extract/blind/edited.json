@@ -1,0 +1,206 @@
+[
+ {
+  "id": "case-studies-q12",
+  "sectionId": "case-studies",
+  "sourcePage": 29,
+  "stem": "A document pipeline went live a month ago. New document types are still added every week, volume doubles each month, and results are needed by the next morning. The large-model bill is already a concern. Which cost plan fits these conditions?",
+  "options": [
+   "Distil to a small model now; add the batch API once volume is stable",
+   "Distil to a small model now, and retrain it weekly as new types arrive",
+   "Keep real-time calls for now; revisit cost only when growth has stopped",
+   "Use the batch API now; distil to a small model once volume is stable"
+  ]
+ },
+ {
+  "id": "cheat-sheet-q07",
+  "sectionId": "cheat-sheet",
+  "sourcePage": 33,
+  "stem": "Before a round with a compliance leader, you want the standard vocabulary for discussing AI governance. Which resource supplies that vocabulary?",
+  "options": [
+   "Model Context Protocol specification",
+   "Designing Data-Intensive Applications",
+   "NIST AI Risk Management Framework",
+   "OWASP GenAI Security Project"
+  ]
+ },
+ {
+  "id": "module-02-q07",
+  "sectionId": "module-02",
+  "sourcePage": 6,
+  "stem": "An agent drafts a plan and then runs about forty simple tool calls. The team wants reliable results at an acceptable cost and latency. Which design fits?",
+  "options": [
+   "Reasoning model for the plan, fast model for the execution steps",
+   "Reasoning model throughout, with the thinking budget at maximum",
+   "Fast model for the plan, reasoning model for the execution steps",
+   "Fast model throughout, with temperature lowered to zero"
+  ]
+ },
+ {
+  "id": "module-03-q02",
+  "sectionId": "module-03",
+  "sourcePage": 9,
+  "stem": "Twenty product teams keep prompts as string literals in their own services. One team's unreviewed edit degraded answers, and it took two days to find out what had changed and put the old wording back. What should the architect introduce?",
+  "options": [
+   "A shared wiki with a page, an editor list and a change log per team",
+   "A platform-team mandate covering edits, reviews and releases of all prompts",
+   "A single master prompt with fixed wording, tone and format for all teams",
+   "A central registry with versioning, owners, CI eval gates and rollback"
+  ]
+ },
+ {
+  "id": "module-03-q12",
+  "sectionId": "module-03",
+  "sourcePage": 9,
+  "stem": "A team wants chain-of-thought reasoning on every request of an assistant that must meet a latency and cost SLO. What is the soundest way to decide?",
+  "options": [
+   "Weigh the eval accuracy gain against the latency and cost SLO, then use it on hard routes",
+   "Measure the latency and cost overhead on each route, then use it wherever the SLO still holds",
+   "Hide the reasoning text from users, then use it on every route where complaints stay low",
+   "Measure the eval accuracy gain on each route, then use it wherever the score improves"
+  ]
+ },
+ {
+  "id": "module-04-q02",
+  "sectionId": "module-04",
+  "sourcePage": 10,
+  "stem": "A RAG system retrieves sensible candidates, but the best passage often sits near rank 15 and never reaches the prompt. Which change usually gives the largest quality gain for the least cost?",
+  "options": [
+   "Re-embed the whole corpus with a larger, more expensive embedding model",
+   "Rerank the top candidates with a cross-encoder and keep only the best few",
+   "Build a knowledge graph over the corpus and retrieve through relations",
+   "Send every retrieved candidate to the generator and let it find the best passage"
+  ]
+ },
+ {
+  "id": "module-06-q09",
+  "sectionId": "module-06",
+  "sourcePage": 16,
+  "stem": "A team has only 80 labelled examples and plans to have an LLM write thousands more for supervised fine-tuning. Which risk comes specifically from sourcing the examples this way?",
+  "options": [
+   "Catastrophic forgetting of the model's general abilities",
+   "Stale knowledge once the underlying facts have changed",
+   "Retraining that is needed after each base model upgrade",
+   "Bias and model collapse in the model trained on them"
+  ]
+ },
+ {
+  "id": "module-06-q13",
+  "sectionId": "module-06",
+  "sourcePage": 15,
+  "stem": "A team wants to fine-tune a large open-weight model, but the base model at full precision does not fit on the one GPU it has. Which technique suits this constraint?",
+  "options": [
+   "LoRA: freeze the base weights and train a low-rank adapter",
+   "Continued pre-training: update all base weights on domain text",
+   "QLoRA: train an adapter on a 4-bit quantised copy of the base",
+   "Distillation: train a small student on the large model's outputs"
+  ]
+ },
+ {
+  "id": "module-07-q16",
+  "sectionId": "module-07",
+  "sourcePage": 18,
+  "stem": "A team self-hosts a large model for a latency-sensitive assistant whose questions rarely repeat. Traces show that most of each response time is spent generating output tokens. Which technique targets this, and what does it need?",
+  "options": [
+   "A batch API, which needs jobs that can wait for hours",
+   "Semantic caching, which needs handling of stale hits",
+   "Speculative decoding, which needs a small draft model",
+   "Multi-LoRA serving, which needs adapter management"
+  ]
+ },
+ {
+  "id": "module-08-q03",
+  "sectionId": "module-08",
+  "sourcePage": 19,
+  "stem": "A feature extracts invoice data into a fixed schema that a downstream system consumes. Which metric type fits this output best?",
+  "options": [
+   "Exact or structural checks: JSON valid, fields correct",
+   "Reference-free scoring by an LLM judge with a rubric",
+   "Online signals such as copy rate, edits and thumbs up/down",
+   "Human ratings gathered from a weekly review panel"
+  ]
+ },
+ {
+  "id": "module-08-q04",
+  "sectionId": "module-08",
+  "sourcePage": 19,
+  "stem": "In a RAG assistant, retrieval returns the right passages and the citations point to them, but the answers add claims that those passages do not support. Which metric is built to catch this?",
+  "options": [
+   "Faithfulness, on the final answer",
+   "Context recall, on the retrieval step",
+   "Answer relevance, on the final answer",
+   "Context precision, on the retrieval step"
+  ]
+ },
+ {
+  "id": "module-09-q09",
+  "sectionId": "module-09",
+  "sourcePage": 23,
+  "stem": "A bank already uses a hosted model under no-training and retention terms, through a regional endpoint over private networking, with redaction. For one workload holding its most sensitive data, the CISO still wants a stronger guarantee. What is the design answer?",
+  "options": [
+   "Encrypt that workload's data with keys the bank holds",
+   "Tighten the retention terms to zero for that workload",
+   "Move that workload to a single-tenant vendor deployment",
+   "Self-host an open-weight model for that workload"
+  ]
+ },
+ {
+  "id": "module-09-q11",
+  "sectionId": "module-09",
+  "sourcePage": 22,
+  "stem": "Under the Digital Omnibus changes to the EU AI Act that the handbook describes, from which date do high-risk obligations apply to AI embedded in regulated products?",
+  "options": [
+   "2 August 2027",
+   "2 December 2027",
+   "2 August 2026",
+   "2 August 2028"
+  ]
+ },
+ {
+  "id": "module-09-q15",
+  "sectionId": "module-09",
+  "sourcePage": 23,
+  "stem": "A team ran one red-team exercise two weeks before launching its agent, fixed the findings and closed the item. The agent has now been live for three months. What does the red-team pattern call for?",
+  "options": [
+   "Red-teaming before launch and after each incident, as part of the review",
+   "Red-teaming before launch and continuously, as an ongoing investment",
+   "Red-teaming before launch and once a year, as a scheduled audit",
+   "Red-teaming before launch and at each model upgrade, as a release gate"
+  ]
+ },
+ {
+  "id": "patterns-catalog-q04",
+  "sectionId": "patterns-catalog",
+  "sourcePage": 30,
+  "stem": "A customer disputes a response from a RAG assistant, and an auditor asks which document it came from. The team cannot say, because chunks carry no link back to the original files. Which design rule has the team ignored?",
+  "options": [
+   "Measure cost and latency per request, always",
+   "Fix retrieval before blaming the model",
+   "Every answer traceable to a source",
+   "No eval, no release"
+  ]
+ },
+ {
+  "id": "patterns-catalog-q06",
+  "sectionId": "patterns-catalog",
+  "sourcePage": 30,
+  "stem": "Six product teams each built their AI features straight against one LLM provider's client library. When that provider has an outage, every AI feature fails and nobody can reroute traffic. Which anti-pattern is this, and what replaces it?",
+  "options": [
+   "Bespoke tool glue; expose the internal tools through shared MCP servers",
+   "Missing eval set; block each release until a golden set passes in CI",
+   "Hard-wired vendor SDK; put a gateway or abstraction in front of models",
+   "Unbounded agent loops; give every agent a step budget and a kill switch"
+  ]
+ },
+ {
+  "id": "reference-architecture-q05",
+  "sectionId": "reference-architecture",
+  "sourcePage": 26,
+  "stem": "How is the handbook's enterprise GenAI platform reference diagram organised?",
+  "options": [
+   "Five layers plus a set of cross-cutting concerns",
+   "Three tiers: presentation, business logic and data",
+   "Four layers plus a separate security perimeter",
+   "Six layers, with governance as the bottom layer"
+  ]
+ }
+]

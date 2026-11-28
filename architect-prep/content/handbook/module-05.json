@@ -1,0 +1,152 @@
+{
+  "id": "module-05",
+  "kind": "module",
+  "number": 5,
+  "title": "Agentic and multi-agent systems, MCP and A2A",
+  "pages": [12, 15],
+  "summary": "This is your strongest module: the Agentic SDLC platform is a real multi-agent system. Interviewers will push on when an agent is the wrong choice, how you bound autonomy, and how you make agents reliable and observable.",
+  "blocks": [
+    { "type": "heading", "text": "Key concepts" },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Workflow vs agent: a workflow has a fixed code path with LLM steps; an agent lets the model choose the next action in a loop. Prefer workflows unless the path truly cannot be known in advance.",
+        "The agent loop: observe → think/plan → act (tool call) → observe result → repeat until done or budget hit.",
+        "Tool design: clear names, narrow scope, typed schemas, good error messages, idempotency, pagination; fewer, better tools beat many overlapping ones.",
+        "Memory: short-term (context window), working memory (scratchpad, task state), long-term (vector or structured store), episodic vs semantic memory.",
+        "Planning: ReAct, plan-and-execute, tree/graph search, re-planning on failure.",
+        "Multi-agent topologies: orchestrator-workers (supervisor), hierarchical, sequential pipeline, peer-to-peer / swarm, debate.",
+        "State and durability: checkpointing, resumable runs, durable execution engines (Temporal, step functions, LangGraph checkpointers).",
+        "Human-in-the-loop: approval gates on irreversible actions, escalation on low confidence, interrupts.",
+        "Budgets and stop conditions: max steps, max tokens, max cost, wall-clock timeout, loop detection.",
+        "**MCP (Model Context Protocol)**: open standard for connecting models to tools, resources and prompts, now governed under the Linux Foundation's Agentic AI Foundation. The current spec is version 2026-07-28, which moved MCP to a stateless protocol core so any request can be served by any server instance behind an ordinary load balancer. It also hardened authorization (for example, issuer validation against OAuth mix-up attacks) and added a feature lifecycle and deprecation policy. (MCP spec, release post)",
+        "**A2A (Agent2Agent)**: open protocol for agents to discover each other (Agent Cards), delegate tasks and exchange results across vendors. Hosted by the Linux Foundation, since August 2026 inside its Agentic AI Foundation alongside MCP; at its one-year mark in April 2026 it reported 150+ supporting organisations and integration in major cloud platforms. (LF press release)",
+        "MCP vs A2A in one line: MCP connects an agent to tools and data (vertical); A2A connects agents to other agents (horizontal). They are complementary.",
+        "Frameworks to know by name: LangGraph, Claude Agent SDK, OpenAI Agents SDK, Google ADK, Microsoft Agent Framework (AutoGen + Semantic Kernel), CrewAI, LlamaIndex. Know one deeply, the rest at the level of trade-offs."
+      ]
+    },
+    { "type": "heading", "text": "Design patterns" },
+    {
+      "type": "patterns",
+      "rows": [
+        {
+          "pattern": "Prompt chaining workflow",
+          "useWhen": "Fixed, known steps",
+          "tradeOff": "Predictable, testable; no flexibility"
+        },
+        {
+          "pattern": "Router",
+          "useWhen": "Distinct request types need different handling",
+          "tradeOff": "Simple specialisation; misroutes"
+        },
+        {
+          "pattern": "Parallelisation (sectioning / voting)",
+          "useWhen": "Independent subtasks or need for consensus",
+          "tradeOff": "Faster or more robust; more cost"
+        },
+        {
+          "pattern": "Orchestrator-workers",
+          "useWhen": "Subtasks not known up front",
+          "tradeOff": "Flexible; orchestrator is a single point of failure"
+        },
+        {
+          "pattern": "Evaluator-optimizer",
+          "useWhen": "Clear quality criteria, iterative refinement helps",
+          "tradeOff": "Higher quality; loops cost money"
+        },
+        {
+          "pattern": "Single autonomous agent with tools",
+          "useWhen": "Open-ended tasks, tool-rich environment",
+          "tradeOff": "Powerful; hardest to bound and test"
+        },
+        {
+          "pattern": "Hierarchical multi-agent",
+          "useWhen": "Large tasks with specialist domains (your SDLC console)",
+          "tradeOff": "Scales to complex work; coordination overhead, error compounding"
+        },
+        {
+          "pattern": "Plan-and-execute",
+          "useWhen": "Long tasks where a plan helps",
+          "tradeOff": "Cheaper executor model; plans go stale"
+        },
+        {
+          "pattern": "Human approval gate",
+          "useWhen": "Irreversible or high-impact actions",
+          "tradeOff": "Safety; slower, needs UX"
+        },
+        {
+          "pattern": "Sub-agent with clean context",
+          "useWhen": "Deep research or large codebases",
+          "tradeOff": "Keeps main context small; summary loses detail"
+        },
+        {
+          "pattern": "Blackboard / shared state",
+          "useWhen": "Many agents contributing to one artefact",
+          "tradeOff": "Loose coupling; conflicts and race conditions"
+        },
+        {
+          "pattern": "Tool gateway (MCP gateway)",
+          "useWhen": "Many tools across teams",
+          "tradeOff": "Central auth, audit, rate limits; extra hop"
+        }
+      ]
+    },
+    { "type": "heading", "text": "Interview questions" },
+    {
+      "type": "questions",
+      "items": [
+        {
+          "id": "module-05-iq01",
+          "question": "Workflow or agent: how do you decide?",
+          "pointer": "Can you draw the flowchart? If yes, workflow. Agents for open-ended paths; consider cost, latency, testability, blast radius."
+        },
+        {
+          "id": "module-05-iq02",
+          "question": "Walk me through the architecture of a multi-agent system you built.",
+          "pointer": "Use the Agentic SDLC story: agents, orchestration, state, tools, guardrails, eval, metrics, what failed and what you changed."
+        },
+        {
+          "id": "module-05-iq03",
+          "question": "Error compounds across agents: with 95% per-step reliability, a 10-step chain succeeds ~60%. How do you design for that?",
+          "pointer": "Fewer steps, verification after each step, checkpoints, retries with idempotency, human gates, deterministic code where possible."
+        },
+        {
+          "id": "module-05-iq04",
+          "question": "How do you design good tools for an agent?",
+          "pointer": "Narrow, well-named, typed, helpful errors, return only what is needed, idempotent, safe defaults, tested in evals."
+        },
+        {
+          "id": "module-05-iq05",
+          "question": "Explain MCP. Why did the 2026 spec go stateless and why does an architect care?",
+          "pointer": "Horizontal scaling behind plain load balancers, serverless/edge deployment, no sticky sessions; simpler ops and multi-region."
+        },
+        {
+          "id": "module-05-iq06",
+          "question": "MCP vs A2A: when do you need each?",
+          "pointer": "MCP for tool/data access; A2A when agents owned by different teams or vendors must collaborate."
+        },
+        {
+          "id": "module-05-iq07",
+          "question": "How do you secure an agent that can call internal APIs?",
+          "pointer": "Least-privilege scoped credentials per tool, user-delegated OAuth, allow-lists, approval for writes, sandboxing, audit logs, rate limits."
+        },
+        {
+          "id": "module-05-iq08",
+          "question": "How do you stop an agent looping forever or burning ₹1 lakh overnight?",
+          "pointer": "Step/token/cost budgets, loop detection, timeouts, kill switch, per-tenant quotas, alerting."
+        },
+        {
+          "id": "module-05-iq09",
+          "question": "How do you give an agent long-term memory without leaking data between users?",
+          "pointer": "Per-user scoped stores, explicit write policies, retention limits, PII filtering, retrieval with user filters."
+        },
+        {
+          "id": "module-05-iq10",
+          "question": "How do you test an agent?",
+          "pointer": "Scenario-based evals with expected outcomes, trajectory evaluation, tool-call mocks, sandboxed environments, regression suites, red-teaming."
+        }
+      ]
+    }
+  ]
+}

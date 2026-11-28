@@ -1,0 +1,42 @@
+flowchart TD
+  subgraph phase_1["Weeks 1-2"]
+    direction LR
+    foundations["Foundations<br/>Modules 1-2"]
+    foundations_milestone["Milestone:<br/>explain a<br/>transformer,<br/>choose a model,<br/>estimate cost"]
+    foundations --> foundations_milestone
+  end
+  subgraph phase_2["Weeks 3-4"]
+    direction LR
+    retrieval_context["Retrieval and<br/>context<br/>Modules 3-4"]
+    rag_build["Build:<br/>hybrid RAG +<br/>reranker, with<br/>a 50-question<br/>golden set"]
+    retrieval_context --> rag_build
+  end
+  subgraph phase_3["Weeks 5-7"]
+    direction LR
+    agents_customisation["Agents and<br/>customisation<br/>Modules 5-6"]
+    agent_build["Build: an MCP<br/>server plus an<br/>agent with<br/>budgets and an<br/>approval gate"]
+    agents_customisation --> agent_build
+  end
+  subgraph phase_4["Weeks 8-9"]
+    direction LR
+    production["Production<br/>Modules 7-10"]
+    production_build["Build: tracing,<br/>eval gate on<br/>your RAG, and<br/>OWASP threat<br/>model of agent"]
+    production --> production_build
+  end
+  subgraph phase_5["Weeks 10-11"]
+    direction LR
+    system_design["System design<br/>practice<br/>5 case studies,<br/>patterns catalog"]
+    catalog_milestone["Milestone:<br/>pattern, use,<br/>trade-off for<br/>every row of<br/>the catalog"]
+    system_design --> catalog_milestone
+  end
+  subgraph phase_6["Week 12"]
+    direction LR
+    mock_interviews["Mock interviews<br/>and polish"]
+    narrative_milestone["Milestone:<br/>narrative and<br/>Agentic SDLC<br/>deep-dive<br/>rehearsed"]
+    mock_interviews --> narrative_milestone
+  end
+  phase_1 --> phase_2
+  phase_2 --> phase_3
+  phase_3 --> phase_4
+  phase_4 --> phase_5
+  phase_5 --> phase_6

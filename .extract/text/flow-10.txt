@@ -1,0 +1,31 @@
+AI Architect Interview Handbook
+
+Vector indexes: HNSW (fast, memory-heavy), IVF (partitioned), PQ/quantisation (compressed); recall vs latency vs memory. Vector stores: pgvector, OpenSearch/Elasticsearch, Pinecone, Weaviate, Qdrant, Milvus, Azure AI Search, Vertex AI Vector Search. Choose on scale, filtering, hybrid support, ops model. Hybrid search: BM25 (keywords, IDs, codes) + dense vectors (meaning), fused with Reciprocal Rank Fusion. Reranking: cross-encoders or LLM rerankers over top 20-100 → keep top 3-8. Usually the cheapest big quality gain. Query transformation: rewriting, multi-query, HyDE (hypothetical answer embedding), decomposition for multi-hop questions. Access control: document-level ACLs carried as metadata and enforced at retrieval time (pre-filter), never by asking the model to hide things. Freshness: incremental ingestion, change-data-capture, deletes and tombstones, reindex strategy. GraphRAG / knowledge graphs: entities and relations for multi-hop and "global" questions; costly to build and maintain.
+Design patterns
+
+Pattern
+Naive RAG (retrieve topk → generate)
+Hybrid search + reranker
+
+Use when Prototype, small clean corpus
+Most production systems
+
+Parent-child / small-tobig retrieval Metadata pre-filtering
+Query router (multiindex) Agentic RAG
+
+Precise match, but needs surrounding context
+Multi-tenant, ACLs, time ranges
+Different sources: docs, SQL, APIs
+Multi-hop, research-style questions
+
+Trade-off
+Simple; weak on multi-hop and noisy docs
+Best quality per rupee; extra 50-200 ms
+Better answers; more storage
+Secure, precise; filter design matters
+Right tool per question; routing errors
+Handles complex queries; slower, harder to bound
+
+Page 10 of 34
+
+

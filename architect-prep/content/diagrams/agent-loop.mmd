@@ -1,0 +1,25 @@
+flowchart TD
+  budgets["Set budgets:<br/>steps, tokens,<br/>cost, timeout"]
+  observe["Observe"]
+  plan["Think and plan<br/>the next action"]
+  irreversible_check{"Irreversible<br/>action?"}
+  approval_gate{"Human<br/>approves?"}
+  act["Act<br/>tool call"]
+  observe_result["Observe<br/>the result"]
+  done_check{"Task done?"}
+  budget_check{"Budget hit or<br/>loop detected?"}
+  finish["Done"]
+  stop_run["Stop the run<br/>kill switch,<br/>alerting"]
+  budgets --> observe
+  observe --> plan
+  plan --> irreversible_check
+  irreversible_check -- "no" --> act
+  irreversible_check -- "yes" --> approval_gate
+  approval_gate -- "approved" --> act
+  approval_gate -- "rejected" --> observe_result
+  act --> observe_result
+  observe_result --> done_check
+  done_check -- "yes" --> finish
+  done_check -- "no" --> budget_check
+  budget_check -- "no, repeat" --> plan
+  budget_check -- "yes" --> stop_run

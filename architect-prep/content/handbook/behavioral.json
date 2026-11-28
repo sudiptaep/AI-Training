@@ -1,0 +1,119 @@
+{
+  "id": "behavioral",
+  "kind": "behavioral",
+  "title": "Behavioral and leadership round",
+  "pages": [31, 32],
+  "summary": "Prepare six STAR stories (Situation, Task, Action, Result) of about 2 minutes each, with a number in every Result. Map each to several questions so you are never caught without one.",
+  "blocks": [
+    {
+      "type": "table",
+      "columns": ["Story", "Draw from", "Answers questions about"],
+      "rows": [
+        [
+          "Designing a multi-agent platform from zero",
+          "Agentic SDLC platform at Circana: 17 pillars, 19 agents, NL-to-PR",
+          "Architecture ownership, ambiguity, technical vision"
+        ],
+        [
+          "Selling an AI initiative to a sceptical stakeholder",
+          "Getting buy-in from Prakash and leadership for the agentic SDLC work",
+          "Influence without authority, business case"
+        ],
+        [
+          "A design that failed or had to change",
+          "An agent or RAG approach you replaced after evals or production issues",
+          "Failure, learning, data-driven decisions"
+        ],
+        [
+          "Leading multiple teams through change",
+          "UI leadership at Circana, migrating teams to AI-assisted workflows",
+          "People leadership, change management"
+        ],
+        [
+          "Multi-tenant AI product",
+          "WebMind embeddable chat for engineering colleges",
+          "Isolation, scale, product thinking"
+        ],
+        [
+          "Saying no / descoping",
+          "Choosing a simpler workflow over a full agent, or cutting scope to hit a date",
+          "Judgment, trade-offs, pragmatism"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Behavioral questions to rehearse"
+    },
+    {
+      "type": "questions",
+      "items": [
+        {
+          "id": "behavioral-iq01",
+          "question": "Tell me about the most complex AI system you have designed.",
+          "pointer": ""
+        },
+        {
+          "id": "behavioral-iq02",
+          "question": "Describe a time you chose a simpler solution over a more impressive one.",
+          "pointer": ""
+        },
+        {
+          "id": "behavioral-iq03",
+          "question": "How do you handle a stakeholder who wants \"AI\" for a problem that does not need it?",
+          "pointer": ""
+        },
+        {
+          "id": "behavioral-iq04",
+          "question": "Tell me about a production incident in an AI system and what you changed.",
+          "pointer": ""
+        },
+        {
+          "id": "behavioral-iq05",
+          "question": "How do you keep your team current when the field changes every month?",
+          "pointer": ""
+        },
+        {
+          "id": "behavioral-iq06",
+          "question": "Describe a disagreement with a data scientist or engineer about an approach. How was it resolved?",
+          "pointer": ""
+        },
+        {
+          "id": "behavioral-iq07",
+          "question": "How do you document and communicate architecture decisions?",
+          "pointer": "Mention ADRs, C4 diagrams, review boards; your SAFe Architect background fits here."
+        },
+        {
+          "id": "behavioral-iq08",
+          "question": "How do you measure the ROI of an AI initiative?",
+          "pointer": ""
+        },
+        {
+          "id": "behavioral-iq09",
+          "question": "What would you do in your first 90 days as our AI Architect?",
+          "pointer": "Listen and map use cases, establish platform basics (gateway, eval, governance), ship one visible win, publish a reference architecture."
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "label": "Your transition narrative (30 seconds)",
+      "text": "\"I've spent 14 years building production software across retail, healthcare, oil and gas and travel, and leading UI engineering teams. For the last couple of years I've been designing agentic AI systems, most recently a natural-language-to-PR platform with 19 specialised agents. I bring the combination of AI depth and real software engineering discipline: evals, release management, security and team scale.\""
+    },
+    {
+      "type": "heading",
+      "text": "Questions to ask the interviewer"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Which AI use cases are in production today, and which are stuck in pilot? Why?",
+        "Is there a central AI platform team, or does each product team build its own stack?",
+        "How do you evaluate AI quality today, and who owns that?",
+        "What is the policy on model vendors, data residency and self-hosting?",
+        "What would make this role a clear success after 12 months?"
+      ]
+    }
+  ]
+}

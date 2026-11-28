@@ -1,0 +1,40 @@
+AI Architect Interview Handbook
+
+Pattern                          Use when              Trade-off
+Defence in depth (input filter   Every production      Layered protection; latency
+→ model → output filter →        system                and false positives
+action policy)
+Least-privilege tools            Agents with tool      Limits blast radius; more config
+                                 access
+Dual-LLM / quarantine pattern    Processing untrusted  Privileged model never sees
+                                 content               raw untrusted text; complexity
+Human approval for side          Payments, emails,     Safety; slower
+effects                          deletes, deploys
+Sandboxed code execution         Agents that run code  Containment; infra cost
+PII redaction at gateway         Regulated data        Compliance; may remove
+                                                       useful context
+Retrieval-time ACL               Enterprise RAG        Correct access; index design
+enforcement                                            effort
+                                 Before launch and     Finds real issues; needs
+Red-team programme               continuously          ongoing investment
+
+Interview questions
+
+  1. How do you defend against indirect prompt injection in an email-reading agent? Treat
+     content as data, separate privileged planner from content-processing model, restrict
+     tools, no outbound actions without approval, output checks, monitoring.
+
+  2. Explain the lethal trifecta and how you would break it in a design. Private data +
+     untrusted input + exfiltration channel; remove one: no external send, no untrusted
+     content, or no sensitive data access.
+
+  3. How do you stop the model revealing documents a user is not allowed to see? Filter at
+     retrieval with ACL metadata; never rely on instructions; test with cross-permission
+     queries.
+
+  4. Your CISO asks whether customer data goes to the model vendor. How do you answer
+     and design? Vendor data terms (no training, retention), regional endpoints, private
+     networking, redaction, self-hosting for highest sensitivity.
+
+                                                       Page 23 of 34
+

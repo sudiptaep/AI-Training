@@ -1,0 +1,47 @@
+AI Architect Interview Handbook
+
+     Key trade-offs: batch API cost savings vs latency; distil to a small model once volume
+     is stable.
+     Watch-outs: handwriting, multi-page tables, PII retention, reprocessing after model
+     upgrades.
+
+More practice prompts: AI code reviewer for a 500-engineer org; voice agent for hotel
+bookings; AI analyst over a data warehouse; personalised learning tutor for medical
+students; fraud triage copilot for analysts; meeting-notes summariser with action items
+pushed to Jira.
+
+Design patterns catalog
+
+Forty-plus patterns on one page. In an interview, name the pattern, say when you would
+use it, and give one trade-off. That three-part answer signals architect-level thinking.
+
+Category                         Patterns to name                    The one-line rule
+Model usage                                                          Pay for intelligence only
+Prompt / context                 Router, cascade, small-first with   where the task needs it
+                                 large fallback, reasoning-planner   Context is a budget; spend it
+Retrieval                        + fast-executor, ensemble/voting    deliberately
+
+Agent control                    Template registry, dynamic few-     Fix retrieval before blaming
+Agent safety                     shot, chaining, generator-critic,   the model
+                                 cache-friendly layout,
+                                 compaction, structured output +     Use the least autonomy that
+                                 repair                              solves the problem
+
+                                 Naive RAG, hybrid + rerank,         The model is not a security
+                                 parent-child, metadata pre-filter,  boundary
+                                 multi-index router, agentic RAG,
+                                 GraphRAG, corrective RAG,
+                                 HyDE, multi-query, text-to-SQL
+
+                                 Workflow, router, parallelisation,
+                                 orchestrator-workers, evaluator-
+                                 optimizer, plan-and-execute,
+                                 ReAct, sub-agents, blackboard
+
+                                 Human approval gate, least-
+                                 privilege tools, sandbox, budgets
+                                 and kill switch, dual-LLM
+                                 quarantine
+
+                                                                     Page 29 of 34
+

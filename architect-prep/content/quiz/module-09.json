@@ -1,0 +1,325 @@
+{
+  "sectionId": "module-09",
+  "questions": [
+    {
+      "id": "module-09-q01",
+      "sectionId": "module-09",
+      "topic": "Security boundary",
+      "type": "scenario",
+      "difficulty": 1,
+      "stem": "A support agent issues refunds through a tool. The team enforces the refund cap only by stating it firmly in the system prompt. Which correction fits a sound security pass?",
+      "options": [
+        "Repeat the cap in every user turn so the model cannot lose track of it",
+        "Check the cap in the refund tool's own code, outside the model",
+        "Fine-tune the model on refusals so that the cap becomes ingrained",
+        "Add a jailbreak classifier so that users cannot argue the cap away"
+      ],
+      "answerIndex": 1,
+      "explanation": "The model is not a security boundary, so an action limit has to be enforced in code around the model, here inside the refund tool. A jailbreak classifier lowers the odds of a bypass, but the cap would still rest on model behaviour.",
+      "source": {
+        "page": 21,
+        "quote": "The core idea: the model is not a security boundary. Enforce permissions, data access and action limits in code around the model."
+      }
+    },
+    {
+      "id": "module-09-q02",
+      "sectionId": "module-09",
+      "topic": "Defence in depth",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "A vendor claims its input classifier fully solves prompt injection for your production assistant. Which position should the architect take?",
+      "options": [
+        "Accept it, provided the classifier is tuned on your own traffic",
+        "Accept it for typed input; only content-borne injection stays open",
+        "Reject it; no complete fix exists, so layer several controls",
+        "Reject it; only a fine-tuned model can close the injection gap"
+      ],
+      "answerIndex": 2,
+      "explanation": "Prompt injection has no complete fix, so every production system layers its defences: input filter, model, output filter and action policy, at the price of latency and false positives. Treating typed input as solved is tempting, but the absence of a complete fix covers direct and indirect injection alike.",
+      "source": {
+        "page": 21,
+        "quote": "No complete fix exists; defend in depth."
+      }
+    },
+    {
+      "id": "module-09-q03",
+      "sectionId": "module-09",
+      "topic": "Lethal trifecta",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "An assistant reads a user's private mailbox, processes messages sent by anyone, and has a tool that can post to any URL. Which change breaks the lethal trifecta?",
+      "options": [
+        "Removing the tool's ability to send data to external destinations",
+        "Warning the model in the system prompt about hidden instructions",
+        "Encrypting the mailbox contents at rest with customer-held keys",
+        "Upgrading to a larger model that follows instructions closely"
+      ],
+      "answerIndex": 0,
+      "explanation": "The trifecta is private data, untrusted content and a way to send data out, and it is broken only by removing at least one leg; dropping external send does that. A system-prompt warning leaves all three legs in place and asks the model to act as the security control.",
+      "source": {
+        "page": 23,
+        "quote": "Private data + untrusted input + exfiltration channel; remove one: no external send, no untrusted content, or no sensitive data access."
+      }
+    },
+    {
+      "id": "module-09-q04",
+      "sectionId": "module-09",
+      "topic": "Agent identity",
+      "type": "application",
+      "difficulty": 1,
+      "stem": "An enterprise agent calls internal APIs for thousands of employees. Which identity design should it use for those calls?",
+      "options": [
+        "One service account with broad rights, narrowed by prompt rules",
+        "A shared admin key held in a vault and rotated every quarter",
+        "Long-lived per-agent API keys with read access to all systems",
+        "Delegated OAuth for each user with scoped, short-lived tokens"
+      ],
+      "answerIndex": 3,
+      "explanation": "The agent should act on behalf of the user through delegated OAuth with scoped short-lived tokens, so each call carries only that user's permissions. A vaulted, rotated admin key is still a shared super-user key, which is the thing to avoid.",
+      "source": {
+        "page": 22,
+        "quote": "Identity for agents: act on behalf of the user (delegated OAuth), scoped short-lived tokens, never a shared super-user key."
+      }
+    },
+    {
+      "id": "module-09-q05",
+      "sectionId": "module-09",
+      "topic": "Indirect injection",
+      "type": "scenario",
+      "difficulty": 3,
+      "stem": "An email-triage agent reads inbound mail and can call tools that send messages and update a CRM. Which design choice most directly stops instructions hidden in an email from steering those tool calls?",
+      "options": [
+        "Running a jailbreak classifier over the prompts that the user types",
+        "Telling the model to disregard any commands it finds inside emails",
+        "Separating a privileged planner from the model that reads emails",
+        "Giving the agent one broad token so that tool calls rarely fail"
+      ],
+      "answerIndex": 2,
+      "explanation": "Hidden instructions in email are indirect injection, so the content is treated as data and the privileged, tool-using model never sees the raw untrusted text; the cost of this dual-LLM split is complexity. A classifier on what the user types only covers direct injection.",
+      "source": {
+        "page": 23,
+        "quote": "Treat content as data, separate privileged planner from content-processing model, restrict tools, no outbound actions without approval, output checks, monitoring."
+      }
+    },
+    {
+      "id": "module-09-q06",
+      "sectionId": "module-09",
+      "topic": "Human approval",
+      "type": "scenario",
+      "difficulty": 1,
+      "stem": "A finance agent looks up invoices, drafts reports, issues supplier payments and emails suppliers. A reviewer objects that approving every step would make it useless. Where do human approval gates belong?",
+      "options": [
+        "On invoice look-ups, because they touch the most records",
+        "On payments and outbound emails, accepting a slower flow",
+        "On report drafts, because they contain generated content",
+        "On no steps, because output filters already catch errors"
+      ],
+      "answerIndex": 1,
+      "explanation": "Human approval is the pattern for side effects such as payments, emails, deletes and deploys, and it trades speed for safety. Look-ups and drafts change nothing outside the agent, so gating them adds the slowdown without the safety gain.",
+      "source": {
+        "page": 23,
+        "quote": "Payments, emails, deletes, deploys"
+      }
+    },
+    {
+      "id": "module-09-q07",
+      "sectionId": "module-09",
+      "topic": "OWASP agentic risks",
+      "type": "recall",
+      "difficulty": 2,
+      "stem": "A team has checked its multi-agent system against the OWASP Top 10 for LLM Applications (2026). Which group of risks would a further check against the OWASP Top 10 for Agentic Applications (2026) add?",
+      "options": [
+        "Supply chain, misinformation and unbounded consumption",
+        "Prompt injection, excessive agency and hidden context exposure",
+        "Data residency, tenant isolation and training opt-out",
+        "Goal hijacking, memory poisoning and cascading failures"
+      ],
+      "answerIndex": 3,
+      "explanation": "The Agentic Applications list covers agent-specific risks such as goal hijacking, memory poisoning and cascading failures. Excessive agency sounds like an agent risk, but together with prompt injection and hidden context exposure it is already on the LLM Applications list.",
+      "source": {
+        "page": 21,
+        "quote": "covers agent-specific risks such as goal hijacking, tool misuse, identity and privilege abuse, memory poisoning, insecure inter-agent communication and cascading failures"
+      }
+    },
+    {
+      "id": "module-09-q08",
+      "sectionId": "module-09",
+      "topic": "PII redaction",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "A health insurer must keep patient identifiers away from a hosted model, so it redacts PII at the AI gateway. Soon afterwards, answers to questions such as \"When is my next follow-up due?\" turn vague. What is the most likely cause?",
+      "options": [
+        "The redaction removed context that the model needed for the answer",
+        "The gateway hop added latency, so answers are cut off before the end",
+        "The output filter raised false positives and blocked parts of answers",
+        "The scoped tool tokens stopped the model from reading patient records"
+      ],
+      "answerIndex": 0,
+      "explanation": "PII redaction at the gateway buys compliance for regulated data, but it may remove useful context: with names and dates masked, the model can no longer tell whose follow-up is meant. An extra gateway hop adds a little latency; it does not shorten or blur the content of an answer.",
+      "source": {
+        "page": 23,
+        "quote": "Compliance; may remove useful context"
+      }
+    },
+    {
+      "id": "module-09-q09",
+      "sectionId": "module-09",
+      "topic": "Vendor data exposure",
+      "type": "scenario",
+      "difficulty": 3,
+      "stem": "A bank already uses a hosted model under no-training and retention terms, through a regional endpoint over private networking, with redaction. For one workload holding its most sensitive data, the CISO wants the strongest guarantee about where that data goes. Which option gives it?",
+      "options": [
+        "Move that workload to a single-tenant vendor deployment",
+        "Self-host an open-weight model for that workload",
+        "Encrypt that workload's data with keys the bank holds",
+        "Tighten the retention terms to zero for that workload"
+      ],
+      "answerIndex": 1,
+      "explanation": "Vendor data terms, regional endpoints, private networking and redaction cover most workloads, and self-hosting is the step kept for the highest sensitivity. A single-tenant deployment, bank-held keys and tighter retention terms are all still vendor-side controls: the prompts are processed on the vendor's systems either way.",
+      "source": {
+        "page": 23,
+        "quote": "Vendor data terms (no training, retention), regional endpoints, private networking, redaction, self-hosting for highest sensitivity."
+      }
+    },
+    {
+      "id": "module-09-q10",
+      "sectionId": "module-09",
+      "topic": "EU AI Act tiers",
+      "type": "application",
+      "difficulty": 2,
+      "stem": "A company plans an AI tool that screens CVs for hiring in the EU. How does the EU AI Act treat it?",
+      "options": [
+        "As a prohibited practice that cannot be placed on the EU market",
+        "As limited-risk, needing only a notice that AI is being used",
+        "As minimal-risk, since recruiters still make the final decision",
+        "As high-risk, bringing logging and human oversight obligations"
+      ],
+      "answerIndex": 3,
+      "explanation": "Employment is an Annex III high-risk use, which brings risk management, data governance, logging, human oversight, transparency and conformity assessment. The limited/transparency tier is tempting for a tool that only assists recruiters, but employment screening is not in that tier.",
+      "source": {
+        "page": 24,
+        "quote": "Employment is high-risk (Annex III): risk management, data governance, logging, human oversight, transparency, conformity assessment; note the revised timeline."
+      }
+    },
+    {
+      "id": "module-09-q11",
+      "sectionId": "module-09",
+      "topic": "EU AI Act timeline",
+      "type": "recall",
+      "difficulty": 3,
+      "stem": "Under the Digital Omnibus changes to the EU AI Act that the handbook describes, from which date do high-risk obligations apply to AI embedded in regulated products?",
+      "options": [
+        "2 August 2026",
+        "2 December 2027",
+        "2 August 2028",
+        "2 August 2027"
+      ],
+      "answerIndex": 2,
+      "explanation": "The handbook gives 2 August 2028 for AI embedded in regulated products and 2 December 2027 for stand-alone Annex III systems. Both dates are fixed by the Digital Omnibus on AI, adopted as Regulation (EU) 2026/1744 and in force since 27 July 2026.",
+      "source": {
+        "page": 22,
+        "quote": "high-risk obligations for stand-alone Annex III systems apply from 2 December 2027 and for AI embedded in regulated products from 2 August 2028"
+      }
+    },
+    {
+      "id": "module-09-q12",
+      "sectionId": "module-09",
+      "topic": "AI governance setup",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "A company with no AI policy discovers that teams have launched AI projects nobody recorded, from an internal FAQ bot to a tool that ranks job applicants, all with the same light sign-off. Which governance element closes this gap?",
+      "options": [
+        "An approved model list for all teams",
+        "Use-case intake with risk tiering",
+        "Model cards for each deployed model",
+        "An incident process for AI failures"
+      ],
+      "answerIndex": 1,
+      "explanation": "Use-case intake makes every project visible, and risk tiering sets how much review each one gets. An approved model list is tempting, but an FAQ bot and an applicant-ranking tool can run on the same approved model and still carry very different risk.",
+      "source": {
+        "page": 24,
+        "quote": "Use-case intake and risk tiering, approved model list, review board, model cards, eval and red-team requirements, incident process, training."
+      }
+    },
+    {
+      "id": "module-09-q13",
+      "sectionId": "module-09",
+      "topic": "Denial of wallet",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "Overnight, scripts hit a public chatbot endpoint with very long prompts and the monthly model bill triples. Which OWASP LLM risk is this, and which controls target it?",
+      "options": [
+        "Unbounded consumption; rate limits, per-tenant quotas and cost budgets",
+        "Excessive agency; least-privilege tools and human approval gates",
+        "Prompt injection; input filters and jailbreak classifiers at the edge",
+        "Hidden context exposure; output filters and topic restrictions"
+      ],
+      "answerIndex": 0,
+      "explanation": "Runaway usage that drives up cost is unbounded consumption, also called denial of wallet, and it is met with rate limits, quotas per user or tenant, max tokens, cost budgets, anomaly alerts and auth on every endpoint. The prompts here are long rather than malicious, so injection filters would not cap the spend.",
+      "source": {
+        "page": 24,
+        "quote": "How do you prevent unbounded consumption (denial of wallet)? Rate limits, quotas per user/tenant, max tokens, cost budgets, anomaly alerts, auth on every endpoint."
+      }
+    },
+    {
+      "id": "module-09-q14",
+      "sectionId": "module-09",
+      "topic": "Least-privilege tools",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "A calendar assistant only needs to read events, but its tool token also allows sending mail and deleting files across the workspace. An instruction hidden in a meeting invite makes it delete a shared folder. Which pattern would have limited the damage, and what does it cost?",
+      "options": [
+        "Red-team programme; ongoing investment in adversarial testing",
+        "PII redaction at the gateway; some useful context is removed",
+        "Least-privilege tools; more configuration to set up and maintain",
+        "A jailbreak classifier on user input; added latency and false positives"
+      ],
+      "answerIndex": 2,
+      "explanation": "Least-privilege tools limit the blast radius: a read-only token cannot delete anything, however the agent is manipulated, at the price of more configuration. A classifier on user input would not have seen the instruction, which arrived inside a meeting invite.",
+      "source": {
+        "page": 23,
+        "quote": "Limits blast radius; more config"
+      }
+    },
+    {
+      "id": "module-09-q15",
+      "sectionId": "module-09",
+      "topic": "Red-team programme",
+      "type": "scenario",
+      "difficulty": 1,
+      "stem": "A team ran one red-team exercise two weeks before launching its agent, fixed the findings and closed the item. The agent has now been live for three months. What does the red-team pattern call for?",
+      "options": [
+        "Red-teaming before launch and at each model upgrade, as a release gate",
+        "Red-teaming before launch and after each incident, as part of the review",
+        "Red-teaming before launch and once a year, as a scheduled audit",
+        "Red-teaming before launch and continuously, as an ongoing investment"
+      ],
+      "answerIndex": 3,
+      "explanation": "A red-team programme runs before launch and continuously, because new tools, prompts and model versions keep opening new attack paths; it finds real issues and needs ongoing investment. Tying it to model upgrades would miss tool and prompt changes, and waiting for an incident or a yearly audit leaves a changing system untested in between.",
+      "source": {
+        "page": 23,
+        "quote": "Finds real issues; needs ongoing investment"
+      }
+    },
+    {
+      "id": "module-09-q16",
+      "sectionId": "module-09",
+      "topic": "DPDP Act scope",
+      "type": "application",
+      "difficulty": 2,
+      "stem": "An assistant for customers in India keeps chat prompts in its logs and embeds support tickets into a vector store. Which statement about India's Digital Personal Data Protection (DPDP) Act holds for this system?",
+      "options": [
+        "Its duties cover Indian users' data in prompts, logs and vector stores alike",
+        "Its duties cover the source database only, as embeddings are not personal data",
+        "Its duties begin only once a model vendor trains on the stored conversations",
+        "Its duties cover high-risk systems only, following the EU AI Act's risk tiers"
+      ],
+      "answerIndex": 0,
+      "explanation": "The DPDP Act's duties (consent, purpose limitation, data principal rights, breach notification) are relevant to any Indian user data in prompts, logs or vector stores, not only to the source database. Risk tiers belong to the EU AI Act, which is a separate regime.",
+      "source": {
+        "page": 22,
+        "quote": "Relevant for any Indian user data in prompts, logs or vector stores."
+      }
+    }
+  ]
+}

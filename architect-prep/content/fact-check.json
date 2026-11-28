@@ -1,0 +1,1156 @@
+{
+  "checkedOn": "2026-11-27",
+  "correctedOn": "2026-11-28",
+  "items": [
+    {
+      "id": "fc-grpo",
+      "sectionId": "module-06",
+      "page": 15,
+      "topic": "GRPO listed under preference tuning",
+      "handbook": "Preference tuning: RLHF (reward model + PPO), DPO (direct preference optimisation, simpler), GRPO and RL from verifiable rewards for reasoning tasks.",
+      "verdict": "imprecise",
+      "now": "GRPO (Group Relative Policy Optimization) is a policy-gradient reinforcement-learning algorithm, introduced as a variant of PPO. It drops the learned value network and uses the average reward of a group of sampled answers to the same prompt as the baseline. It optimises whatever reward it is given, so it sits in PPO's place, not beside DPO. The handbook's pairing with RL from verifiable rewards is right; only the heading is too narrow.",
+      "say": "GRPO is a PPO-style RL algorithm that replaces the critic with the mean reward of a group of sampled answers; DeepSeek used it with rule-based, verifiable rewards to train R1's reasoning, so it is reinforcement fine-tuning, not a preference method like DPO.",
+      "sources": [
+        {
+          "title": "DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models",
+          "publisher": "Shao et al.",
+          "year": "2024",
+          "url": "https://arxiv.org/abs/2402.03300"
+        },
+        {
+          "title": "DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning",
+          "publisher": "DeepSeek-AI",
+          "year": "2025",
+          "url": "https://arxiv.org/abs/2501.12948"
+        }
+      ],
+      "confidence": "high",
+      "corrected": "Preference and reinforcement tuning: RLHF (reward model + PPO), DPO (direct preference optimisation, simpler), and reinforcement fine-tuning with GRPO on verifiable rewards for reasoning tasks."
+    },
+    {
+      "id": "fc-filter-order",
+      "sectionId": "module-04",
+      "page": 9,
+      "topic": "Retrieve, then filter, against the permission pre-filter",
+      "handbook": "(rewrite → retrieve → filter → rerank → assemble context → generate → cite → validate)",
+      "verdict": "imprecise",
+      "now": "Read literally, the pipeline filters after retrieval, which conflicts with the handbook's own rule on the next page that access control is enforced at retrieval time as a pre-filter. For permissions the pre-filter is right: the filter runs inside the vector search, so the top k are chosen only from chunks the user may read. A filter applied afterwards can return fewer than k results, or none, and lets unauthorised chunks travel further down the pipeline. The pipeline's \"filter\" only makes sense as a relevance step such as de-duplication or a score threshold.",
+      "say": "Permissions are a filter inside the retrieval query, so the search only ranks chunks the user may see; reranking works on that permitted set, and any later filter is for relevance or a second check.",
+      "sources": [
+        {
+          "title": "Vector query filters",
+          "publisher": "Microsoft Learn, Azure AI Search",
+          "year": "2026",
+          "url": "https://learn.microsoft.com/en-us/azure/search/vector-search-filters"
+        }
+      ],
+      "confidence": "high",
+      "corrected": "(rewrite → retrieve with permission and metadata pre-filters → rerank → assemble context → generate → cite → validate)"
+    },
+    {
+      "id": "fc-cost-formula",
+      "sectionId": "module-07",
+      "page": 17,
+      "topic": "The cost formula gives a daily figure",
+      "handbook": "(input tokens × input price) + (output tokens × output price) per call × calls per task × tasks per day.",
+      "verdict": "holds",
+      "now": "The formula is right, and what it computes is cost per day. A monthly figure, which the handbook's own practice question asks for, needs one more multiplication by about 30.",
+      "say": "Daily cost is input tokens times input price plus output tokens times output price per call, times calls per task, times tasks per day; I multiply by 30 for the month.",
+      "sources": [
+        {
+          "title": "Pricing",
+          "publisher": "Anthropic",
+          "year": "2026",
+          "url": "https://platform.claude.com/docs/en/about-claude/pricing"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "fc-adam",
+      "sectionId": "module-01",
+      "page": 4,
+      "topic": "Adam, where AdamW is the standard",
+      "handbook": "Neural network basics: embeddings, backpropagation, gradient descent, Adam, learning-rate schedules, batch size.",
+      "verdict": "holds",
+      "now": "The line lists a basic concept and makes no claim about transformers, so it stands. Worth knowing beside it: the optimiser actually used to train and fine-tune transformers is AdamW, which applies weight decay directly to the weights instead of through Adam's adaptive scaling. The difference matters only when weight decay is not zero.",
+      "say": "Transformers are trained and fine-tuned with AdamW, which is Adam with weight decay decoupled from the adaptive step, usually with warm-up and a decaying learning rate.",
+      "sources": [
+        {
+          "title": "Decoupled Weight Decay Regularization",
+          "publisher": "Loshchilov and Hutter",
+          "year": "2019",
+          "url": "https://arxiv.org/abs/1711.05101"
+        },
+        {
+          "title": "Trainer",
+          "publisher": "Hugging Face Transformers documentation",
+          "year": "2026",
+          "url": "https://huggingface.co/docs/transformers/main_classes/trainer"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "fc-kv-cache",
+      "sectionId": "module-02",
+      "page": 7,
+      "topic": "The KV cache \"dominates GPU memory\"",
+      "handbook": "Stores keys/values of past tokens so decode doesn't recompute; dominates GPU memory; drives batching limits and prompt-caching discounts.",
+      "verdict": "imprecise",
+      "now": "Model weights are the fixed floor and usually the larger share. In the vLLM paper's example (a 13B model on a 40 GB GPU) weights take about 65% and the KV cache about 30%. The cache is the part that grows, with concurrent sequences times context length, so it is what limits batch size, and it overtakes the weights at high concurrency, with long contexts, or when the weights are quantised. Module 7's sizing rule (weights plus a KV cache that grows with batch and context) has it right.",
+      "say": "GPU memory is the weights, a fixed floor, plus a KV cache that grows with concurrent sequences times context length; the weights are usually the larger share, but the cache is what caps batch size and can overtake them at high concurrency or long context.",
+      "sources": [
+        {
+          "title": "Efficient Memory Management for Large Language Model Serving with PagedAttention",
+          "publisher": "Kwon et al., SOSP",
+          "year": "2023",
+          "url": "https://arxiv.org/abs/2309.06180"
+        }
+      ],
+      "confidence": "high",
+      "corrected": "Stores keys/values of past tokens so decode doesn't recompute; grows with batch size and context, on top of the fixed weights; drives batching limits and prompt-caching discounts."
+    },
+    {
+      "id": "fc-attention-cost",
+      "sectionId": "module-02",
+      "page": 5,
+      "topic": "Attention cost grows quadratically",
+      "handbook": "Attention cost grows quadratically with sequence length.",
+      "verdict": "holds",
+      "now": "True of the attention compute for a whole sequence, which is what processing an n-token prompt pays. With a KV cache each new output token costs time proportional to the context so far, not its square, and the cache's memory grows linearly with tokens. At ordinary prompt lengths the feed-forward layers, which are linear in length, are a large share of the work.",
+      "say": "Self-attention compares every token with every other, so processing n prompt tokens costs on the order of n squared in attention; with a KV cache each new token costs on the order of n, and the cache grows linearly.",
+      "sources": [
+        {
+          "title": "Attention Is All You Need",
+          "publisher": "Vaswani et al.",
+          "year": "2017",
+          "url": "https://arxiv.org/html/1706.03762v7"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "fc-temperature-zero",
+      "sectionId": "module-02",
+      "page": 7,
+      "topic": "Why temperature 0 still varies",
+      "handbook": "Floating-point non-associativity, batch composition, MoE routing; design for idempotent validation instead.",
+      "verdict": "imprecise",
+      "now": "Floating-point non-associativity is the mechanism: tiny differences in the scores flip a near-tied token and the text then diverges. Batch composition and hardware are not separate causes but its triggers, because kernels change their order of operations with batch size and device. MoE routing is not an independent source in standard per-token routing. \"Idempotent validation\" is not a meaningful term: idempotency is a property of actions. The sound advice is to validate every output and make the actions that follow idempotent.",
+      "say": "Temperature 0 is greedy decoding, but floating-point sums depend on the order of operations, which changes with batch size and hardware, so a near-tie flips one token and the outputs diverge; I pin versions, validate every output and make downstream actions idempotent.",
+      "sources": [
+        {
+          "title": "Defeating Nondeterminism in LLM Inference",
+          "publisher": "Thinking Machines Lab",
+          "year": "2025",
+          "url": "https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/"
+        },
+        {
+          "title": "Reproducibility",
+          "publisher": "PyTorch documentation",
+          "year": "2026",
+          "url": "https://docs.pytorch.org/docs/2.15/notes/randomness.html"
+        }
+      ],
+      "confidence": "high",
+      "note": "Medium for mixture-of-experts routing in hosted models: vendors do not disclose how they serve.",
+      "corrected": "Floating-point non-associativity, triggered by batch composition and hardware; validate every output and make downstream actions idempotent instead of expecting identical text."
+    },
+    {
+      "id": "fc-structured-output",
+      "sectionId": "module-02",
+      "page": 6,
+      "topic": "The cost of structured output",
+      "handbook": "Reliable parsing; slightly lower creativity",
+      "verdict": "imprecise",
+      "now": "\"Slightly lower creativity\" is not the real cost. JSON mode guarantees valid JSON syntax only; schema-constrained decoding guarantees the shape. The real costs are that the values can still be wrong, only a subset of JSON Schema is supported, the first request with a new schema is slower, refusals and truncation still need handling, and reasoning quality may drop when the format leaves no room to think (the literature disagrees on how much).",
+      "say": "JSON mode only guarantees valid JSON; schema-constrained decoding guarantees the shape within the vendor's supported schema subset but never the values, so I still validate, handle refusals and truncation, and let the model reason before it fills the fields.",
+      "sources": [
+        {
+          "title": "Structured model outputs",
+          "publisher": "OpenAI",
+          "year": "2026",
+          "url": "https://developers.openai.com/api/docs/guides/structured-outputs"
+        },
+        {
+          "title": "Let Me Speak Freely? A Study on the Impact of Format Restrictions on Performance of Large Language Models",
+          "publisher": "Tam et al.",
+          "year": "2024",
+          "url": "https://arxiv.org/abs/2408.02442"
+        },
+        {
+          "title": "Say What You Mean: A Response to 'Let Me Speak Freely'",
+          "publisher": ".txt",
+          "url": "https://blog.dottxt.ai/say-what-you-mean.html"
+        }
+      ],
+      "confidence": "high",
+      "note": "Medium on the size of any quality loss: the two papers disagree.",
+      "corrected": "Reliable parsing; schema limits, and values still need validating"
+    },
+    {
+      "id": "fc-tokenisation",
+      "sectionId": "module-02",
+      "page": 5,
+      "topic": "BPE and SentencePiece named side by side",
+      "handbook": "Tokenisation (BPE, SentencePiece): cost and context limits are in tokens; non-English text such as Hindi or Bengali often costs 2-4x more tokens than English.",
+      "verdict": "imprecise",
+      "now": "A small category mix. BPE is a subword algorithm; SentencePiece is Google's tokenizer library, which implements BPE and the unigram language model. Like-for-like lists would be BPE, WordPiece and Unigram (algorithms), or SentencePiece, tiktoken and Hugging Face tokenizers (libraries). The rest of the line stands.",
+      "say": "BPE is a subword algorithm and SentencePiece is a tokenizer library that implements BPE and unigram; cost and context limits are counted in the tokens they produce.",
+      "sources": [
+        {
+          "title": "SentencePiece",
+          "publisher": "Google",
+          "url": "https://github.com/google/sentencepiece"
+        }
+      ],
+      "confidence": "high",
+      "corrected": "Tokenisation (BPE and similar subword algorithms, via libraries such as SentencePiece): cost and context limits are in tokens; non-English text such as Hindi or Bengali costs noticeably more tokens than English, so measure it on the target model."
+    },
+    {
+      "id": "fc-moe",
+      "sectionId": "module-02",
+      "page": 6,
+      "topic": "Mixture-of-experts and memory",
+      "handbook": "Mixture-of-Experts (MoE): many parameters, few active per token; cheaper inference per quality point.",
+      "verdict": "holds",
+      "now": "Nothing in it is wrong. It leaves out the memory side: each token runs only a few experts, so compute follows the active parameters, but every expert must be loaded, so memory follows the total. Mixtral 8x7B has 46.7B parameters and uses 12.9B per token: about 93 GB at FP16 by the handbook's own sizing rule, for the speed of a 13B model.",
+      "say": "A mixture-of-experts model runs only a few experts per token, so compute follows the active parameters, but all experts sit in memory, so GPU memory follows the total.",
+      "sources": [
+        {
+          "title": "Mixtral of experts",
+          "publisher": "Mistral AI",
+          "year": "2023",
+          "url": "https://mistral.ai/news/mixtral-of-experts"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "fc-transformers-everything",
+      "sectionId": "module-01",
+      "page": 4,
+      "topic": "\"Transformers (everything now)\"",
+      "handbook": "Architectures: CNNs (vision), RNN/LSTM (legacy sequence), Transformers (everything now), encoder vs decoder vs encoder-decoder.",
+      "verdict": "imprecise",
+      "now": "Shorthand that overstates, and it sits oddly beside the same list's own point that classical ML still wins on tabular data. Transformers are the default for language and increasingly for vision, speech and multimodal models. Tree-based models remain the state of the art on medium-sized tabular data, and CNNs are still widely used in vision, especially on small devices.",
+      "say": "Transformers are the default for language and increasingly vision, speech and multimodal work, but gradient-boosted trees still lead on typical tabular data and CNNs remain common in vision.",
+      "sources": [
+        {
+          "title": "Why do tree-based models still outperform deep learning on tabular data?",
+          "publisher": "Grinsztajn, Oyallon and Varoquaux",
+          "year": "2022",
+          "url": "https://arxiv.org/abs/2207.08815"
+        }
+      ],
+      "confidence": "high",
+      "corrected": "Architectures: CNNs (vision), RNN/LSTM (legacy sequence), Transformers (the default for language, and increasingly for vision and speech), encoder vs decoder vs encoder-decoder."
+    },
+    {
+      "id": "fc-dot-product",
+      "sectionId": "module-01",
+      "page": 5,
+      "topic": "Dot product is faster than cosine",
+      "handbook": "Equivalent on normalised vectors; dot product is faster; check what the embedding model was trained with.",
+      "verdict": "holds",
+      "now": "True, but the saving is small. Cosine is a dot product divided by the two vector lengths; once vectors are normalised at ingestion, cosine is a dot product and the difference vanishes. On unit vectors Euclidean distance gives the same ranking too. The part that matters is the handbook's last clause: use the metric the embedding model was trained with.",
+      "say": "On unit-length vectors cosine and dot product give the same ranking, so I normalise once at ingestion and use dot product, a small saving, and I use the metric the embedding model was trained with.",
+      "sources": [
+        {
+          "title": "Vector embeddings: which distance function should I use?",
+          "publisher": "OpenAI",
+          "year": "2026",
+          "url": "https://developers.openai.com/api/docs/guides/embeddings"
+        },
+        {
+          "title": "MetricType and distances",
+          "publisher": "FAISS wiki, Meta",
+          "url": "https://github.com/facebookresearch/faiss/wiki/MetricType-and-distances"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "fc-pr-auc",
+      "sectionId": "module-01",
+      "page": 4,
+      "topic": "PR-AUC for imbalanced data",
+      "handbook": "Metrics: precision, recall, F1, ROC-AUC, PR-AUC (use PR-AUC for imbalanced data), MAE/RMSE, calibration.",
+      "verdict": "holds",
+      "now": "Sound as a rule of thumb when positives are rare and the positive class is what you care about. Three things to add: PR-AUC's baseline is the positive rate, not 0.5, so it cannot be compared across datasets with different base rates; it is still threshold-free, so an operating point must be chosen from the cost of each error; and a 2024 NeurIPS paper shows it is not generally superior under imbalance, so report it beside ROC-AUC.",
+      "say": "With rare positives I report PR-AUC alongside ROC-AUC, because its baseline is the positive rate, not 0.5, and then I pick a threshold from the cost of false positives versus false negatives and check calibration.",
+      "sources": [
+        {
+          "title": "The Precision-Recall Plot Is More Informative than the ROC Plot When Evaluating Binary Classifiers on Imbalanced Datasets",
+          "publisher": "Saito and Rehmsmeier, PLOS ONE",
+          "year": "2015",
+          "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0118432"
+        },
+        {
+          "title": "A Closer Look at AUROC and AUPRC under Class Imbalance",
+          "publisher": "McDermott et al., NeurIPS",
+          "year": "2024",
+          "url": "https://arxiv.org/abs/2401.06091"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "fc-eu-ai-act-omnibus",
+      "sectionId": "module-09",
+      "page": 22,
+      "topic": "EU AI Act: the Digital Omnibus is no longer provisional",
+      "handbook": "Under the Digital Omnibus provisional agreement of May 2026, high-risk obligations for stand-alone Annex III systems move to 2 December 2027 and for AI embedded in regulated products to 2 August 2028; confirm final adoption status before your interview.",
+      "verdict": "outdated",
+      "now": "The Digital Omnibus on AI is adopted law: Regulation (EU) 2026/1744. Parliament voted on 16 June 2026, the Council adopted it on 29 June, it was published in the Official Journal on 24 July and has been in force since 27 July 2026. Both dates the handbook gives are in the final text and are fixed: high-risk obligations apply from 2 December 2027 for Annex III use cases and from 2 August 2028 for AI built into Annex I regulated products. Only the word \"provisional\" is out of date.",
+      "say": "The Digital Omnibus on AI is now law as Regulation (EU) 2026/1744, in force since 27 July 2026: high-risk obligations apply from 2 December 2027 for Annex III use cases and from 2 August 2028 for AI built into regulated products.",
+      "sources": [
+        {
+          "title": "2025/0359(COD) Digital Omnibus on AI (Omnibus VII)",
+          "publisher": "European Parliament Legislative Observatory",
+          "year": "2026",
+          "url": "https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference=2025/0359(COD)"
+        },
+        {
+          "title": "AI Act: shaping Europe's digital future",
+          "publisher": "European Commission",
+          "year": "2026",
+          "url": "https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai"
+        },
+        {
+          "title": "The Digital Omnibus on AI enters into force today",
+          "publisher": "Lewis Silkin",
+          "year": "2026",
+          "url": "https://www.lewissilkin.com/insights/2026/07/27/the-digital-omnibus-on-ai-enters-into-force-today-102nedo"
+        },
+        {
+          "title": "PE-CONS 30/26: final text of the Digital Omnibus on AI",
+          "publisher": "European Parliament and Council",
+          "year": "2026",
+          "url": "https://data.consilium.europa.eu/doc/document/PE-30-2026-INIT/en/pdf"
+        },
+        {
+          "title": "Article 113",
+          "publisher": "AI Act Service Desk, European Commission",
+          "url": "https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-113"
+        }
+      ],
+      "confidence": "high",
+      "note": "EUR-Lex itself would not open; the number and dates come from the Parliament's own record, the Commission and the adopted text.",
+      "corrected": "Under the Digital Omnibus on AI, adopted as Regulation (EU) 2026/1744 and in force since 27 July 2026, high-risk obligations for stand-alone Annex III systems apply from 2 December 2027 and for AI embedded in regulated products from 2 August 2028. (European Commission, European Parliament)"
+    },
+    {
+      "id": "fc-eu-ai-act-tiers",
+      "sectionId": "module-09",
+      "page": 22,
+      "topic": "EU AI Act: the risk tiers and what applies when",
+      "handbook": "risk tiers (prohibited, high-risk, limited/transparency, minimal) plus general-purpose AI model obligations.",
+      "verdict": "holds",
+      "now": "The Commission still describes four risk levels plus rules for providers of general-purpose AI models. Dates to have ready: prohibitions have applied since 2 February 2025 and general-purpose AI duties since 2 August 2025; transparency duties applied from 2 August 2026, with generative systems already on the market given until 2 December 2026 to mark their outputs; a new prohibition on AI-generated non-consensual intimate material applies from 2 December 2026. Fines run up to EUR 35 million or 7% of turnover for prohibited practices. Employment is still Annex III, so a recruitment tool is high-risk from 2 December 2027.",
+      "say": "The AI Act has four risk levels plus separate duties for general-purpose AI models; bans have applied since February 2025, general-purpose AI duties since August 2025, and a recruitment tool is Annex III high-risk from 2 December 2027.",
+      "sources": [
+        {
+          "title": "AI Act: shaping Europe's digital future",
+          "publisher": "European Commission",
+          "year": "2026",
+          "url": "https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai"
+        },
+        {
+          "title": "Article 113",
+          "publisher": "AI Act Service Desk, European Commission",
+          "url": "https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-113"
+        },
+        {
+          "title": "Article 99",
+          "publisher": "AI Act Service Desk, European Commission",
+          "url": "https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-99"
+        },
+        {
+          "title": "Annex III",
+          "publisher": "AI Act Service Desk, European Commission",
+          "url": "https://ai-act-service-desk.ec.europa.eu/en/ai-act/annex-3"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "fc-dpdp",
+      "sectionId": "module-09",
+      "page": 22,
+      "topic": "India's DPDP Act: what is in force",
+      "handbook": "Digital Personal Data Protection (DPDP) Act 2023 and its Rules (phased implementation): consent, purpose limitation, data principal rights, breach notification.",
+      "verdict": "holds",
+      "now": "Right as written, and the four duties it lists are not enforceable yet. The DPDP Rules 2025 were notified in mid-November 2025 in three phases: the Data Protection Board and the definitions have been in force since November 2025; Consent Manager registration since November 2026; the main duties (notice, consent, security safeguards, breach notification, data principal rights, children's data, cross-border rules and penalties) apply from mid-May 2027.",
+      "say": "India's DPDP Act is being phased in: the Board and definitions since November 2025, Consent Manager registration since November 2026, and the main duties (notice, consent, security, breach notification, data principal rights) from mid-May 2027.",
+      "sources": [
+        {
+          "title": "India's Digital Personal Data Protection Act: Phased Rollout and Key Compliance Milestones",
+          "publisher": "AZB & Partners",
+          "year": "2025",
+          "url": "https://www.azbpartners.com/bank/indias-digital-personal-data-protection-act-phased-rollout-and-key-compliance-milestones/"
+        },
+        {
+          "title": "Enforcement of the DPDP Act and notification of the DPDP rules",
+          "publisher": "Shardul Amarchand Mangaldas & Co",
+          "year": "2025",
+          "url": "https://www.amsshardul.com/insight/enforcement-of-the-dpdp-act-and-notification-of-the-dpdp-rules/"
+        },
+        {
+          "title": "Consent Manager registration framework under DPDP Act operationalised",
+          "publisher": "SCC Online",
+          "year": "2026",
+          "url": "https://www.scconline.com/blog/post/2026/11/27/consent-manager-registration-framework-dpdp-act-2026/"
+        },
+        {
+          "title": "DPDP Rules, 2025 Notified: A Citizen-Centric Framework for Privacy Protection and Responsible Data Use",
+          "publisher": "Press Information Bureau, Government of India",
+          "year": "2025",
+          "url": "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/nov/doc20251117695301.pdf"
+        }
+      ],
+      "confidence": "medium",
+      "note": "The Gazette text would not open, and the sources give the 12th, 13th and 14th for the phase dates."
+    },
+    {
+      "id": "fc-owasp-llm",
+      "sectionId": "module-09",
+      "page": 21,
+      "topic": "OWASP Top 10 for LLM Applications: a 2026 edition",
+      "handbook": "OWASP Top 10 for LLM Applications (2025): prompt injection, sensitive information disclosure, supply chain, data and model poisoning, improper output handling, excessive agency, system prompt leakage, vector and embedding weaknesses, misinformation, unbounded consumption.",
+      "verdict": "outdated",
+      "now": "The handbook's list matches the 2025 edition exactly, but a 2026 edition was published on 4 August 2026. Its order is: prompt injection, sensitive information disclosure, excessive agency (was sixth), supply chain, data and model poisoning, unbounded consumption (was tenth), misinformation, hidden context exposure, vector and embedding weaknesses, improper output handling (was fifth). \"System prompt leakage\" is gone and \"hidden context exposure\" is the one new name. Both numberings are still in circulation.",
+      "say": "The current OWASP LLM Top 10 is the 2026 edition: prompt injection and sensitive information disclosure are still first and second, excessive agency is now third, and system prompt leakage has become hidden context exposure.",
+      "sources": [
+        {
+          "title": "OWASP Top 10 for LLM Applications 2026",
+          "publisher": "OWASP GenAI Security Project repository",
+          "year": "2026",
+          "url": "https://github.com/GenAI-Security-Project/GenAI-LLM-Top10/blob/main/2026/README.md"
+        },
+        {
+          "title": "2026 Top 10 Critical Security Risks for LLM Applications",
+          "publisher": "OWASP GenAI Security Project",
+          "year": "2026",
+          "url": "https://genai.owasp.org/top-10-for-llm-applications-2026/"
+        },
+        {
+          "title": "OWASP GenAI Security Project Unveils 2026 Top 10 for LLM Applications",
+          "publisher": "OWASP GenAI Security Project",
+          "year": "2026",
+          "url": "https://genai.owasp.org/2026/09/01/owasp-genai-security-project-unveils-2026-top-10-for-llm-applications-new-agent-control-standard-and-sponsors-as-community-tops-30000-members/"
+        }
+      ],
+      "confidence": "high",
+      "note": "That hidden context exposure is a renaming of system prompt leakage is inferred from comparing the two lists.",
+      "corrected": "OWASP Top 10 for LLM Applications (2026): prompt injection, sensitive information disclosure, excessive agency, supply chain, data and model poisoning, unbounded consumption, misinformation, hidden context exposure, vector and embedding weaknesses, improper output handling."
+    },
+    {
+      "id": "fc-owasp-agentic",
+      "sectionId": "module-09",
+      "page": 21,
+      "topic": "OWASP Top 10 for Agentic Applications",
+      "handbook": "released in December 2025 by the OWASP GenAI Security Project",
+      "verdict": "holds",
+      "now": "Published on 9 December 2025 and still the current list. The ten run from ASI01 Agent Goal Hijack through Tool Misuse and Exploitation, Identity and Privilege Abuse, Agentic Supply Chain Vulnerabilities, Unexpected Code Execution, Memory and Context Poisoning, Insecure Inter-Agent Communication, Cascading Failures and Human-Agent Trust Exploitation to ASI10 Rogue Agents. The six risks the handbook names are fair paraphrases of six of them.",
+      "say": "OWASP's Top 10 for Agentic Applications 2026, published 9 December 2025, runs from ASI01 Agent Goal Hijack to ASI10 Rogue Agents.",
+      "sources": [
+        {
+          "title": "OWASP Top 10 for Agentic Applications for 2026",
+          "publisher": "OWASP GenAI Security Project",
+          "year": "2025",
+          "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+        },
+        {
+          "title": "Top 10 For Agentic Applications 2026",
+          "publisher": "OWASP GenAI Security Project",
+          "url": "https://genai.owasp.org/top-10-for-agentic-applications-2026/"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "fc-governance-frameworks",
+      "sectionId": "module-09",
+      "page": 22,
+      "topic": "NIST AI RMF and ISO/IEC 42001",
+      "handbook": "Governance frameworks: NIST AI RMF, ISO/IEC 42001 (AI management system), model cards, AI risk register, AI review board.",
+      "verdict": "holds",
+      "now": "The handbook gives no version, so nothing is wrong. For reference: NIST AI RMF 1.0, from January 2023, is still the current version, with a revision under way, and its Generative AI Profile (NIST AI 600-1) was added in July 2024. ISO/IEC 42001 is still in its first edition of 2023; Europe adopted it unchanged as EN ISO/IEC 42001:2026, which is a re-badge and not a revision.",
+      "say": "NIST AI RMF 1.0 from January 2023 is still current, with a Generative AI Profile added in July 2024, and ISO/IEC 42001 is the AI management system standard, still in its 2023 first edition.",
+      "sources": [
+        {
+          "title": "AI Risk Management Framework",
+          "publisher": "NIST",
+          "url": "https://www.nist.gov/itl/ai-risk-management-framework"
+        },
+        {
+          "title": "BS ISO/IEC 42001:2023 Information technology. Artificial intelligence. Management system",
+          "publisher": "BSI Knowledge",
+          "year": "2023",
+          "url": "https://knowledge.bsigroup.com/products/information-technology-artificial-intelligence-management-system"
+        }
+      ],
+      "confidence": "medium",
+      "note": "iso.org would not open; the ISO point rests on the British standards body's catalogue."
+    },
+    {
+      "id": "fc-mcp-version",
+      "sectionId": "module-05",
+      "page": 12,
+      "topic": "The current MCP specification",
+      "handbook": "The current spec is version 2026-07-28, which moved MCP to a stateless protocol core so any request can be served by any server instance behind an ordinary load balancer.",
+      "verdict": "holds",
+      "now": "Confirmed on the specification site and in the release post of 28 July 2026: the initialize handshake and the session ID are retired, so any request can land on any server instance behind a plain load balancer; clients must validate the issuer, which closes an authorisation-server mix-up hole; and there is a formal deprecation policy with a twelve-month minimum window. No later release exists.",
+      "say": "MCP's current specification is 2026-07-28, which made the protocol stateless, with no initialize handshake or session ID, so any request can be served by any instance behind a plain load balancer.",
+      "sources": [
+        {
+          "title": "Versioning",
+          "publisher": "Model Context Protocol",
+          "url": "https://modelcontextprotocol.io/specification/versioning"
+        },
+        {
+          "title": "The 2026-07-28 Specification",
+          "publisher": "Model Context Protocol blog",
+          "year": "2026",
+          "url": "https://blog.modelcontextprotocol.io/posts/2026-07-28/"
+        },
+        {
+          "title": "Releases",
+          "publisher": "modelcontextprotocol repository",
+          "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/releases"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "fc-mcp-governance",
+      "sectionId": "module-05",
+      "page": 12,
+      "topic": "Who governs MCP",
+      "handbook": "now governed under the Linux Foundation's Agentic AI Foundation",
+      "verdict": "holds",
+      "now": "Anthropic donated MCP to the Agentic AI Foundation, formed under the Linux Foundation on 9 December 2025. Worth knowing beside it: technical decisions stay with MCP's own maintainers through its Specification Enhancement Proposal process; the foundation is the neutral home, not the editor of the specification.",
+      "say": "MCP has been a Linux Foundation project inside the Agentic AI Foundation since December 2025, while its own maintainers still set technical direction through the SEP process.",
+      "sources": [
+        {
+          "title": "Linux Foundation Announces the Formation of the Agentic AI Foundation (AAIF)",
+          "publisher": "Linux Foundation",
+          "year": "2025",
+          "url": "https://www.linuxfoundation.org/press/linux-foundation-announces-the-formation-of-the-agentic-ai-foundation"
+        },
+        {
+          "title": "MCP joins the Agentic AI Foundation",
+          "publisher": "Model Context Protocol blog",
+          "year": "2025",
+          "url": "https://blog.modelcontextprotocol.io/posts/2025-12-09-mcp-joins-agentic-ai-foundation/"
+        },
+        {
+          "title": "Governance and Stewardship",
+          "publisher": "Model Context Protocol",
+          "url": "https://modelcontextprotocol.io/community/governance"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "fc-a2a-adoption",
+      "sectionId": "module-05",
+      "page": 13,
+      "topic": "A2A adoption",
+      "handbook": "at its one-year mark in April 2026 it reported 150+ supporting organisations and integration in major cloud platforms.",
+      "verdict": "holds",
+      "now": "Right as a dated statement: the Linux Foundation's release of 9 April 2026 says more than 150 organisations support the standard, with integration in the major cloud agent platforms. The project's own page now shows 170+ community partners and six official SDKs, on a stable v1.0 specification (March 2026; v1.0.1 in May).",
+      "say": "A2A reported more than 150 supporting organisations at its first anniversary in April 2026, and its site now lists 170+ community partners on a stable v1.0 specification.",
+      "sources": [
+        {
+          "title": "A2A Protocol Surpasses 150 Organizations, Lands in Major Cloud Platforms, and Sees Enterprise Production Use in First Year",
+          "publisher": "Linux Foundation",
+          "year": "2026",
+          "url": "https://www.linuxfoundation.org/press/a2a-protocol-surpasses-150-organizations-lands-in-major-cloud-platforms-and-sees-enterprise-production-use-in-first-year"
+        },
+        {
+          "title": "A2A Protocol",
+          "publisher": "A2A project",
+          "year": "2026",
+          "url": "https://a2a-protocol.org/latest/"
+        },
+        {
+          "title": "Releases",
+          "publisher": "a2aproject/A2A repository",
+          "url": "https://github.com/a2aproject/A2A/releases"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "fc-a2a-host",
+      "sectionId": "module-05",
+      "page": 13,
+      "topic": "Who hosts A2A",
+      "handbook": "Hosted by the Linux Foundation",
+      "verdict": "imprecise",
+      "now": "Still true, but it misses a move. In August 2026 A2A was accepted as a project of the Agentic AI Foundation, which the Linux Foundation directs. A2A and MCP therefore now share one neutral home, which is worth saying when asked to compare them.",
+      "say": "A2A is a Linux Foundation project that moved into the Foundation's Agentic AI Foundation in August 2026, so it now sits alongside MCP under one neutral home.",
+      "sources": [
+        {
+          "title": "A2A joins AAIF's open agentic stack",
+          "publisher": "Agentic AI Foundation",
+          "year": "2026",
+          "url": "https://aaif.io/blog/a2a-joins-aaif"
+        },
+        {
+          "title": "A New Chapter for A2A: Joining the Agentic AI Foundation",
+          "publisher": "A2A project blog",
+          "year": "2026",
+          "url": "https://a2a-protocol.org/latest/blog/2026/08/27/a-new-chapter-for-a2a-joining-the-agentic-ai-foundation/"
+        }
+      ],
+      "confidence": "high",
+      "corrected": "Hosted by the Linux Foundation, since August 2026 inside its Agentic AI Foundation alongside MCP"
+    },
+    {
+      "id": "fc-tgi",
+      "sectionId": "module-07",
+      "page": 17,
+      "topic": "TGI among the serving engines",
+      "handbook": "Serving engines: vLLM (PagedAttention, continuous batching), SGLang, TensorRT-LLM, TGI, Ollama/llama.cpp for local; managed: Bedrock, Azure AI Foundry, Vertex AI.",
+      "verdict": "outdated",
+      "now": "Hugging Face put Text Generation Inference in maintenance mode on 11 December 2025 and archived its repository in March 2026; the last release is from December 2025. Hugging Face itself recommends vLLM or SGLang instead, and llama.cpp or MLX for local use. The rest of the list stands: vLLM still gets its throughput from PagedAttention and continuous batching, SGLang and TensorRT-LLM are active, and Ollama now has a hosted option as well as local.",
+      "say": "For self-hosted serving I'd name vLLM or SGLang; TGI is in maintenance mode and its repository is archived, and Hugging Face itself points people to those two.",
+      "sources": [
+        {
+          "title": "Text Generation Inference (TGI)",
+          "publisher": "Hugging Face Inference Endpoints documentation",
+          "url": "https://huggingface.co/docs/inference-endpoints/en/engines/tgi"
+        },
+        {
+          "title": "text-generation-inference",
+          "publisher": "Hugging Face repository",
+          "url": "https://github.com/huggingface/text-generation-inference"
+        },
+        {
+          "title": "vLLM documentation",
+          "publisher": "vLLM project",
+          "url": "https://docs.vllm.ai/en/latest/"
+        }
+      ],
+      "confidence": "high",
+      "corrected": "Serving engines: vLLM (PagedAttention, continuous batching), SGLang, TensorRT-LLM, Ollama/llama.cpp for local; managed: Amazon Bedrock, Microsoft Foundry (formerly Azure AI Foundry), Gemini Enterprise Agent Platform (formerly Vertex AI)."
+    },
+    {
+      "id": "fc-cloud-platform-names",
+      "sectionId": "module-07",
+      "page": 17,
+      "topic": "The cloud AI platforms' names",
+      "handbook": "Serving engines: vLLM (PagedAttention, continuous batching), SGLang, TensorRT-LLM, TGI, Ollama/llama.cpp for local; managed: Bedrock, Azure AI Foundry, Vertex AI.",
+      "verdict": "outdated",
+      "now": "Two of the three names have changed. Azure AI Foundry is now Microsoft Foundry, a name that first appeared at Ignite in November 2025. Vertex AI became Gemini Enterprise Agent Platform on 22 April 2026: Google calls it the evolution of Vertex AI and delivers every Vertex AI service through it. Amazon Bedrock is unchanged, and AWS writes it \"Amazon Bedrock\", not \"AWS Bedrock\".",
+      "say": "The managed platforms are Amazon Bedrock, Microsoft Foundry, which was Azure AI Foundry until late 2025, and Google's Gemini Enterprise Agent Platform, which replaced the Vertex AI name in April 2026.",
+      "sources": [
+        {
+          "title": "What is Microsoft Foundry?",
+          "publisher": "Microsoft Learn",
+          "year": "2026",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry"
+        },
+        {
+          "title": "Introducing Gemini Enterprise Agent Platform",
+          "publisher": "Google Cloud Blog",
+          "year": "2026",
+          "url": "https://cloud.google.com/blog/products/ai-machine-learning/introducing-gemini-enterprise-agent-platform"
+        },
+        {
+          "title": "Gemini Enterprise Agent Platform name changes",
+          "publisher": "Google Cloud documentation",
+          "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/vertex-ai-name-changes"
+        },
+        {
+          "title": "Amazon Bedrock",
+          "publisher": "AWS",
+          "url": "https://aws.amazon.com/bedrock/"
+        }
+      ],
+      "confidence": "high",
+      "note": "No Microsoft page states the day of the rename; November 2025 is the first official use of the new name.",
+      "corrected": "Serving engines: vLLM (PagedAttention, continuous batching), SGLang, TensorRT-LLM, Ollama/llama.cpp for local; managed: Amazon Bedrock, Microsoft Foundry (formerly Azure AI Foundry), Gemini Enterprise Agent Platform (formerly Vertex AI)."
+    },
+    {
+      "id": "fc-output-price-ratio",
+      "sectionId": "module-07",
+      "page": 17,
+      "topic": "Output tokens cost 3-5x input",
+      "handbook": "Output tokens usually cost 3-5x input tokens.",
+      "verdict": "imprecise",
+      "now": "On today's list prices five times is typical and the range runs from about four to about eight times. Every current Anthropic model is exactly five times (for example $4 in and $20 out per million tokens); OpenAI's and Google's current models run from about four to about eight times. So \"about 5x, sometimes more\" is closer than \"3-5x\".",
+      "say": "Output tokens cost roughly five times input on current list prices, and up to about eight times on some models, so I cap output length before I trim the prompt.",
+      "sources": [
+        {
+          "title": "Pricing",
+          "publisher": "Anthropic",
+          "year": "2026",
+          "url": "https://platform.claude.com/docs/en/about-claude/pricing"
+        },
+        {
+          "title": "Pricing",
+          "publisher": "OpenAI",
+          "year": "2026",
+          "url": "https://developers.openai.com/api/docs/pricing"
+        },
+        {
+          "title": "Gemini API pricing",
+          "publisher": "Google",
+          "year": "2026",
+          "url": "https://aistudio.google.com/docs/pricing"
+        }
+      ],
+      "confidence": "high",
+      "note": "High for Anthropic's table; medium for the OpenAI and Google figures, which were read through a summary of their pricing pages.",
+      "corrected": "Output tokens usually cost about 5x input tokens, and up to about 8x on some models."
+    },
+    {
+      "id": "fc-batch-apis",
+      "sectionId": "module-07",
+      "page": 17,
+      "topic": "Batch APIs are about half price",
+      "handbook": "batch APIs (often ~50% cheaper) for offline work",
+      "verdict": "holds",
+      "now": "All three major vendors give a 50% discount on batch work. Anthropic says most batches finish in under an hour; OpenAI promises completion within 24 hours and often sooner.",
+      "say": "Batch APIs are 50% cheaper at all three major vendors, with a 24-hour window that usually finishes much sooner.",
+      "sources": [
+        {
+          "title": "Batch processing",
+          "publisher": "Anthropic",
+          "year": "2026",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+        },
+        {
+          "title": "Batch API",
+          "publisher": "OpenAI",
+          "year": "2026",
+          "url": "https://developers.openai.com/api/docs/guides/batch"
+        },
+        {
+          "title": "Gemini API pricing",
+          "publisher": "Google",
+          "year": "2026",
+          "url": "https://aistudio.google.com/docs/pricing"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "fc-ai-gateways",
+      "sectionId": "module-07",
+      "page": 17,
+      "topic": "AI gateways to name",
+      "handbook": "(LiteLLM, Portkey, Kong, cloud gateways)",
+      "verdict": "holds",
+      "now": "The names still stand, with one change of owner: Palo Alto Networks completed its acquisition of Portkey on 29 May 2026 and is building it into its Prisma AIRS AI Gateway. Whether Portkey's open-source gateway continues on its own was not stated.",
+      "say": "For an AI gateway I'd name LiteLLM, Kong or a cloud gateway, and note that Portkey is now part of Palo Alto Networks.",
+      "sources": [
+        {
+          "title": "Securing and governing AI agents at scale through a unified AI gateway",
+          "publisher": "Palo Alto Networks",
+          "year": "2026",
+          "url": "https://www.paloaltonetworks.com/blog/ai-security/securing-and-governing-ai-agents-at-scale-through-a-unified-ai-gateway/"
+        }
+      ],
+      "confidence": "high",
+      "note": "LiteLLM and Kong were not checked."
+    },
+    {
+      "id": "fc-thinking-budget",
+      "sectionId": "module-02",
+      "page": 6,
+      "topic": "Controlling a reasoning model with a thinking budget",
+      "handbook": "control with a thinking budget",
+      "verdict": "imprecise",
+      "now": "Current APIs steer reasoning with a level, not a token budget. Anthropic's documentation says you do not set a thinking token budget: the controls are an effort setting and the maximum output tokens. Google's main control is a thinking level, and OpenAI lists reasoning-effort levels per model.",
+      "say": "You control reasoning depth with an effort or thinking-level setting and cap spend with the maximum output tokens.",
+      "sources": [
+        {
+          "title": "Steering thinking",
+          "publisher": "Anthropic",
+          "year": "2026",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/thinking-steering-and-cost"
+        },
+        {
+          "title": "Thinking",
+          "publisher": "Google Gemini API documentation",
+          "year": "2026",
+          "url": "https://aistudio.google.com/docs/thinking"
+        },
+        {
+          "title": "Models",
+          "publisher": "OpenAI",
+          "year": "2026",
+          "url": "https://developers.openai.com/api/docs/models"
+        }
+      ],
+      "confidence": "high",
+      "note": "Medium for OpenAI, read from one summarised page.",
+      "corrected": "control with an effort or thinking-level setting and a cap on output tokens"
+    },
+    {
+      "id": "fc-million-token-context",
+      "sectionId": "module-02",
+      "page": 7,
+      "topic": "A one-million-token context exists",
+      "handbook": "1M-token context exists, so why do we need RAG?",
+      "verdict": "holds",
+      "now": "More true than when written. Anthropic's current models include the full one-million-token window at standard pricing, and OpenAI's current flagship models show a context window of about 1.05 million tokens. The question's point is unchanged: retrieval still wins on cost, latency, permissions and freshness.",
+      "say": "Million-token context windows are now standard on frontier models, but RAG still wins on cost, latency, permissions and freshness.",
+      "sources": [
+        {
+          "title": "Pricing",
+          "publisher": "Anthropic",
+          "year": "2026",
+          "url": "https://platform.claude.com/docs/en/about-claude/pricing"
+        },
+        {
+          "title": "Models",
+          "publisher": "OpenAI",
+          "year": "2026",
+          "url": "https://developers.openai.com/api/docs/models"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "fc-indic-token-multiplier",
+      "sectionId": "module-02",
+      "page": 5,
+      "topic": "Hindi or Bengali costs 2-4x the tokens",
+      "handbook": "non-English text such as Hindi or Bengali often costs 2-4x more tokens than English.",
+      "verdict": "unconfirmed",
+      "now": "The direction is right; the number could not be confirmed. No vendor page gives a multiplier for Indic scripts: OpenAI says only that other languages have different relationships between characters, words and tokens. The figure depends on the tokenizer, and tokenizers change between model generations, so it has to be measured.",
+      "say": "Indic-script text costs noticeably more tokens than English, and I'd measure the multiplier with the target model's own token counter.",
+      "sources": [
+        {
+          "title": "What are tokens and how to count them?",
+          "publisher": "OpenAI Help Center",
+          "year": "2026",
+          "url": "https://help.openai.com/en/articles/4936856-what-are-tokens-and-how-to-count-them"
+        }
+      ],
+      "confidence": "low",
+      "note": "No source settles the number.",
+      "corrected": "Tokenisation (BPE and similar subword algorithms, via libraries such as SentencePiece): cost and context limits are in tokens; non-English text such as Hindi or Bengali costs noticeably more tokens than English, so measure it on the target model."
+    },
+    {
+      "id": "fc-router-savings",
+      "sectionId": "module-02",
+      "page": 6,
+      "topic": "A router saves 40-70%",
+      "handbook": "Big cost savings (often 40-70%); router itself can misroute",
+      "verdict": "unconfirmed",
+      "now": "No vendor or project source settles a general 40-70% range. The saving depends on how much of the traffic is easy enough for the cheaper model, so it is a number to measure on your own traffic mix, not one to quote.",
+      "say": "Routing easy traffic to a cheaper model can cut cost substantially; I'd quote a number only from our own traffic mix.",
+      "sources": [],
+      "confidence": "low",
+      "note": "No source that settles it was found.",
+      "corrected": "Big cost savings (measure them on your own traffic mix); router itself can misroute"
+    },
+    {
+      "id": "fc-token-rule-of-thumb",
+      "sectionId": "cheat-sheet",
+      "page": 33,
+      "topic": "One token is about four characters",
+      "handbook": "~4 English characters, ~0.75 words; Indic scripts cost more",
+      "verdict": "holds",
+      "now": "OpenAI still gives one token as about four characters, or three-quarters of a word, for English. Tokenizers differ, though: Anthropic says the tokenizer of its recent models produces about 30% more tokens for the same text, so count with the model you will use.",
+      "say": "A token is about four English characters or three-quarters of a word, but it varies by tokenizer, so I'd count on the target model.",
+      "sources": [
+        {
+          "title": "What are tokens and how to count them?",
+          "publisher": "OpenAI Help Center",
+          "year": "2026",
+          "url": "https://help.openai.com/en/articles/4936856-what-are-tokens-and-how-to-count-them"
+        },
+        {
+          "title": "Pricing",
+          "publisher": "Anthropic",
+          "year": "2026",
+          "url": "https://platform.claude.com/docs/en/about-claude/pricing"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "fc-tecton",
+      "sectionId": "module-10",
+      "page": 24,
+      "topic": "Tecton as a feature store",
+      "handbook": "Feature stores (Feast, Tecton, Databricks) for classical ML: online/offline consistency.",
+      "verdict": "outdated",
+      "now": "Databricks announced that Tecton was joining it on 22 August 2025, and Tecton's website now redirects to Databricks. Tecton's real-time feature serving is being folded into the Databricks Feature Store. Feast and Databricks remain the names to use.",
+      "say": "Tecton was acquired by Databricks in August 2025, so today I'd name Feast and the Databricks Feature Store, with Tecton's real-time serving folded into Databricks.",
+      "sources": [
+        {
+          "title": "Tecton is Joining Databricks to Power Real-Time Data for Personalized AI Agents",
+          "publisher": "Databricks",
+          "year": "2025",
+          "url": "https://www.databricks.com/blog/tecton-joining-databricks-power-real-time-data-personalized-ai-agents"
+        },
+        {
+          "title": "What is a Feature Store?",
+          "publisher": "Databricks",
+          "url": "https://www.databricks.com/blog/what-is-a-feature-store"
+        },
+        {
+          "title": "Feature Store",
+          "publisher": "Databricks documentation",
+          "year": "2026",
+          "url": "https://docs.databricks.com/aws/en/machine-learning/feature-store/"
+        }
+      ],
+      "confidence": "high",
+      "note": "Whether Tecton can still be bought on its own was not confirmed: no end-of-sale notice was found.",
+      "corrected": "Feature stores (Feast, Databricks Feature Store, which absorbed Tecton in 2025) for classical ML: online/offline consistency."
+    },
+    {
+      "id": "fc-dbt-metrics",
+      "sectionId": "module-10",
+      "page": 24,
+      "topic": "\"dbt metrics\" as the semantic layer",
+      "handbook": "Semantic layer and data catalogue (dbt metrics, Unity Catalog, Purview): business definitions that make text-to-SQL reliable.",
+      "verdict": "outdated",
+      "now": "The dbt_metrics package was deprecated with dbt-core 1.6 in July 2023. The current feature is the dbt Semantic Layer, powered by MetricFlow, which has been open source under Apache 2.0 since October 2025. dbt Labs completed a merger with Fivetran in June 2026; the dbt product names continue. Unity Catalog and Purview are unchanged.",
+      "say": "I'd ground text-to-SQL in the dbt Semantic Layer, where metrics are defined with MetricFlow, alongside a catalogue such as Unity Catalog or Purview.",
+      "sources": [
+        {
+          "title": "Why we're deprecating the dbt_metrics package",
+          "publisher": "dbt Developer Blog",
+          "year": "2023",
+          "url": "https://docs.getdbt.com/blog/deprecating-dbt-metrics"
+        },
+        {
+          "title": "dbt Semantic Layer",
+          "publisher": "dbt documentation",
+          "year": "2026",
+          "url": "https://docs.getdbt.com/docs/use-dbt-semantic-layer/dbt-sl"
+        },
+        {
+          "title": "About MetricFlow",
+          "publisher": "dbt documentation",
+          "year": "2026",
+          "url": "https://docs.getdbt.com/docs/build/about-metricflow"
+        }
+      ],
+      "confidence": "high",
+      "corrected": "Semantic layer and data catalogue (dbt Semantic Layer, Unity Catalog, Purview): business definitions that make text-to-SQL reliable."
+    },
+    {
+      "id": "fc-guardrail-tools",
+      "sectionId": "module-09",
+      "page": 22,
+      "topic": "Llama Guard and NeMo Guardrails as jailbreak classifiers",
+      "handbook": "Guardrails: input filters, output filters, topic restrictions, PII scrubbing, jailbreak classifiers (Llama Guard, NeMo Guardrails, cloud content safety services).",
+      "verdict": "wrong",
+      "now": "Neither is a jailbreak classifier. Llama Guard is a content-safety classifier: it labels prompts and responses safe or unsafe against 14 hazard categories, none of which is jailbreaking. Meta's classifier for jailbreaks and prompt injection is Llama Prompt Guard. NeMo Guardrails is not a classifier at all: it is NVIDIA's open-source framework for programming checks on inputs, outputs, retrieval, dialogue and tool calls, and jailbreak detection is one of the checks it can run.",
+      "say": "Llama Guard is a content-safety classifier for inputs and outputs; for jailbreak and prompt-injection detection Meta ships Prompt Guard, and NeMo Guardrails is the framework that orchestrates such checks.",
+      "sources": [
+        {
+          "title": "Llama Guard 4 model card",
+          "publisher": "Meta, PurpleLlama repository",
+          "url": "https://github.com/meta-llama/PurpleLlama/blob/main/Llama-Guard4/12B/MODEL_CARD.md"
+        },
+        {
+          "title": "Llama Prompt Guard 2 model card",
+          "publisher": "Meta, PurpleLlama repository",
+          "url": "https://github.com/meta-llama/PurpleLlama/blob/main/Llama-Prompt-Guard-2/86M/MODEL_CARD.md"
+        },
+        {
+          "title": "NeMo Guardrails",
+          "publisher": "NVIDIA repository",
+          "url": "https://github.com/NVIDIA-NeMo/Guardrails"
+        },
+        {
+          "title": "NeMo Guardrails documentation",
+          "publisher": "NVIDIA",
+          "url": "https://docs.nvidia.com/nemo/guardrails/latest/index.html"
+        }
+      ],
+      "confidence": "high",
+      "corrected": "Guardrails: input filters, output filters, topic restrictions, PII scrubbing, safety and jailbreak classifiers (Llama Guard for content safety, Prompt Guard for jailbreaks and prompt injection, cloud content safety services), run by a guardrails framework such as NeMo Guardrails."
+    },
+    {
+      "id": "fc-vector-store-names",
+      "sectionId": "module-04",
+      "page": 10,
+      "topic": "Vector stores: two renamed",
+      "handbook": "Vector stores: pgvector, OpenSearch/Elasticsearch, Pinecone, Weaviate, Qdrant, Milvus, Azure AI Search, Vertex AI Vector Search.",
+      "verdict": "outdated",
+      "now": "Two names have changed and the services have not. Microsoft renamed Azure AI Search to Foundry IQ in November 2026; its documentation shows it as \"Foundry IQ (Azure AI Search)\" and says the service, features and APIs are unchanged. Google now calls its managed index Vector Search on Gemini Enterprise Agent Platform. pgvector, OpenSearch, Elasticsearch, Pinecone, Weaviate, Qdrant and Milvus are as the handbook has them.",
+      "say": "Azure AI Search was renamed Foundry IQ in November 2026, the same service and APIs, and Google's managed index is now Vector Search on Gemini Enterprise Agent Platform.",
+      "sources": [
+        {
+          "title": "What's new in Foundry IQ (Azure AI Search)",
+          "publisher": "Microsoft Learn",
+          "year": "2026",
+          "url": "https://learn.microsoft.com/en-us/azure/search/whats-new"
+        },
+        {
+          "title": "Gemini Enterprise Agent Platform name changes",
+          "publisher": "Google Cloud documentation",
+          "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/vertex-ai-name-changes"
+        }
+      ],
+      "confidence": "high",
+      "corrected": "Vector stores: pgvector, OpenSearch/Elasticsearch, Pinecone, Weaviate, Qdrant, Milvus, Foundry IQ (formerly Azure AI Search), Vector Search on Gemini Enterprise Agent Platform (formerly Vertex AI Vector Search)."
+    },
+    {
+      "id": "fc-observability-tools",
+      "sectionId": "module-08",
+      "page": 20,
+      "topic": "Evaluation and observability tools to name",
+      "handbook": "Tools to name: LangSmith, Langfuse, Arize Phoenix, Braintrust, Weights & Biases Weave, MLflow, Datadog/Grafana LLM observability.",
+      "verdict": "imprecise",
+      "now": "The names can still be said, but four have new owners or new product names. Langfuse has belonged to ClickHouse since January 2026 and stays open source. Arize, the maker of Phoenix, has been part of Dynatrace since October 2026. Weights & Biases is a CoreWeave company, and CoreWeave positions a newer product, Agent Lens, as Weave's successor. Datadog's product is now called Agent Observability. LangSmith, Braintrust and MLflow are unchanged.",
+      "say": "For tracing and evaluation I'd name LangSmith, Langfuse, which is open source and now owned by ClickHouse, Phoenix from Arize, now part of Dynatrace, Braintrust and MLflow.",
+      "sources": [
+        {
+          "title": "ClickHouse welcomes Langfuse",
+          "publisher": "ClickHouse",
+          "year": "2026",
+          "url": "https://clickhouse.com/blog/clickhouse-acquires-langfuse-open-source-llm-observability"
+        },
+        {
+          "title": "Dynatrace Completes Acquisition of Arize",
+          "publisher": "Dynatrace",
+          "year": "2026",
+          "url": "https://www.dynatrace.com/news/press-release/dynatrace-completes-acquisition-of-arize/"
+        },
+        {
+          "title": "What is Weave?",
+          "publisher": "CoreWeave documentation",
+          "url": "https://docs.coreweave.com/products/wandb/weave/concepts/what-is-weave"
+        },
+        {
+          "title": "LLM Observability",
+          "publisher": "Datadog documentation",
+          "url": "https://docs.datadoghq.com/llm_observability/"
+        }
+      ],
+      "confidence": "medium",
+      "note": "The dates of Datadog's renaming are not confirmed, and CoreWeave describes Agent Lens both as Weave's successor and as a complement to it.",
+      "corrected": "Tools to name: LangSmith, Langfuse (now part of ClickHouse), Arize Phoenix (Arize is now part of Dynatrace), Braintrust, W&B Weave (now a CoreWeave product), MLflow, Datadog Agent Observability, Grafana."
+    },
+    {
+      "id": "fc-otel-genai",
+      "sectionId": "module-08",
+      "page": 20,
+      "topic": "OpenTelemetry GenAI semantic conventions",
+      "handbook": "(OpenTelemetry GenAI semantic conventions)",
+      "verdict": "holds",
+      "now": "The name is unchanged. The conventions have moved out of the main semantic-conventions specification into a repository of their own.",
+      "say": "I'd instrument every LLM call, retrieval and tool call with the OpenTelemetry GenAI semantic conventions, which now have their own repository.",
+      "sources": [
+        {
+          "title": "Semantic conventions for generative AI systems",
+          "publisher": "OpenTelemetry",
+          "url": "https://opentelemetry.io/docs/specs/semconv/gen-ai/"
+        },
+        {
+          "title": "semantic-conventions-genai",
+          "publisher": "OpenTelemetry repository",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai"
+        }
+      ],
+      "confidence": "medium",
+      "note": "Whether the conventions are marked stable yet was not confirmed."
+    },
+    {
+      "id": "fc-cheat-output-ratio",
+      "sectionId": "cheat-sheet",
+      "page": 33,
+      "topic": "Cheat sheet: output is 3-5x input",
+      "handbook": "Output usually 3-5x input per token",
+      "verdict": "imprecise",
+      "now": "On today's list prices five times is typical and the range runs from about four to about eight times. Every current Anthropic model is exactly five times (for example $4 in and $20 out per million tokens); OpenAI's and Google's current models run from about four to about eight times. So \"about 5x, sometimes more\" is closer than \"3-5x\".",
+      "say": "Output tokens cost roughly five times input on current list prices, and up to about eight times on some models, so I cap output length before I trim the prompt.",
+      "sources": [
+        {
+          "title": "Pricing",
+          "publisher": "Anthropic",
+          "year": "2026",
+          "url": "https://platform.claude.com/docs/en/about-claude/pricing"
+        },
+        {
+          "title": "Pricing",
+          "publisher": "OpenAI",
+          "year": "2026",
+          "url": "https://developers.openai.com/api/docs/pricing"
+        },
+        {
+          "title": "Gemini API pricing",
+          "publisher": "Google",
+          "year": "2026",
+          "url": "https://aistudio.google.com/docs/pricing"
+        }
+      ],
+      "confidence": "high",
+      "note": "High for Anthropic's table; medium for the OpenAI and Google figures, which were read through a summary of their pricing pages.",
+      "corrected": "Output usually about 5x input per token, up to about 8x"
+    },
+    {
+      "id": "fc-cheat-cloud-names",
+      "sectionId": "cheat-sheet",
+      "page": 33,
+      "topic": "Cheat sheet: the cloud platforms' names",
+      "handbook": "Cloud reference architectures: AWS Bedrock, Azure AI Foundry, Google Vertex AI generative AI architecture guides.",
+      "verdict": "outdated",
+      "now": "Two of the three names have changed. Azure AI Foundry is now Microsoft Foundry, a name that first appeared at Ignite in November 2025. Vertex AI became Gemini Enterprise Agent Platform on 22 April 2026: Google calls it the evolution of Vertex AI and delivers every Vertex AI service through it. Amazon Bedrock is unchanged, and AWS writes it \"Amazon Bedrock\", not \"AWS Bedrock\".",
+      "say": "The managed platforms are Amazon Bedrock, Microsoft Foundry, which was Azure AI Foundry until late 2025, and Google's Gemini Enterprise Agent Platform, which replaced the Vertex AI name in April 2026.",
+      "sources": [
+        {
+          "title": "What is Microsoft Foundry?",
+          "publisher": "Microsoft Learn",
+          "year": "2026",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry"
+        },
+        {
+          "title": "Introducing Gemini Enterprise Agent Platform",
+          "publisher": "Google Cloud Blog",
+          "year": "2026",
+          "url": "https://cloud.google.com/blog/products/ai-machine-learning/introducing-gemini-enterprise-agent-platform"
+        },
+        {
+          "title": "Gemini Enterprise Agent Platform name changes",
+          "publisher": "Google Cloud documentation",
+          "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/vertex-ai-name-changes"
+        },
+        {
+          "title": "Amazon Bedrock",
+          "publisher": "AWS",
+          "url": "https://aws.amazon.com/bedrock/"
+        }
+      ],
+      "confidence": "high",
+      "note": "No Microsoft page states the day of the rename; November 2025 is the first official use of the new name.",
+      "corrected": "Cloud reference architectures: Amazon Bedrock, Microsoft Foundry (formerly Azure AI Foundry) and Google's Gemini Enterprise Agent Platform (formerly Vertex AI) architecture guides."
+    },
+    {
+      "id": "fc-cheat-omnibus-source",
+      "sectionId": "cheat-sheet",
+      "page": 34,
+      "topic": "Cheat sheet: the source for the EU AI Act dates",
+      "handbook": "Gibson Dunn: EU AI Act Omnibus agreement",
+      "verdict": "outdated",
+      "now": "The alert this line cites describes a provisional agreement. The Omnibus has since been adopted and is in force, so the source to cite for the dates is the European Commission's own notice of 27 July 2026, or the regulation itself, Regulation (EU) 2026/1744.",
+      "say": "For the AI Act's revised dates I'd cite the regulation itself, Regulation (EU) 2026/1744, in force since 27 July 2026.",
+      "sources": [
+        {
+          "title": "AI Omnibus enters into force",
+          "publisher": "European Commission",
+          "year": "2026",
+          "url": "https://digital-strategy.ec.europa.eu/en/news/ai-omnibus-enters-force"
+        }
+      ],
+      "confidence": "high",
+      "corrected": "European Commission: AI Omnibus in force (Jul 2026)"
+    }
+  ]
+}

@@ -1,0 +1,265 @@
+{
+  "sectionId": "module-02",
+  "questions": [
+    {
+      "id": "module-02-q01",
+      "sectionId": "module-02",
+      "topic": "Multilingual failure",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "A RAG assistant performs well in English, but for Hindi users answers are worse and cost per conversation is higher. Which first step is soundest?",
+      "options": [
+        "Check prompt wording, few-shot example order and sampling settings",
+        "Fine-tune the model on Hindi text before measuring anything else",
+        "Check token costs, Hindi eval coverage and multilingual embeddings",
+        "Move to a longer-context model so Hindi answers are not truncated"
+      ],
+      "answerIndex": 2,
+      "explanation": "The checks are tokenisation cost (Hindi often takes 2-4x more tokens than English), whether the eval set covers Hindi at all, and whether the embeddings are multilingual, before choosing between a translation pipeline and a native multilingual model. Prompt wording and sampling are shared with the English path that works, and fine-tuning first skips the diagnosis.",
+      "source": {
+        "page": 7,
+        "quote": "Tokenisation cost, eval set coverage, multilingual embeddings, translation pipeline vs native multilingual model."
+      }
+    },
+    {
+      "id": "module-02-q02",
+      "sectionId": "module-02",
+      "topic": "Self-attention cost",
+      "type": "application",
+      "difficulty": 2,
+      "stem": "A team doubles the number of documents stuffed into each prompt and sees attention compute rise far more than twofold. What explains this?",
+      "options": [
+        "Each token attends to every other token, so cost grows quadratically",
+        "Each layer re-tokenises its input, so cost grows exponentially",
+        "Each output token rebuilds the KV cache, so cost grows cubically",
+        "Each prompt token is decoded one at a time, so cost grows with step count"
+      ],
+      "answerIndex": 0,
+      "explanation": "In self-attention each token weighs every other token to build context, so attention cost grows quadratically with sequence length: doubling the prompt roughly quadruples it. The KV cache exists so that decode does not recompute past tokens; it is not rebuilt for each output token.",
+      "source": {
+        "page": 7,
+        "quote": "Each token weighs every other token to build context; Q·K similarity, softmax, weighted sum of V; quadratic cost."
+      }
+    },
+    {
+      "id": "module-02-q03",
+      "sectionId": "module-02",
+      "topic": "KV cache",
+      "type": "scenario",
+      "difficulty": 3,
+      "stem": "A self-hosted LLM server fits its weights comfortably in GPU memory, yet it runs out of memory when many long conversations are batched together. What is the most likely cause?",
+      "options": [
+        "Prefill overload: processing prompts is bound by memory bandwidth",
+        "Sampling overhead: top-p keeps every candidate token in memory",
+        "Weight duplication: each request in a batch loads its own model copy",
+        "KV cache growth: keys and values of past tokens fill the memory"
+      ],
+      "answerIndex": 3,
+      "explanation": "The KV cache stores keys and values of past tokens so decode does not recompute them, and it dominates GPU memory, which is why it sets batching limits. Prefill is compute-bound rather than memory-bandwidth-bound, so prompt processing does not explain an out-of-memory failure.",
+      "source": {
+        "page": 7,
+        "quote": "Stores keys/values of past tokens so decode doesn't recompute; dominates GPU memory; drives batching limits and prompt-caching discounts."
+      }
+    },
+    {
+      "id": "module-02-q04",
+      "sectionId": "module-02",
+      "topic": "TTFT vs throughput",
+      "type": "scenario",
+      "difficulty": 1,
+      "stem": "A nightly job summarises two million documents, and nobody reads the results until morning. Which optimisation target fits?",
+      "options": [
+        "Time to first token, with streaming responses enabled",
+        "Throughput and total cost per document, using a batch API",
+        "Lowest p95 latency, with dedicated low-latency capacity",
+        "Perceived responsiveness, with partial results shown early"
+      ],
+      "answerIndex": 1,
+      "explanation": "With no user waiting, a batch workload should be optimised for throughput and cost, using batch APIs. Time to first token and streaming matter for chat, where a person is watching the response arrive.",
+      "source": {
+        "page": 7,
+        "quote": "Chat: TTFT and streaming; batch: throughput and cost, use batch APIs."
+      }
+    },
+    {
+      "id": "module-02-q05",
+      "sectionId": "module-02",
+      "topic": "API vs self-hosting",
+      "type": "scenario",
+      "difficulty": 3,
+      "stem": "A startup spends a few hundred dollars a month on LLM API calls, with spiky traffic, no data-residency constraints and a two-person platform team. A founder wants to self-host an open-weight model to save money. Which assessment is strongest?",
+      "options": [
+        "Self-host now: open weights cost nothing, so unit cost is always lower",
+        "Stay on an API: volume is below break-even and ops capacity is thin",
+        "Self-host now: it is the only reliable way to avoid vendor lock-in",
+        "Stay on an API: open-weight licences rule out commercial deployment"
+      ],
+      "answerIndex": 1,
+      "explanation": "The decision rests on the quality gap on your evals, volume and break-even, data residency, team ops capacity, latency and licence; self-hosting fits high steady volume and means owning GPUs, ops and upgrades. Free weights do not make unit cost lower when volume is small and spiky and a two-person team carries the operations.",
+      "source": {
+        "page": 7,
+        "quote": "Quality gap on your evals, volume and break-even, data residency, team ops capacity, latency, licence. Show a break-even calculation."
+      }
+    },
+    {
+      "id": "module-02-q06",
+      "sectionId": "module-02",
+      "topic": "Temperature 0",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "A regression suite compares LLM outputs at temperature 0 with stored strings and fails intermittently, although the prompts and model version are unchanged. Which response is soundest?",
+      "options": [
+        "Pin a random seed, which makes outputs identical on any hardware",
+        "Set top-k to 1, which removes the last source of output variation",
+        "Expect variation, and validate without requiring identical outputs",
+        "Report a provider defect, as temperature 0 guarantees repeatable output"
+      ],
+      "answerIndex": 2,
+      "explanation": "Temperature 0 is not fully deterministic: floating-point non-associativity, batch composition and MoE routing all introduce variation, so validation should be designed not to depend on identical outputs. A fixed seed does not remove differences across hardware and batches.",
+      "source": {
+        "page": 7,
+        "quote": "Floating-point non-associativity, batch composition, MoE routing; design for idempotent validation instead."
+      }
+    },
+    {
+      "id": "module-02-q07",
+      "sectionId": "module-02",
+      "topic": "Reasoning vs fast model",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "An agent drafts a plan and then runs about forty simple tool calls. A reasoning model on every step is slow and expensive; a fast model on every step produces weak plans. Which design fits?",
+      "options": [
+        "Fast model for the plan, reasoning model for the execution steps",
+        "Reasoning model throughout, with the thinking budget at maximum",
+        "Fast model throughout, with temperature lowered to zero",
+        "Reasoning model for the plan, fast model for the execution steps"
+      ],
+      "answerIndex": 3,
+      "explanation": "Using a reasoning model for planning and a fast model for execution puts quality where it matters in agents with a plan and many steps; the price is two models to manage. A reasoning model on all forty steps is the slow, expensive case, since such models are not meant for simple extraction or latency-critical work.",
+      "source": {
+        "page": 6,
+        "quote": "Reasoning model for planning, fast model for execution"
+      }
+    },
+    {
+      "id": "module-02-q08",
+      "sectionId": "module-02",
+      "topic": "Hallucination mitigation",
+      "type": "application",
+      "difficulty": 2,
+      "stem": "An extraction service has no retrieval layer and sometimes invents values for fields that are absent from the input document. Which change reduces this most directly?",
+      "options": [
+        "Allow a 'not found' answer and require citations to the input text",
+        "Raise the temperature so the model considers more candidate answers",
+        "Remove the output schema so the model can explain itself freely",
+        "Move to a longer-context model so more of the document is visible"
+      ],
+      "answerIndex": 0,
+      "explanation": "Without RAG, hallucination is reduced by constraining the task, asking for abstention, adding a verification step, lowering temperature, using structured output and requiring citations to the provided text. Raising temperature and dropping the schema both move in the opposite direction.",
+      "source": {
+        "page": 7,
+        "quote": "Constrain task, ask for abstention, self-consistency, verification step, lower temperature, structured output, citations to provided text."
+      }
+    },
+    {
+      "id": "module-02-q09",
+      "sectionId": "module-02",
+      "topic": "Long context vs RAG",
+      "type": "scenario",
+      "difficulty": 3,
+      "stem": "An internal assistant answers from 900K tokens of policy documents, and staff have different clearance levels. An engineer proposes dropping retrieval and placing every document in each prompt of a 1M-token model. Which consequence follows?",
+      "options": [
+        "Recall evens out, since a long-context model reads every position equally",
+        "Latency falls, since skipping retrieval removes a step from each call",
+        "Each call pays for the whole corpus and loses per-document access control",
+        "Grounding is lost, since answers no longer draw on the source documents"
+      ],
+      "answerIndex": 2,
+      "explanation": "Even with a 1M-token window, RAG is still needed for cost per call, latency, lost-in-the-middle recall loss, access control per document, freshness and auditability. Skipping retrieval does not make calls faster, because every request must now process the whole 900K-token corpus, and recall is not even: long-context models still lose information in the middle.",
+      "source": {
+        "page": 7,
+        "quote": "Cost per call, latency, lost-in-the-middle, access control per document, freshness, auditability."
+      }
+    },
+    {
+      "id": "module-02-q10",
+      "sectionId": "module-02",
+      "topic": "Model selection",
+      "type": "scenario",
+      "difficulty": 1,
+      "stem": "One candidate model leads public leaderboards; another scores higher on the team's own evaluation set for the target task, at similar latency and cost. Which should the selection favour?",
+      "options": [
+        "The leaderboard leader, since public benchmarks are the most objective",
+        "The leaderboard leader, since top-ranked models carry less vendor risk",
+        "The own-eval winner, since task quality on your eval set is what counts",
+        "Whichever is newer, since recent models make older evaluations obsolete"
+      ],
+      "answerIndex": 2,
+      "explanation": "The model selection framework scores candidates first on task quality on YOUR eval set, alongside latency, cost, context length, tool-use reliability, deployment, licence and vendor risk. Public leaderboards measure other people's tasks, so they are a weaker guide to this one.",
+      "source": {
+        "page": 6,
+        "quote": "score candidates on: task quality on YOUR eval set, latency (TTFT, p95), cost per 1K requests, context length, tool-use reliability, data residency and deployment (API, VPC, on-prem), licence, and vendor risk."
+      }
+    },
+    {
+      "id": "module-02-q11",
+      "sectionId": "module-02",
+      "topic": "Small model + fallback",
+      "type": "application",
+      "difficulty": 2,
+      "stem": "Most requests to an assistant are easy, so the team answers with a small model first and escalates to a large model only when needed. What does this design depend on to protect quality?",
+      "options": [
+        "A gateway that exposes only features shared by every vendor",
+        "A confidence signal that shows when a request must escalate",
+        "A GPU fleet that the team itself operates and upgrades",
+        "A schema that constrains every response to valid JSON"
+      ],
+      "answerIndex": 1,
+      "explanation": "A small model with a large fallback gives low average cost when most requests are easy, but it needs a confidence signal to know when to escalate. Shared-feature gateways, self-run GPUs and JSON schemas are the trade-offs of other patterns.",
+      "source": {
+        "page": 6,
+        "quote": "Low average cost; needs confidence signal"
+      }
+    },
+    {
+      "id": "module-02-q12",
+      "sectionId": "module-02",
+      "topic": "Model gateway",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "A model abstraction layer hides three LLM vendors behind one interface. A product team now wants a caching feature that only one of those vendors offers. Which trade-off of the pattern has surfaced?",
+      "options": [
+        "The gateway offers lowest-common-denominator features",
+        "The gateway can misroute hard requests to a weaker model",
+        "The gateway makes the team own GPUs, ops and upgrades",
+        "The gateway lowers creativity by constraining outputs"
+      ],
+      "answerIndex": 0,
+      "explanation": "A model abstraction layer avoids lock-in in a multi-vendor or fast-moving market, at the cost of lowest-common-denominator features: vendor-specific capabilities are hard to reach through the common interface. Misrouting is the risk of a model router, which is a different pattern.",
+      "source": {
+        "page": 6,
+        "quote": "Avoids lock-in; lowest-common-denominator features"
+      }
+    },
+    {
+      "id": "module-02-q13",
+      "sectionId": "module-02",
+      "topic": "Structured output",
+      "type": "scenario",
+      "difficulty": 1,
+      "stem": "Downstream code parses an LLM's JSON response and crashes on roughly 2% of calls because the JSON is malformed. Which fix addresses the cause?",
+      "options": [
+        "Set temperature to 0 so the JSON comes out identical on every call",
+        "Add a firmer 'valid JSON only' instruction to the system prompt",
+        "Switch to a reasoning model and give it a larger thinking budget",
+        "Enforce a structured output contract with constrained decoding"
+      ],
+      "answerIndex": 3,
+      "explanation": "When LLM output feeds code, a structured output contract (JSON mode, schema-constrained decoding or tool calling) gives reliable parsing at the cost of slightly lower creativity. Temperature 0 guarantees neither valid JSON nor fully deterministic output.",
+      "source": {
+        "page": 6,
+        "quote": "Structured output: JSON mode, schema-constrained decoding, function/tool calling."
+      }
+    }
+  ]
+}

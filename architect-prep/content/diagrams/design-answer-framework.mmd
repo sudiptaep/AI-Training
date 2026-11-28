@@ -1,0 +1,22 @@
+flowchart TD
+  question["Design question<br/>45-60 minutes"]
+  subgraph first_ten["First 10 minutes"]
+    clarify["Step 1<br/>Clarify<br/>5-8 minutes"]
+    decide_ai["Step 2<br/>Decide if AI<br/>is needed"]
+    architecture["Step 3<br/>High-level<br/>architecture"]
+    clarify --> decide_ai
+    decide_ai --> architecture
+  end
+  subgraph rest_of_round["Rest of the round"]
+    deep_dive["Step 4<br/>Deep-dive<br/>the hardest<br/>component"]
+    evaluation["Step 5<br/>Evaluation plan"]
+    security["Step 6<br/>Security and<br/>governance"]
+    scale_cost["Step 7<br/>Scale, cost<br/>and latency"]
+    rollout["Step 8<br/>Roll-out and<br/>evolution"]
+    deep_dive --> evaluation
+    evaluation --> security
+    security --> scale_cost
+    scale_cost --> rollout
+  end
+  question --> first_ten
+  first_ten --> rest_of_round

@@ -1,0 +1,9 @@
+AI Architect Interview Handbook
+4. Architecture review / case study: critique an existing design or a past project of yours.
+5. Coding or hands-on (sometimes): build a small RAG pipeline, write a tool-calling loop, or review code.
+6. Behavioral / leadership: conflict, influence, failure, ambiguous requirements. How to position yourself. Lead with the Agentic SDLC platform at Circana (naturallanguage-to-PR, 17-pillar / 19-agent architecture) as your flagship architecture story. Use WebMind (multi-tenant embeddable RAG chat), CrackDrive and the multi-conversational form agent as supporting evidence of breadth. Your 14+ years of full-stack work and SAFe Architect certification are the differentiator: you can talk about AI systems as real software with users, teams and release trains, which many ML-only candidates cannot. How to study each module. Read the key concepts, learn the patterns by name with one trade-off each, then answer every interview question out loud in under 2 minutes. Each question has an answer pointer in italics: the points a strong answer must hit.
+12-week preparation path
+Plan for 8-10 hours a week: about 60% reading and building, 40% answering questions out loud. The system design phase is highlighted because it carries the most weight in AI Architect loops.
+Page 2 of 34
+
+

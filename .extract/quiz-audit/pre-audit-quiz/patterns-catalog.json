@@ -1,0 +1,185 @@
+{
+  "sectionId": "patterns-catalog",
+  "questions": [
+    {
+      "id": "patterns-catalog-q01",
+      "sectionId": "patterns-catalog",
+      "topic": "Least autonomy",
+      "type": "scenario",
+      "difficulty": 1,
+      "stem": "A team proposes a planner with sub-agents to handle leave requests that always follow the same five steps. Which design rule should you cite when pushing back?",
+      "options": [
+        "Pay for intelligence only where the task needs it",
+        "Standard protocols over bespoke glue",
+        "Use the least autonomy that solves the problem",
+        "Context is a budget; spend it deliberately"
+      ],
+      "answerIndex": 2,
+      "explanation": "A fixed five-step path is a workflow, and the agent-control rule is to use the least autonomy that solves the problem; an agent for a problem a 5-step workflow solves is a listed anti-pattern. The model-usage rule concerns how capable a model you pay for, not how much control the model is given.",
+      "source": {
+        "page": 29,
+        "quote": "Use the least autonomy that solves the problem"
+      }
+    },
+    {
+      "id": "patterns-catalog-q02",
+      "sectionId": "patterns-catalog",
+      "topic": "Security boundary",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "A design review finds this line in a RAG assistant's system prompt: \"Never show confidential documents to users outside Finance.\" No other access control exists. Which rule does this break, and what fix follows?",
+      "options": [
+        "Fix retrieval before blaming the model; add a reranker over the results",
+        "Context is a budget; shorten the prompt and remove the instruction",
+        "No eval, no release; add test cases that probe for confidential leaks",
+        "The model is not a security boundary; enforce access outside the model"
+      ],
+      "answerIndex": 3,
+      "explanation": "Asking the model to enforce permissions is a named anti-pattern because the model is not a security boundary, so access must be enforced by controls outside it. Eval cases would detect leaks, but they would not prevent them.",
+      "source": {
+        "page": 30,
+        "quote": "Asking the model to enforce permissions (\"don't show confidential docs\")."
+      }
+    },
+    {
+      "id": "patterns-catalog-q03",
+      "sectionId": "patterns-catalog",
+      "topic": "RAG vs fine-tuning",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "A retailer's assistant must answer from a price list that changes every week. It must also reply in a terse house style, which better prompts and few-shot examples have failed to hold. Which customisation plan fits?",
+      "options": [
+        "Use RAG for the weekly prices; fine-tune for the house style",
+        "Fine-tune for the weekly prices; use RAG for the house style",
+        "Fine-tune for both, retraining each week as the prices change",
+        "Use RAG for both, retrieving style samples next to the prices"
+      ],
+      "answerIndex": 0,
+      "explanation": "Prices are knowledge, which goes to RAG; a consistent style is behaviour, which goes to fine-tuning once prompting has fallen short. Fine-tuning to add facts that change weekly is a listed anti-pattern, and retrieving style samples is few-shot prompting again, which has already failed here.",
+      "source": {
+        "page": 30,
+        "quote": "Knowledge → RAG; behaviour → fine-tune"
+      }
+    },
+    {
+      "id": "patterns-catalog-q04",
+      "sectionId": "patterns-catalog",
+      "topic": "Retrieval first",
+      "type": "scenario",
+      "difficulty": 1,
+      "stem": "A RAG assistant gives wrong answers, and traces show the passage holding the right answer was never among the retrieved chunks. The team proposes upgrading to a larger model. What should happen first?",
+      "options": [
+        "Upgrade the model, since larger models cope better with thin context",
+        "Fix retrieval, since the model never saw the passage that it needed",
+        "Fine-tune on the corpus, so that answers stop depending on retrieval",
+        "Extend the system prompt with a rule to answer only from the sources"
+      ],
+      "answerIndex": 1,
+      "explanation": "The retrieval rule is to fix retrieval before blaming the model: if the right passage was never retrieved, no model can ground an answer in it. Fine-tuning on the corpus puts knowledge into the weights, which the customisation rule assigns to RAG instead.",
+      "source": {
+        "page": 29,
+        "quote": "Fix retrieval before blaming the model"
+      }
+    },
+    {
+      "id": "patterns-catalog-q05",
+      "sectionId": "patterns-catalog",
+      "topic": "Spot the anti-pattern",
+      "type": "application",
+      "difficulty": 2,
+      "stem": "A design review lists four practices from an agent platform. Which one is a common anti-pattern worth calling out to an interviewer?",
+      "options": [
+        "Easy requests go to a small model, with a large model as the fallback",
+        "Prompt changes must pass an eval gate in CI before they are released",
+        "Agents loop until the goal is met, with no ceiling on steps or cost",
+        "Agents need human approval before any action that moves real money"
+      ],
+      "answerIndex": 2,
+      "explanation": "Unbounded agent loops with no cost ceiling are a listed anti-pattern; the agent-safety answer is budgets and a kill switch. The other three are named patterns: small-first with large fallback, eval gate in CI and human approval gate.",
+      "source": {
+        "page": 30,
+        "quote": "Unbounded agent loops with no cost ceiling."
+      }
+    },
+    {
+      "id": "patterns-catalog-q06",
+      "sectionId": "patterns-catalog",
+      "topic": "Vendor lock-in",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "Six product teams each call one model vendor's SDK directly from their services. When that vendor has an outage, every AI feature fails and nobody can reroute traffic. Which anti-pattern is this, and what replaces it?",
+      "options": [
+        "Hard-wired vendor SDK; put a gateway or abstraction in front of models",
+        "Unbounded agent loops; give every agent a step budget and a kill switch",
+        "Bespoke tool glue; expose the internal tools through shared MCP servers",
+        "Missing eval set; block each release until a golden set passes in CI"
+      ],
+      "answerIndex": 0,
+      "explanation": "Hard-wiring one vendor's SDK everywhere instead of a gateway or abstraction is a listed anti-pattern, and the serving patterns name an AI gateway and multi-provider failover. MCP servers standardise tool integration, not model access, so they would not reroute model traffic.",
+      "source": {
+        "page": 30,
+        "quote": "Hard-wiring one vendor's SDK everywhere instead of a gateway or abstraction."
+      }
+    },
+    {
+      "id": "patterns-catalog-q07",
+      "sectionId": "patterns-catalog",
+      "topic": "PII in logs",
+      "type": "scenario",
+      "difficulty": 3,
+      "stem": "To debug quality, a team turns on end-to-end tracing that stores every full prompt and response indefinitely. The prompts contain customer names and account numbers. What should a reviewer call out?",
+      "options": [
+        "Tracing is itself the anti-pattern; remove it and rely on aggregate metrics",
+        "Full prompts with customer PII are being logged with no retention policy",
+        "Tracing belongs in the eval gate, so move it from production into CI",
+        "Stored prompts break the cache-friendly layout and raise cost per request"
+      ],
+      "answerIndex": 1,
+      "explanation": "End-to-end tracing is a named quality pattern, so tracing itself is not the problem. The anti-pattern is logging full prompts with customer PII and no retention policy.",
+      "source": {
+        "page": 30,
+        "quote": "Logging full prompts with customer PII and no retention policy."
+      }
+    },
+    {
+      "id": "patterns-catalog-q08",
+      "sectionId": "patterns-catalog",
+      "topic": "Three-part answer",
+      "type": "application",
+      "difficulty": 3,
+      "stem": "Asked how to replace a legacy rules engine with an LLM-based flow, which reply both picks a fitting pattern and has the three-part shape that signals architect-level thinking?",
+      "options": [
+        "Strangler fig, anti-corruption layer, CQRS, saga, circuit breaker and bulkhead are the patterns I would bring to a migration like this one.",
+        "Strangler fig: it is the standard best practice for migrations, and in a system like this one I see no real downside to adopting it.",
+        "Circuit breaker: I'd use it to migrate the legacy flow to AI gradually; the trade-off is that some requests are slower for a while.",
+        "Strangler fig: I'd use it to migrate the legacy flow to AI gradually; the trade-off is running both the old and new paths side by side."
+      ],
+      "answerIndex": 3,
+      "explanation": "The advice is to name the pattern, say when you would use it and give one trade-off, and strangler fig is the pattern for migrating legacy to AI gradually. The circuit-breaker reply has the same three-part shape but names a pattern that is not a migration pattern, and the reply claiming no downside leaves out the trade-off.",
+      "source": {
+        "page": 29,
+        "quote": "In an interview, name the pattern, say when you would use it, and give one trade-off."
+      }
+    },
+    {
+      "id": "patterns-catalog-q09",
+      "sectionId": "patterns-catalog",
+      "topic": "Model usage patterns",
+      "type": "recall",
+      "difficulty": 2,
+      "stem": "Which group of patterns belongs under the rule \"Pay for intelligence only where the task needs it\"?",
+      "options": [
+        "Router, cascade and small-first with large fallback",
+        "Semantic cache, prompt caching and batch API",
+        "Compaction, chaining and cache-friendly layout",
+        "Workflow, orchestrator-workers and plan-and-execute"
+      ],
+      "answerIndex": 0,
+      "explanation": "That rule heads the model-usage row: router, cascade, small-first with large fallback, reasoning-planner + fast-executor and ensemble/voting. Semantic cache, prompt caching and batch API also cut cost, but they sit under serving/ops with the rule to measure cost and latency per request.",
+      "source": {
+        "page": 29,
+        "quote": "Router, cascade, small-first with large fallback, reasoning-planner + fast-executor, ensemble/voting"
+      }
+    }
+  ]
+}

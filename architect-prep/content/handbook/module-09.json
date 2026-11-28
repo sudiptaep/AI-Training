@@ -1,0 +1,114 @@
+{
+  "id": "module-09",
+  "kind": "module",
+  "number": 9,
+  "title": "Security, safety, governance and regulation",
+  "pages": [21, 24],
+  "summary": "Every system design answer should include a security pass. The core idea: the model is not a security boundary. Enforce permissions, data access and action limits in code around the model.",
+  "blocks": [
+    { "type": "heading", "text": "Key concepts" },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "**OWASP Top 10 for LLM Applications (2026)**: prompt injection, sensitive information disclosure, excessive agency, supply chain, data and model poisoning, unbounded consumption, misinformation, hidden context exposure, vector and embedding weaknesses, improper output handling.",
+        "**OWASP Top 10 for Agentic Applications (2026)**: released in December 2025 by the OWASP GenAI Security Project; covers agent-specific risks such as goal hijacking, tool misuse, identity and privilege abuse, memory poisoning, insecure inter-agent communication and cascading failures. (OWASP)",
+        "Prompt injection: direct (user types it) and indirect (hidden in a web page, email, PDF or tool result). No complete fix exists; defend in depth.",
+        "The \"lethal trifecta\": an agent with access to private data + exposure to untrusted content + ability to send data out. Remove at least one leg.",
+        "Data protection: PII detection and redaction, data residency, encryption, retention, training opt-out with vendors, tenant isolation.",
+        "Identity for agents: act on behalf of the user (delegated OAuth), scoped short-lived tokens, never a shared super-user key.",
+        "Guardrails: input filters, output filters, topic restrictions, PII scrubbing, safety and jailbreak classifiers (Llama Guard for content safety, Prompt Guard for jailbreaks and prompt injection, cloud content safety services), run by a guardrails framework such as NeMo Guardrails.",
+        "Governance frameworks: NIST AI RMF, ISO/IEC 42001 (AI management system), model cards, AI risk register, AI review board.",
+        "**EU AI Act**: risk tiers (prohibited, high-risk, limited/transparency, minimal) plus general-purpose AI model obligations. Under the Digital Omnibus on AI, adopted as Regulation (EU) 2026/1744 and in force since 27 July 2026, high-risk obligations for stand-alone Annex III systems apply from 2 December 2027 and for AI embedded in regulated products from 2 August 2028. (European Commission, European Parliament)",
+        "**India**: Digital Personal Data Protection (DPDP) Act 2023 and its Rules (phased implementation): consent, purpose limitation, data principal rights, breach notification. Relevant for any Indian user data in prompts, logs or vector stores."
+      ]
+    },
+    { "type": "heading", "text": "Design patterns" },
+    {
+      "type": "patterns",
+      "rows": [
+        {
+          "pattern": "Defence in depth (input filter → model → output filter → action policy)",
+          "useWhen": "Every production system",
+          "tradeOff": "Layered protection; latency and false positives"
+        },
+        {
+          "pattern": "Least-privilege tools",
+          "useWhen": "Agents with tool access",
+          "tradeOff": "Limits blast radius; more config"
+        },
+        {
+          "pattern": "Dual-LLM / quarantine pattern",
+          "useWhen": "Processing untrusted content",
+          "tradeOff": "Privileged model never sees raw untrusted text; complexity"
+        },
+        {
+          "pattern": "Human approval for side effects",
+          "useWhen": "Payments, emails, deletes, deploys",
+          "tradeOff": "Safety; slower"
+        },
+        {
+          "pattern": "Sandboxed code execution",
+          "useWhen": "Agents that run code",
+          "tradeOff": "Containment; infra cost"
+        },
+        {
+          "pattern": "PII redaction at gateway",
+          "useWhen": "Regulated data",
+          "tradeOff": "Compliance; may remove useful context"
+        },
+        {
+          "pattern": "Retrieval-time ACL enforcement",
+          "useWhen": "Enterprise RAG",
+          "tradeOff": "Correct access; index design effort"
+        },
+        {
+          "pattern": "Red-team programme",
+          "useWhen": "Before launch and continuously",
+          "tradeOff": "Finds real issues; needs ongoing investment"
+        }
+      ]
+    },
+    { "type": "heading", "text": "Interview questions" },
+    {
+      "type": "questions",
+      "items": [
+        {
+          "id": "module-09-iq01",
+          "question": "How do you defend against indirect prompt injection in an email-reading agent?",
+          "pointer": "Treat content as data, separate privileged planner from content-processing model, restrict tools, no outbound actions without approval, output checks, monitoring."
+        },
+        {
+          "id": "module-09-iq02",
+          "question": "Explain the lethal trifecta and how you would break it in a design.",
+          "pointer": "Private data + untrusted input + exfiltration channel; remove one: no external send, no untrusted content, or no sensitive data access."
+        },
+        {
+          "id": "module-09-iq03",
+          "question": "How do you stop the model revealing documents a user is not allowed to see?",
+          "pointer": "Filter at retrieval with ACL metadata; never rely on instructions; test with cross-permission queries."
+        },
+        {
+          "id": "module-09-iq04",
+          "question": "Your CISO asks whether customer data goes to the model vendor. How do you answer and design?",
+          "pointer": "Vendor data terms (no training, retention), regional endpoints, private networking, redaction, self-hosting for highest sensitivity."
+        },
+        {
+          "id": "module-09-iq05",
+          "question": "What does the EU AI Act mean for an HR screening tool?",
+          "pointer": "Employment is high-risk (Annex III): risk management, data governance, logging, human oversight, transparency, conformity assessment; note the revised timeline."
+        },
+        {
+          "id": "module-09-iq06",
+          "question": "How would you set up AI governance in a company with no policy today?",
+          "pointer": "Use-case intake and risk tiering, approved model list, review board, model cards, eval and red-team requirements, incident process, training."
+        },
+        {
+          "id": "module-09-iq07",
+          "question": "How do you prevent unbounded consumption (denial of wallet)?",
+          "pointer": "Rate limits, quotas per user/tenant, max tokens, cost budgets, anomaly alerts, auth on every endpoint."
+        }
+      ]
+    }
+  ]
+}

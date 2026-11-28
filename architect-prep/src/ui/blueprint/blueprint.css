@@ -1,0 +1,88 @@
+/*
+ * The blueprint: a topic's design drawn in ink on a white gridded sheet. Cobalt is kept for the path a scenario is on.
+ *
+ * Everything on the elements this app writes itself (the sheet, the boxes, the chips on the lines, the pulse) is
+ * Tailwind classes in Blueprint.tsx. What is left here are the rules that must reach into the markup React Flow
+ * writes, and they cannot be classes for one of two reasons, named on each group:
+ *
+ *   "no class of ours"   the element is React Flow's and takes no class name from this app;
+ *   "layer"              React Flow's stylesheet sits in a cascade layer of its own ("xyflow") that is declared after
+ *                        Tailwind's, so where both set a property React Flow wins over a utility class. A rule
+ *                        outside every layer, like these, wins over both.
+ *
+ * `.bp` is the root of the component and `.bp-frame` the element around the canvas: both only scope these rules.
+ * The canvas is held to its light look by `forceColorMode` on <ReactFlow>, so its own ground needs no rule here.
+ */
+
+/* The "React Flow" credit in the corner (no class of ours): a caption, in the caption colour. */
+.bp .react-flow__attribution a {
+  color: var(--color-ink-3);
+}
+
+/*
+ * With a finger, a drag on the sheet scrolls the page past it; two fingers still pinch the drawing.
+ * (No class of ours. React Flow sets touch-action on these itself, in its stylesheet and in places inline, so this
+ * keeps the "!important" it has always had.)
+ */
+.bp-frame[data-pointer="finger"] .react-flow__pane,
+.bp-frame[data-pointer="finger"] .react-flow__renderer,
+.bp-frame[data-pointer="finger"] .react-flow__node {
+  touch-action: pan-y !important;
+}
+
+/*
+ * The handles: the points on a box that a line is tied to (layer: React Flow gives them a size, a border and a fill).
+ * Nothing is ever connected by hand here, so they are not shown.
+ */
+.bp .react-flow__handle {
+  width: 1px;
+  height: 1px;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  background: transparent;
+  pointer-events: none;
+}
+
+/*
+ * The lines (layer). `bp-edge` and its variants are put on the <path> React Flow draws for a line, which also has
+ * React Flow's own `react-flow__edge-path` with a stroke, a width and a fill, so stroke utilities on it would lose.
+ * Ink at rest; a control line dashed and quieter; a path the design blocks dashed in redline; the path the scenario
+ * is on thicker, in cobalt, and marching. The arrowheads are coloured to match in Blueprint.tsx (MARK).
+ */
+.bp .bp-edge {
+  stroke: var(--color-ink);
+  stroke-width: 1.5;
+  fill: none;
+}
+.bp .bp-edge--control {
+  stroke: var(--color-ink-3);
+  stroke-dasharray: 5 5;
+}
+.bp .bp-edge--blocked {
+  stroke: var(--color-redline);
+  stroke-dasharray: 3 6;
+}
+.bp .bp-edge--live {
+  stroke: var(--color-brand);
+  stroke-width: 2.5;
+  /* A dash and a gap of 11 together: the theme's "march" moves a line on by 22, so the loop has no jump. */
+  stroke-dasharray: 7 4;
+  animation: var(--animate-march);
+}
+.bp .bp-edge--live[data-mood="problem"] {
+  stroke: var(--color-redline);
+}
+.bp .bp-edge--live[data-mood="fix"] {
+  stroke: var(--color-stamp);
+}
+/* A blocked path the step runs into: heavy and still, because nothing gets through. */
+.bp .bp-edge--blocked.bp-edge--live {
+  stroke: var(--color-redline);
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bp .bp-edge--live {
+    animation: none;
+  }
+}

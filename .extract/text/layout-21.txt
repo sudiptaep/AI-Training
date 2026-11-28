@@ -1,0 +1,44 @@
+AI Architect Interview Handbook
+
+    3. What would you put on the dashboard for an AI support assistant? Resolution rate,
+       escalation rate, CSAT, groundedness, latency p50/p95, cost per conversation, error
+       rate, top failure categories.
+
+    4. A vendor silently updated the model and quality dropped. How would you have
+       caught it? Pin model versions, scheduled eval runs against production config, online
+       metric alerts.
+
+    5. How do you evaluate an agent, not just a single answer? Task success in sandboxed
+       scenarios, trajectory checks, tool-call correctness, cost/steps, safety violations.
+
+    6. How do you build an eval set when you have no data? Domain experts write cases,
+       synthetic generation reviewed by humans, logs from a pilot, adversarial cases; grow
+       from failures.
+
+    7. What do you log, and what must you NOT log? Traces, tokens, latency, versions,
+       feedback; redact PII and secrets, retention limits, access control on logs.
+
+ Module 9 — Security, safety, governance and regulation
+
+  Every system design answer should include a security pass. The core idea: the model is
+  not a security boundary. Enforce permissions, data access and action limits in code
+  around the model.
+  Key concepts
+
+       OWASP Top 10 for LLM Applications (2025): prompt injection, sensitive information
+       disclosure, supply chain, data and model poisoning, improper output handling,
+       excessive agency, system prompt leakage, vector and embedding weaknesses,
+       misinformation, unbounded consumption.
+       OWASP Top 10 for Agentic Applications (2026): released in December 2025 by the
+       OWASP GenAI Security Project; covers agent-specific risks such as goal hijacking,
+       tool misuse, identity and privilege abuse, memory poisoning, insecure inter-agent
+       communication and cascading failures. (OWASP)
+       Prompt injection: direct (user types it) and indirect (hidden in a web page, email, PDF
+       or tool result). No complete fix exists; defend in depth.
+       The "lethal trifecta": an agent with access to private data + exposure to untrusted
+       content + ability to send data out. Remove at least one leg.
+       Data protection: PII detection and redaction, data residency, encryption, retention,
+       training opt-out with vendors, tenant isolation.
+
+                                                                                                                                                                                                                                                  Page 21 of 34
+

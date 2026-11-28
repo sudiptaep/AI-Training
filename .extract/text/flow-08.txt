@@ -1,0 +1,27 @@
+AI Architect Interview Handbook
+
+Techniques: zero-shot, few-shot, chain-of-thought, self-consistency, ReAct, decomposition, critique-and-revise. Context budget: system prompt + tool definitions + retrieved docs + conversation history + scratchpad must fit; every token costs money and attention. Context management: summarise or truncate history, compaction for long agent runs, retrieve-on-demand instead of preloading, structured memory. Prompt caching: stable prefix first (system prompt, tool schemas, static docs), variable content last; big savings on cost and TTFT. Separating instructions from data: delimiters / XML tags, never trust instructions inside retrieved content. Prompt versioning and registries; prompts reviewed like code; A/B testing prompts with eval sets. Structured outputs: JSON Schema, Pydantic / Zod validation, retry-on-invalid.
+Design patterns
+
+Pattern Prompt template + registry
+Few-shot with dynamic example selection Prompt chaining (pipeline)
+Generator + critic (reflection) Cache-friendly prompt layout Context compaction
+Output schema + validator + repair loop
+
+Use when
+Many prompts across teams
+Varied inputs, qualitysensitive
+Task splits into fixed steps
+Quality matters more than latency
+High-volume, repeated prefix
+Long-running agents or chats
+Output feeds downstream code
+
+Trade-off Governance and reuse; needs tooling Better accuracy; extra retrieval and tokens Debuggable, testable; more calls and latency Higher quality; 2-3x cost
+Large cost/TTFT savings; discipline in ordering Stays within window; may lose detail Robust; occasional extra call
+
+Interview questions
+
+Page 8 of 34
+
+

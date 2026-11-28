@@ -1,0 +1,245 @@
+{
+  "sectionId": "module-01",
+  "questions": [
+    {
+      "id": "module-01-q01",
+      "sectionId": "module-01",
+      "topic": "LLM vs classical ML",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "A lender must score loan applications from structured fields within 50 ms and explain every decline to a regulator. Labelled history is plentiful. Which choice and caveat fit best?",
+      "options": [
+        "A few-shot LLM classifier; fast to ship, but less consistent at scale",
+        "An LLM feature extractor; adds signal, but adds latency and cost to each row",
+        "Gradient-boosted trees; cheap and explainable, but need feature engineering",
+        "An embedding + classifier; cheap at inference, but it needs a labelled set"
+      ],
+      "answerIndex": 2,
+      "explanation": "Tabular prediction, a strict latency budget and a regulated decision needing explainability are all signals NOT to use an LLM; gradient-boosted trees win on cost, latency and explainability, at the price of feature engineering. An embedding + classifier is cheap at inference but targets high-volume text classification, not structured fields.",
+      "source": {
+        "page": 4,
+        "quote": "Tabular prediction, strict latency (<50 ms), deterministic rules, regulated decisions needing explainability, very high volume where cost per call dominates."
+      }
+    },
+    {
+      "id": "module-01-q02",
+      "sectionId": "module-01",
+      "topic": "Text classifier at scale",
+      "type": "scenario",
+      "difficulty": 3,
+      "stem": "A few-shot LLM classifier was shipped quickly for ticket triage when volume was low and no labels existed. A year later it handles two million tickets a day, the categories are stable, and reviewed decisions have been logged. Which next step fits best?",
+      "options": [
+        "Train an embedding + classifier on the logged labels and serve it",
+        "Keep the LLM classifier and add more few-shot examples to its prompt",
+        "Move to a larger LLM so that its labels become more consistent",
+        "Send every ticket to human labellers until the LLM cost comes down"
+      ],
+      "answerIndex": 0,
+      "explanation": "A zero/few-shot LLM classifier suits low volume, changing labels and no training data, but it is costly at scale and less consistent. With high volume, stable categories and a labelled set now available, an embedding + classifier is fast and cheap at inference; more few-shot examples leave the per-call cost untouched.",
+      "source": {
+        "page": 4,
+        "quote": "Fast and cheap at inference; needs labelled set"
+      }
+    },
+    {
+      "id": "module-01-q03",
+      "sectionId": "module-01",
+      "topic": "LLM as feature extractor",
+      "type": "application",
+      "difficulty": 2,
+      "stem": "A churn model improves when an LLM turns free-text call-centre notes into features for the gradient-boosted model. Which cost of this pattern should the architect state up front?",
+      "options": [
+        "The tabular model can no longer be explained to stakeholders",
+        "A labelled set of notes is needed before any feature is usable",
+        "A traffic split between two models is now required",
+        "Every scored row now carries added latency and LLM cost"
+      ],
+      "answerIndex": 3,
+      "explanation": "Using an LLM as a feature extractor adds signal from unstructured text but adds latency and cost per row. Needing a labelled set is the trade-off of the embedding + classifier pattern, not of this one.",
+      "source": {
+        "page": 4,
+        "quote": "Adds signal; adds latency and cost per row"
+      }
+    },
+    {
+      "id": "module-01-q04",
+      "sectionId": "module-01",
+      "topic": "Champion / challenger",
+      "type": "scenario",
+      "difficulty": 1,
+      "stem": "A new fraud model beats the production model offline. The team wants to replace the old model without betting the business on offline numbers. Which approach fits?",
+      "options": [
+        "Switch all traffic at once and roll back if complaints arrive",
+        "Run it as a challenger on a traffic split and compare metrics",
+        "Send low-confidence cases to reviewers until more labels exist",
+        "Average the scores of both models so that neither can fail alone"
+      ],
+      "answerIndex": 1,
+      "explanation": "Champion / challenger is the pattern for replacing an existing model: it gives a safe rollout but needs a traffic split and metrics to compare the two. Switching all traffic on the strength of offline numbers is the risk the pattern exists to avoid.",
+      "source": {
+        "page": 4,
+        "quote": "Safe rollout; needs traffic split and metrics"
+      }
+    },
+    {
+      "id": "module-01-q05",
+      "sectionId": "module-01",
+      "topic": "Learning paradigms",
+      "type": "recall",
+      "difficulty": 1,
+      "stem": "Which pairing correctly places learning paradigms in a GenAI stack?",
+      "options": [
+        "Pre-training is supervised; RLHF is unsupervised learning",
+        "Pre-training is unsupervised; RLHF is supervised learning",
+        "Pre-training is reinforcement learning; RLHF is self-supervised",
+        "Pre-training is self-supervised; RLHF is reinforcement learning"
+      ],
+      "answerIndex": 3,
+      "explanation": "Pre-training is self-supervised and RLHF is reinforcement learning. Calling pre-training unsupervised is the common slip: the model does learn from a prediction target, one derived from the data itself rather than from human labels.",
+      "source": {
+        "page": 3,
+        "quote": "Supervised, unsupervised, self-supervised and reinforcement learning; where each shows up in a GenAI stack (pre-training is self-supervised, RLHF is RL)."
+      }
+    },
+    {
+      "id": "module-01-q06",
+      "sectionId": "module-01",
+      "topic": "Class imbalance",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "A defect detector reports 98% accuracy, yet the plant manager calls it useless: only 2% of parts are defective and the model catches almost none of them. Which evaluation exposes the problem best?",
+      "options": [
+        "PR-AUC with a confusion matrix and cost-weighted metrics",
+        "Accuracy re-measured on a much larger held-out test set",
+        "ROC-AUC and accuracy reported at the default threshold",
+        "MAE and RMSE of the predicted labels against the actuals"
+      ],
+      "answerIndex": 0,
+      "explanation": "With 2% positives, accuracy hides poor minority-class recall; PR-AUC, a confusion matrix and cost-weighted metrics show what the model does on the rare class. Re-measuring accuracy on more data, or pairing it with ROC-AUC, keeps the metric that hid the problem; PR-AUC is the one to use for imbalanced data.",
+      "source": {
+        "page": 5,
+        "quote": "Class imbalance; accuracy hides poor minority-class recall. Use PR-AUC, confusion matrix, cost-weighted metrics."
+      }
+    },
+    {
+      "id": "module-01-q07",
+      "sectionId": "module-01",
+      "topic": "Data leakage",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "A demand forecaster is trained and validated on a random split of three years of daily sales. Validation error is excellent, but error in the first live month is far worse. What flaw in the evaluation best explains the gap?",
+      "options": [
+        "Class imbalance: accuracy hid poor recall on rare peak-demand days",
+        "Leakage: the random split let the model train on future data",
+        "Underfitting: regularisation was too strong for daily sales",
+        "Drift: live inputs moved away from the training distribution"
+      ],
+      "answerIndex": 1,
+      "explanation": "A random split on time-series data is a named form of data leakage: training rows from later dates reveal the future, so validation looks better than live performance. Drift can also hurt live results, but it is not a flaw in the evaluation; a temporal split is what removes the leak.",
+      "source": {
+        "page": 5,
+        "quote": "Future info or target proxies in training features; random splits on time-series; duplicate records across splits."
+      }
+    },
+    {
+      "id": "module-01-q08",
+      "sectionId": "module-01",
+      "topic": "Precision vs recall",
+      "type": "application",
+      "difficulty": 2,
+      "stem": "A fraud detector sends every alert to a human review team. Which framing of the precision-recall trade-off is strongest for a business stakeholder?",
+      "options": [
+        "Favour precision, since false alarms are costly, within fraud-loss limits",
+        "Favour recall at any alert volume, since reviewers absorb false alarms",
+        "Favour accuracy, since it weighs both kinds of error equally",
+        "Favour recall, since missed fraud is costly, within reviewer capacity"
+      ],
+      "answerIndex": 3,
+      "explanation": "For fraud, recall matters because missed fraud is costly, but it has to be balanced against reviewer load, since every alert consumes review capacity. Leading with precision reverses the priority for fraud, and chasing recall at any alert volume ignores the reviewer constraint.",
+      "source": {
+        "page": 5,
+        "quote": "Fraud: recall (missed fraud is costly) balanced against reviewer load; moderation depends on harm of false negatives vs user friction."
+      }
+    },
+    {
+      "id": "module-01-q09",
+      "sectionId": "module-01",
+      "topic": "Encoder vs decoder",
+      "type": "application",
+      "difficulty": 1,
+      "stem": "A team needs a model that produces embeddings for semantic search and classifies user intent; no text is generated. Which architecture family fits?",
+      "options": [
+        "Encoder-only, such as BERT",
+        "Decoder-only, such as GPT-style models",
+        "Encoder-decoder, such as T5",
+        "Recurrent, such as an LSTM"
+      ],
+      "answerIndex": 0,
+      "explanation": "Encoders such as BERT are used for embeddings and classification. Decoder-only models are the choice when text must be generated, which this workload does not need, and encoder-decoders such as T5 fit translation and summarisation.",
+      "source": {
+        "page": 5,
+        "quote": "Encoders (BERT) for embeddings and classification; decoders (GPT-style) for generation; encoder-decoder (T5) for translation/summarisation."
+      }
+    },
+    {
+      "id": "module-01-q10",
+      "sectionId": "module-01",
+      "topic": "Cosine vs dot product",
+      "type": "application",
+      "difficulty": 2,
+      "stem": "A vector index uses cosine similarity over embeddings that are already unit-normalised. An engineer proposes switching to dot product to cut query cost. What should you expect?",
+      "options": [
+        "Different rankings, because dot product favours longer vectors",
+        "The same rankings at lower cost, because the two are equivalent here",
+        "The same rankings at higher cost, because dot product must renormalise",
+        "Different rankings, unless the model is retrained for dot product"
+      ],
+      "answerIndex": 1,
+      "explanation": "On normalised vectors cosine similarity and dot product are equivalent, and dot product is faster, so rankings stay the same at lower cost. Dot product only favours longer vectors when magnitudes differ, which normalisation removes; the remaining check is what the embedding model was trained with.",
+      "source": {
+        "page": 5,
+        "quote": "Equivalent on normalised vectors; dot product is faster; check what the embedding model was trained with."
+      }
+    },
+    {
+      "id": "module-01-q11",
+      "sectionId": "module-01",
+      "topic": "Model drift",
+      "type": "scenario",
+      "difficulty": 3,
+      "stem": "The true outcomes of a credit model (defaults) are only known months after each prediction. Which monitoring gives the earliest warning that the model is drifting?",
+      "options": [
+        "Recall and PR-AUC recomputed as each batch of defaults is confirmed",
+        "Training and validation loss curves kept from the original training run",
+        "Input drift measured by PSI or KL divergence, plus prediction shifts",
+        "SHAP explanations sampled from a handful of individual decisions"
+      ],
+      "answerIndex": 2,
+      "explanation": "The input distribution (measured with PSI or KL divergence) and the prediction distribution can be checked as soon as traffic arrives, so they warn before any labels exist. Outcome metrics belong in drift monitoring too, but here they lag by months.",
+      "source": {
+        "page": 5,
+        "quote": "Monitor input distribution (PSI, KL divergence), prediction distribution and outcome metrics; retrain triggers; shadow evaluation."
+      }
+    },
+    {
+      "id": "module-01-q12",
+      "sectionId": "module-01",
+      "topic": "Explainability",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "A regulator asks why one specific applicant was declined by a gradient-boosted credit model. Which artefact answers that question most directly?",
+      "options": [
+        "A global feature-importance ranking across all applicants",
+        "A model card covering intended use and training data",
+        "A local explanation of that decision, such as SHAP values",
+        "A confusion matrix from the latest held-out evaluation"
+      ],
+      "answerIndex": 2,
+      "explanation": "The question concerns one decision, so it needs a local explanation such as SHAP values for that applicant. A global feature-importance ranking describes the model overall and cannot say why this particular applicant was declined.",
+      "source": {
+        "page": 5,
+        "quote": "Global vs local explanations (SHAP, feature importance), model cards, decision logs, simpler surrogate models."
+      }
+    }
+  ]
+}

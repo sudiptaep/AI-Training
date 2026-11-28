@@ -1,0 +1,85 @@
+{
+  "sectionId": "behavioral",
+  "questions": [
+    {
+      "id": "behavioral-q01",
+      "sectionId": "behavioral",
+      "topic": "STAR results",
+      "type": "application",
+      "difficulty": 1,
+      "stem": "A rehearsed STAR story ends: \"The platform was well received by the teams.\" Which revision most improves it?",
+      "options": [
+        "Add more background to the Situation so that the stakes are fully clear",
+        "Add a number to the Result, such as a measured change in cycle time",
+        "Stretch the story to five minutes so each Action gets full coverage",
+        "Swap the Result for the lessons that the team would apply next time"
+      ],
+      "answerIndex": 1,
+      "explanation": "Each STAR story should run about 2 minutes and carry a number in every Result; \"well received\" is not measurable. Stretching the story to five minutes breaks the 2-minute guideline without fixing the weak Result.",
+      "source": {
+        "page": 31,
+        "quote": "Prepare six STAR stories (Situation, Task, Action, Result) of about 2 minutes each, with a number in every Result."
+      }
+    },
+    {
+      "id": "behavioral-q02",
+      "sectionId": "behavioral",
+      "topic": "Story mapping",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "An interviewer asks: \"Tell me about a production incident in an AI system and what you changed.\" Which prepared story type is the best fit?",
+      "options": [
+        "Designing a multi-agent platform from zero",
+        "Leading multiple teams through change",
+        "Selling an AI initiative to a sceptical stakeholder",
+        "A design that failed or had to change"
+      ],
+      "answerIndex": 3,
+      "explanation": "The story of a design that failed or had to change draws on an approach replaced after evals or production issues, and it answers questions about failure, learning and data-driven decisions. The story about leading teams through change covers people leadership and change management, not an incident.",
+      "source": {
+        "page": 31,
+        "quote": "An agent or RAG approach you replaced after evals or production issues"
+      }
+    },
+    {
+      "id": "behavioral-q03",
+      "sectionId": "behavioral",
+      "topic": "First 90 days",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "A candidate's first-90-days plan is: interview teams and map use cases, then spend the rest of the quarter building a gateway, an eval harness and a governance process. Measured against a strong answer, what is missing?",
+      "options": [
+        "One visible win shipped early and a published reference architecture",
+        "A commitment to one model vendor and a company-wide migration deadline",
+        "A flagship multi-agent product that shows the team's technical depth",
+        "A freeze on all pilot projects until the governance process is ready"
+      ],
+      "answerIndex": 0,
+      "explanation": "The pointer has four parts: listen and map use cases, establish platform basics (gateway, eval, governance), ship one visible win and publish a reference architecture. The plan covers the first two only, so it shows platform building without early value or a shared blueprint.",
+      "source": {
+        "page": 32,
+        "quote": "Listen and map use cases, establish platform basics (gateway, eval, governance), ship one visible win, publish a reference architecture."
+      }
+    },
+    {
+      "id": "behavioral-q04",
+      "sectionId": "behavioral",
+      "topic": "Architecture decisions",
+      "type": "recall",
+      "difficulty": 1,
+      "stem": "An interviewer asks how you document and communicate architecture decisions. Which set of practices is worth naming in the answer?",
+      "options": [
+        "Slide decks, demo recordings and all-hands announcements",
+        "Code comments, commit messages and pull-request threads",
+        "Decision records (ADRs), C4 diagrams and review boards",
+        "Model cards, eval dashboards and incident post-mortems"
+      ],
+      "answerIndex": 2,
+      "explanation": "The pointer for this question is to mention ADRs, C4 diagrams and review boards, which record a decision, picture the system and give decisions a forum. Commit messages and pull-request threads document code changes, not architecture-level decisions.",
+      "source": {
+        "page": 32,
+        "quote": "Mention ADRs, C4 diagrams, review boards"
+      }
+    }
+  ]
+}

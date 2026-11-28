@@ -1,0 +1,343 @@
+[
+ {
+  "id": "module-07-q01",
+  "sectionId": "module-07",
+  "stem": "A team can remove about 300 tokens per call from either the prompt or the generated answer. Which choice usually lowers cost and latency more, and why?",
+  "options": [
+   "The prompt, because shorter prefill cuts time to first token and most of the bill",
+   "Either, because tokens are priced alike and latency is mostly network and queueing",
+   "The prompt, because input tokens usually cost 3-5x more and set the decode time",
+   "The answer, because output tokens usually cost 3-5x more and set the decode time"
+  ]
+ },
+ {
+  "id": "module-07-q02",
+  "sectionId": "module-07",
+  "stem": "An assistant has 50,000 users who each hold 10 chats a day, at 2K input and 500 output tokens per chat. At a hypothetical $1 per million input tokens and $4 per million output tokens, what is the approximate cost for a 30-day month?",
+  "options": [
+   "About $60,000",
+   "About $2,000",
+   "About $37,500",
+   "About $150,000"
+  ]
+ },
+ {
+  "id": "module-07-q03",
+  "sectionId": "module-07",
+  "stem": "A RAG assistant's p95 latency is 9 s against a 3 s SLO. Which first move gives the most defensible plan?",
+  "options": [
+   "Switch to a smaller model, since model size is usually the main cause of slow responses",
+   "Turn on streaming, since showing tokens early brings the measured p95 inside the SLO",
+   "Add GPU replicas, since queueing under load is usually what pushes p95 past the SLO",
+   "Break latency down by stage with traces, since the slow stage is not yet identified"
+  ]
+ },
+ {
+  "id": "module-07-q04",
+  "sectionId": "module-07",
+  "stem": "A team quantises a 70B model to INT4, sees weights of roughly 35-40 GB, and plans to serve 30 concurrent long-context requests on a single 48 GB GPU. What does this sizing overlook?",
+  "options": [
+   "INT4 weights expand back to FP16 size once they are loaded for inference",
+   "Tensor parallelism needs a second full copy of the weights on every GPU",
+   "Continuous batching reserves a fixed half of GPU memory for its scheduler",
+   "The KV cache grows with batch size and context length on top of the weights"
+  ]
+ },
+ {
+  "id": "module-07-q05",
+  "sectionId": "module-07",
+  "stem": "To cut serving cost, a team moves a self-hosted model from FP16 to an INT4 quantised build, and memory use drops as expected. What should the team do next?",
+  "options": [
+   "Spot-check a few prompts by hand, because any quality loss from quantisation is easy to see",
+   "Roll out and watch user feedback, because a small quality loss shows best on live traffic",
+   "Re-run the full eval suite, because quantisation costs a small amount of output quality",
+   "Run load tests only, because quantisation changes memory and speed but not the outputs"
+  ]
+ },
+ {
+  "id": "module-07-q06",
+  "sectionId": "module-07",
+  "stem": "Four product teams call three model providers, each with its own keys, retry logic and logging. Leadership wants central quotas, fallback and cost visibility. Which plan fits best?",
+  "options": [
+   "Adopt an existing or open-source AI gateway, and build custom parts only for unique policy needs",
+   "Build a bespoke gateway in-house first, so that every policy stays under the platform team's control",
+   "Keep per-team SDK integrations, and add shared coding guidelines for retries, logging and quotas",
+   "Standardise on one provider's SDK, and rely on that provider's console for quotas and cost reports"
+  ]
+ },
+ {
+  "id": "module-07-q07",
+  "sectionId": "module-07",
+  "stem": "Finance asks which customers and features drive the monthly LLM bill, but provider invoices show only one total per API key. Which design answers the question reliably?",
+  "options": [
+   "Tag every call with tenant and feature at the gateway, then feed cost dashboards and budgets",
+   "Split each invoice across teams by headcount, then adjust the shares at quarterly reviews",
+   "Issue one provider API key per team, then read each team's spend from the monthly provider invoice",
+   "Sample application logs for prompt sizes, then extrapolate spend per customer each month"
+  ]
+ },
+ {
+  "id": "module-07-q08",
+  "sectionId": "module-07",
+  "stem": "An assistant on a hosted API sends every request to the largest model. About 80% are simple one-step questions that rarely repeat; 20% need multi-step reasoning. The bill is the problem. Which pattern fits, and what is its trade-off?",
+  "options": [
+   "Semantic cache; some hits will be stale or incorrect",
+   "Speculative decoding; a draft model has to be maintained",
+   "Model cascade / routing; misrouted requests lose quality",
+   "Batch API for offline jobs; answers take hours to arrive"
+  ]
+ },
+ {
+  "id": "module-07-q09",
+  "sectionId": "module-07",
+  "stem": "A support bot gets the same few hundred FAQ questions in many different wordings, so the team puts a semantic cache in front of the model. Which outcome should they plan for?",
+  "options": [
+   "Little benefit on repeats, because only word-for-word matches produce a hit",
+   "Lower cost and latency on repeats, but some hits will be stale or incorrect",
+   "Lower cost and latency on repeats, and hits as reliable as fresh model calls",
+   "Lower latency on repeats, but no cost saving because hits are billed in full"
+  ]
+ },
+ {
+  "id": "module-07-q10",
+  "sectionId": "module-07",
+  "stem": "A nightly job summarises 2 million support tickets. Results are needed by the next morning, and the goal is the lowest price per token. Which pattern fits best?",
+  "options": [
+   "Streaming responses, accepting harder validation of the output",
+   "Batch API for offline jobs, accepting hours of latency per job",
+   "Multi-provider failover, accepting behaviour differences",
+   "Async / queue-based processing, accepting no instant answer"
+  ]
+ },
+ {
+  "id": "module-07-q11",
+  "sectionId": "module-07",
+  "stem": "During a provider outage, traffic fails over to a second provider as designed. The product stays up, but structured outputs start failing schema checks and the tone shifts. What does this show about the failover design?",
+  "options": [
+   "Failover brings behaviour differences between models, so the secondary path needs regular tests",
+   "Failover works only between identical model versions, so the secondary must be the same provider",
+   "Failover belongs inside each application, so every team can tune its own prompts per provider",
+   "Failover should be replaced by retries with backoff, so requests wait for the primary to return"
+  ]
+ },
+ {
+  "id": "module-07-q12",
+  "sectionId": "module-07",
+  "stem": "Why does an engine such as vLLM, using continuous batching, serve more requests per GPU than naive serving?",
+  "options": [
+   "Requests join and leave the batch at each decode step, keeping the GPU busy",
+   "Weights are stored at lower precision, so more model replicas fit on each GPU",
+   "A small draft model proposes tokens that the large model then verifies in bulk",
+   "Many LoRA adapters share one base model, so idle fine-tunes cost no extra GPUs"
+  ]
+ },
+ {
+  "id": "module-07-q13",
+  "sectionId": "module-07",
+  "stem": "A new model version is ready to roll out to a customer-facing assistant. Which rollout sequence is safest?",
+  "options": [
+   "Shadow traffic, then full rollout, then the offline eval gate as a regression check",
+   "Canary at 1-5%, then the offline eval gate, then shadow traffic, then the full rollout",
+   "Offline eval gate, then a 50/50 A/B split, then manual rollback if complaints arrive",
+   "Offline eval gate, then shadow traffic, then a 1-5% canary with automated rollback"
+  ]
+ },
+ {
+  "id": "module-07-q14",
+  "sectionId": "module-07",
+  "stem": "A chat assistant checks each complete answer with an output guardrail before showing it. The team now enables streaming, so that text appears as it is generated. Which trade-off must the design address?",
+  "options": [
+   "Cost per answer rises, since streamed output tokens are billed at a higher rate",
+   "Validation gets harder, since text is shown before the answer is complete",
+   "Total generation time rises, since streaming slows the decode step down",
+   "Caching stops working, since a streamed response can no longer be stored"
+  ]
+ },
+ {
+  "id": "module-07-q15",
+  "sectionId": "module-07",
+  "stem": "A research agent takes 5-20 minutes per run. Each request is handled inside one synchronous HTTP call, so runs die on gateway timeouts and traffic spikes overload the workers. Which pattern fits, and what does the product give up?",
+  "options": [
+   "Streaming responses; harder validation of what users see",
+   "Speculative decoding; a draft model to deploy and maintain",
+   "Async / queue-based processing; no instant answer for users",
+   "Multi-provider failover; behaviour differences between models"
+  ]
+ },
+ {
+  "id": "module-07-q16",
+  "sectionId": "module-07",
+  "stem": "A team self-hosts a large model for a latency-sensitive assistant whose questions rarely repeat. Traces show that most of each response time is spent in decode. Which technique targets this, and what does it need?",
+  "options": [
+   "A batch API, which needs jobs that can wait for hours",
+   "Semantic caching, which needs handling of stale hits",
+   "Speculative decoding, which needs a small draft model",
+   "Multi-LoRA serving, which needs adapter management"
+  ]
+ },
+ {
+  "id": "module-08-q01",
+  "sectionId": "module-08",
+  "stem": "A team plans to ship a GenAI summarisation feature and write its evaluations later, once the prompt has settled. What does eval-driven development prescribe instead?",
+  "options": [
+   "Build the feature first, and judge each prompt change by reading a few sample outputs",
+   "Build the eval set before or with the feature, and measure every change against it",
+   "Build the eval set after launch, once real production traffic shows which cases matter most",
+   "Build several prompt variants first, and evaluate only the one that the team prefers"
+  ]
+ },
+ {
+  "id": "module-08-q02",
+  "sectionId": "module-08",
+  "stem": "A new assistant has no usage logs. To get an eval set before launch, the team has an LLM generate 300 test cases and plans to use them exactly as generated. What is the most important change to this plan?",
+  "options": [
+   "Generate several thousand more cases, since 300 is too few for a golden dataset",
+   "Have humans review the generated cases, and add cases written by domain experts",
+   "Drop the generated cases, since synthetic data has no place in an eval set",
+   "Wait for production logs, since only real traffic can supply valid eval cases"
+  ]
+ },
+ {
+  "id": "module-08-q03",
+  "sectionId": "module-08",
+  "stem": "A feature extracts invoice fields into JSON that a downstream system consumes. Which metric type should be the first line of evaluation?",
+  "options": [
+   "Reference-free scoring by an LLM judge with a rubric",
+   "Exact or structural checks: JSON valid, fields correct",
+   "Online signals such as copy rate, edits and thumbs up/down",
+   "Human ratings gathered from a weekly review panel"
+  ]
+ },
+ {
+  "id": "module-08-q04",
+  "sectionId": "module-08",
+  "stem": "In a RAG assistant, retrieval returns the right passages and the citations point to them, but the answers add claims that those passages do not support. Which metric is built to catch this?",
+  "options": [
+   "Context precision, on the retrieval step",
+   "Faithfulness, also called groundedness",
+   "Context recall, on the retrieval step",
+   "Answer relevance, on the final answer"
+  ]
+ },
+ {
+  "id": "module-08-q05",
+  "sectionId": "module-08",
+  "stem": "A team wants to use an LLM judge's rubric scores as the release gate for an open-ended writing feature. What should they do before trusting those scores?",
+  "options": [
+   "Ask the judge for longer written rationales, so each score is easier to audit",
+   "Use the same model as the generator, so the judge shares its notion of quality",
+   "Measure its agreement with human labels, so the judge is calibrated before use",
+   "Run the judge five times per item and average, so that random noise cancels out"
+  ]
+ },
+ {
+  "id": "module-08-q06",
+  "sectionId": "module-08",
+  "stem": "Pairwise judging on the golden set shows prompt v2 preferred over v1 in 68% of comparisons. Which conclusion does this result support?",
+  "options": [
+   "v2 is better than v1, but whether v2 meets the launch bar is still unknown",
+   "v2 meets the launch bar, because pairwise results are more reliable than scores",
+   "v2 and v1 cannot be ranked, because pairwise judging yields no usable signal",
+   "v2 is better than v1, but only if absolute 1-10 scores confirm the same gap"
+  ]
+ },
+ {
+  "id": "module-08-q07",
+  "sectionId": "module-08",
+  "stem": "A bank wants to swap the model behind its dispute-handling assistant. Offline evals pass, but the team wants evidence on real production inputs before any customer sees an answer from the new model. Which pattern fits, and what does it cost?",
+  "options": [
+   "Canary release at 1-5%; a small share of customers see the new model",
+   "Pairwise A/B judging; the result is relative and uses the golden set",
+   "Sampling + human review; reviewers must be paid for every sample",
+   "Shadow deployment; inference cost doubles while both models run"
+  ]
+ },
+ {
+  "id": "module-08-q08",
+  "sectionId": "module-08",
+  "stem": "Answer quality on a hosted model dropped over a weekend although the team deployed nothing, so the CI/CD eval gate never ran. Which control would have caught the change?",
+  "options": [
+   "Scheduled eval runs on the production config, with alerts on online metrics",
+   "A second LLM judge from another model family, with re-scoring of every pull request",
+   "A stricter CI/CD eval gate, with a larger golden set and a higher pass threshold",
+   "A semantic cache before the model, with earlier answers still served to users"
+  ]
+ },
+ {
+  "id": "module-08-q09",
+  "sectionId": "module-08",
+  "stem": "An agent's final answers score 95% on accuracy, yet a review finds runs that took dozens of unnecessary steps and one that called a destructive tool. What should the evaluation add?",
+  "options": [
+   "Thumbs up/down collection, so that users can flag the runs that they found slow",
+   "A larger golden set of final answers, so that accuracy is measured more precisely",
+   "Reference-based similarity scores, so that answers are compared with gold wording",
+   "Trajectory and tool-call checks, so that steps, cost and safety are also scored"
+  ]
+ },
+ {
+  "id": "module-08-q10",
+  "sectionId": "module-08",
+  "stem": "To debug a multi-step support agent, a team wants end-to-end traces of every LLM call, retrieval and tool call. Prompts often contain customer account details. Which logging policy is right?",
+  "options": [
+   "Full unredacted traces, kept internal and open to every engineer on the team",
+   "Traces with PII and secrets redacted, retention limits and controlled access",
+   "Full traces encrypted at rest, kept indefinitely in case of a later audit",
+   "Latency and token counts only, with prompts and outputs never written to logs"
+  ]
+ },
+ {
+  "id": "module-08-q11",
+  "sectionId": "module-08",
+  "stem": "A two-year-old assistant still passes its offline eval at 96%, yet escalations to human agents keep rising as customers ask about newer products. Which pattern addresses the gap, and what does it require?",
+  "options": [
+   "Eval gate in CI/CD; a higher pass threshold on the existing golden dataset",
+   "Shadow deployment; a duplicate model running on a copy of live traffic",
+   "Production-failure flywheel; a triage process to turn failures into eval cases",
+   "Pairwise A/B judging; a second prompt version to compare with the current one"
+  ]
+ },
+ {
+  "id": "module-08-q12",
+  "sectionId": "module-08",
+  "stem": "A head of customer service asks for one dashboard that shows whether the AI support assistant is working. Which set of metrics fits best?",
+  "options": [
+   "Thumbs-up share, average answer length, daily active users, session count and retries",
+   "GPU utilisation, tokens per second, queue depth, cache hit rate, p95 latency and service uptime",
+   "Benchmark rank, parameter count, context window size, release date and price per token",
+   "Resolution and escalation rates, CSAT, groundedness, p95 latency and cost per conversation"
+  ]
+ },
+ {
+  "id": "module-08-q13",
+  "sectionId": "module-08",
+  "stem": "A team's CI/CD eval gate has blocked regressions for a year. Lately it fails sound changes, because many golden cases describe features that have since been redesigned. What does this show about the pattern?",
+  "options": [
+   "The gate has outlived its use: mature products should rely on online metrics alone",
+   "The gate is too strict: the pass threshold should drop until good changes get through",
+   "The gate has an upkeep cost: the eval set must be maintained as the product changes",
+   "The gate is misplaced: evals belong after release, where real traffic can judge"
+  ]
+ },
+ {
+  "id": "module-08-q14",
+  "sectionId": "module-08",
+  "stem": "An insurer uses an LLM to draft claim-denial letters. Structural checks and an LLM judge already score every letter, but compliance wants assurance beyond automated scores for these high-stakes outputs. Which pattern fits, and what does it cost?",
+  "options": [
+   "Shadow deployment; double inference cost while two models run",
+   "End-to-end tracing; storage and PII handling for the traces",
+   "Sampling + human review; the cost of the reviewers' time",
+   "Pairwise A/B judging; a result that is only relative"
+  ]
+ },
+ {
+  "id": "module-08-q15",
+  "sectionId": "module-08",
+  "stem": "Only 2% of the users of a drafting assistant ever click thumbs up or down, so the team says it has no usable quality signal from production. Which signals could it be reading instead?",
+  "options": [
+   "Token counts, prefill time and tokens per second for each call",
+   "Benchmark rank and release notes for the model now in use",
+   "Faithfulness and context recall measured on the offline golden set",
+   "Edits, copy rate, retries and abandonment in the product logs"
+  ]
+ }
+]

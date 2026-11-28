@@ -1,0 +1,46 @@
+AI Architect Interview Handbook
+
+  8. "Prompt, model and retrieval config are versioned and released together, behind an
+     eval gate."
+
+  9. "Let's estimate cost: tokens per request times requests per day times price."
+10. "For the MVP I'd deliberately skip X; here's when we'd add it."
+
+Numbers to know (orders of magnitude; check current vendor pricing before quoting)
+
+Item                             Rule of thumb
+1 token
+                                 ~4 English characters, ~0.75 words; Indic scripts
+Output vs input price            cost more
+Chunk size starting point
+Rerank stage                     Output usually 3-5x input per token
+Model memory                     300-800 tokens, 10-20% overlap
+
+Agent reliability                Retrieve 20-100, keep 3-8
+
+Batch APIs                       Parameters × bytes (FP16 = 2, INT8 = 1, INT4 = 0.5) +
+Golden eval set                  KV cache
+
+                                 0.95^10 ≈ 0.60: ten 95%-reliable steps succeed
+                                 ~60% of the time
+                                 Often ~50% cheaper, results within hours
+
+                                 50-500 cases to start, growing from production
+                                 failures
+
+Resources
+
+     Anthropic — Building effective agents: the clearest write-up of workflow vs agent
+     patterns.
+     Model Context Protocol specification and A2A protocol.
+     OWASP GenAI Security Project: LLM Top 10 and Agentic Top 10.
+     Designing Machine Learning Systems and AI Engineering by Chip Huyen: production
+     ML and GenAI engineering.
+     Designing Data-Intensive Applications by Martin Kleppmann: the distributed-systems
+     foundation behind every AI platform.
+     NIST AI Risk Management Framework for governance vocabulary.
+     Cloud reference architectures: AWS Bedrock, Azure AI Foundry, Google Vertex AI
+     generative AI architecture guides. Know the one your target company uses.
+
+                                                                                        Page 33 of 34
+

@@ -1,0 +1,109 @@
+{
+  "id": "module-08",
+  "kind": "module",
+  "number": 8,
+  "title": "Evaluation and observability",
+  "pages": [19, 21],
+  "summary": "\"How do you know it works?\" is the question that ends weak interviews. A strong answer describes an evaluation system that runs offline before release and online after, with metrics tied to business outcomes.",
+  "blocks": [
+    { "type": "heading", "text": "Key concepts" },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Eval-driven development: build the eval set before (or with) the feature; every change is measured against it.",
+        "Golden datasets: 50-500 representative cases with expected answers or rubrics, including edge cases and adversarial inputs; grown from production failures.",
+        "Metric types: exact/structural (JSON valid, fields correct), reference-based (similarity to gold), reference-free (LLM-as-judge with rubric), human ratings, business KPIs.",
+        "RAG metrics: context precision/recall, faithfulness (groundedness), answer relevance, citation correctness.",
+        "Agent metrics: task success rate, steps per task, tool-call accuracy, cost and time per task, trajectory quality, escalation rate.",
+        "LLM-as-judge: pairwise comparison is more reliable than absolute scores; calibrate against human labels; watch position and verbosity bias; use a different model family if possible.",
+        "Online signals: thumbs up/down, edits, copy rate, retries, abandonment, escalation to human, resolution rate.",
+        "Observability: traces with spans for every LLM call, retrieval and tool call (OpenTelemetry GenAI semantic conventions); prompts, token counts, latency, cost, model version.",
+        "Tools to name: LangSmith, Langfuse (now part of ClickHouse), Arize Phoenix (Arize is now part of Dynatrace), Braintrust, W&B Weave (now a CoreWeave product), MLflow, Datadog Agent Observability, Grafana.",
+        "Drift: query distribution shift, new document types, model version changes from the vendor."
+      ]
+    },
+    { "type": "heading", "text": "Design patterns" },
+    {
+      "type": "patterns",
+      "rows": [
+        {
+          "pattern": "Eval gate in CI/CD",
+          "useWhen": "Any prompt, model or retrieval change",
+          "tradeOff": "Prevents regressions; eval maintenance cost"
+        },
+        {
+          "pattern": "LLM-as-judge with rubric",
+          "useWhen": "Open-ended outputs at scale",
+          "tradeOff": "Cheap and fast; needs human calibration"
+        },
+        {
+          "pattern": "Pairwise A/B judging",
+          "useWhen": "Comparing two versions",
+          "tradeOff": "More reliable than scores; only relative"
+        },
+        {
+          "pattern": "Shadow deployment",
+          "useWhen": "Risky model swap",
+          "tradeOff": "Real traffic without user impact; double cost"
+        },
+        {
+          "pattern": "Production-failure flywheel",
+          "useWhen": "Mature product",
+          "tradeOff": "Eval set reflects reality; needs triage process"
+        },
+        {
+          "pattern": "End-to-end tracing",
+          "useWhen": "Multi-step or agent systems",
+          "tradeOff": "Debuggable; storage and PII handling"
+        },
+        {
+          "pattern": "Sampling + human review",
+          "useWhen": "Regulated or high-stakes outputs",
+          "tradeOff": "Quality assurance; reviewer cost"
+        }
+      ]
+    },
+    { "type": "heading", "text": "Interview questions" },
+    {
+      "type": "questions",
+      "items": [
+        {
+          "id": "module-08-iq01",
+          "question": "How do you evaluate a GenAI feature before launch?",
+          "pointer": "Golden set, offline metrics by component, LLM-judge calibrated with humans, red-team set, success thresholds agreed with business."
+        },
+        {
+          "id": "module-08-iq02",
+          "question": "How do you trust an LLM-as-judge?",
+          "pointer": "Measure agreement with human labels (e.g. Cohen's kappa), clear rubric, pairwise format, bias checks, periodic re-calibration."
+        },
+        {
+          "id": "module-08-iq03",
+          "question": "What would you put on the dashboard for an AI support assistant?",
+          "pointer": "Resolution rate, escalation rate, CSAT, groundedness, latency p50/p95, cost per conversation, error rate, top failure categories."
+        },
+        {
+          "id": "module-08-iq04",
+          "question": "A vendor silently updated the model and quality dropped. How would you have caught it?",
+          "pointer": "Pin model versions, scheduled eval runs against production config, online metric alerts."
+        },
+        {
+          "id": "module-08-iq05",
+          "question": "How do you evaluate an agent, not just a single answer?",
+          "pointer": "Task success in sandboxed scenarios, trajectory checks, tool-call correctness, cost/steps, safety violations."
+        },
+        {
+          "id": "module-08-iq06",
+          "question": "How do you build an eval set when you have no data?",
+          "pointer": "Domain experts write cases, synthetic generation reviewed by humans, logs from a pilot, adversarial cases; grow from failures."
+        },
+        {
+          "id": "module-08-iq07",
+          "question": "What do you log, and what must you NOT log?",
+          "pointer": "Traces, tokens, latency, versions, feedback; redact PII and secrets, retention limits, access control on logs."
+        }
+      ]
+    }
+  ]
+}

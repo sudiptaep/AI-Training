@@ -1,0 +1,107 @@
+{
+  "id": "intro",
+  "kind": "intro",
+  "title": "How to use this handbook",
+  "pages": [
+    1,
+    3
+  ],
+  "summary": "An AI Architect is hired to make sound, defensible decisions about AI systems in production: which model, which pattern, what it costs, how it fails, and how it is governed. Interviewers rarely test whether you can train a model; they test whether you can design, justify and de-risk a system end to end.",
+  "blocks": [
+    {
+      "type": "heading",
+      "text": "What you are judged on"
+    },
+    {
+      "type": "table",
+      "columns": [
+        "Dimension",
+        "What a strong answer shows",
+        "Weight (typical)"
+      ],
+      "rows": [
+        [
+          "System design",
+          "Clear requirements, layered architecture, named trade-offs, failure modes",
+          "High"
+        ],
+        [
+          "GenAI depth",
+          "RAG, agents, evaluation, serving economics, not just API calls",
+          "High"
+        ],
+        [
+          "Judgment",
+          "When NOT to use an LLM, build vs buy, fine-tune vs prompt vs RAG",
+          "High"
+        ],
+        [
+          "Production / LLMOps",
+          "Latency, cost per request, observability, rollout, rollback",
+          "Medium-High"
+        ],
+        [
+          "Security & governance",
+          "Prompt injection, data leakage, access control, regulation",
+          "Medium"
+        ],
+        [
+          "Leadership",
+          "Influencing stakeholders, aligning teams, decision records",
+          "Medium"
+        ],
+        [
+          "ML fundamentals",
+          "Enough to talk to data scientists and spot bad evaluation",
+          "Medium"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Typical interview loop (4-6 rounds)"
+    },
+    {
+      "type": "list",
+      "ordered": true,
+      "items": [
+        "Recruiter / hiring-manager screen: your story, why this role, scope you have owned.",
+        "AI fundamentals deep-dive: LLM internals, RAG, agents, evaluation. Often rapid-fire.",
+        "System design (1-2 rounds): \"Design an enterprise knowledge assistant\" or \"Design a multi-agent workflow for X\". 45-60 minutes on a whiteboard.",
+        "Architecture review / case study: critique an existing design or a past project of yours.",
+        "Coding or hands-on (sometimes): build a small RAG pipeline, write a tool-calling loop, or review code.",
+        "Behavioral / leadership: conflict, influence, failure, ambiguous requirements."
+      ]
+    },
+    {
+      "type": "callout",
+      "label": "How to position yourself",
+      "text": "Lead with the Agentic SDLC platform at Circana (natural-language-to-PR, 17-pillar / 19-agent architecture) as your flagship architecture story. Use WebMind (multi-tenant embeddable RAG chat), CrackDrive and the multi-conversational form agent as supporting evidence of breadth. Your 14+ years of full-stack work and SAFe Architect certification are the differentiator: you can talk about AI systems as real software with users, teams and release trains, which many ML-only candidates cannot."
+    },
+    {
+      "type": "callout",
+      "label": "How to study each module",
+      "text": "Read the key concepts, learn the patterns by name with one trade-off each, then answer every interview question out loud in under 2 minutes. Each question has an answer pointer in italics: the points a strong answer must hit."
+    },
+    {
+      "type": "heading",
+      "text": "12-week preparation path"
+    },
+    {
+      "type": "paragraph",
+      "text": "Plan for 8-10 hours a week: about 60% reading and building, 40% answering questions out loud. The system design phase is highlighted because it carries the most weight in AI Architect loops."
+    },
+    {
+      "type": "figure",
+      "title": "Twelve weeks: foundations and builds first, timed system design last",
+      "caption": "12-week preparation path · 6 phases",
+      "description": "A vertical timeline of six phases, read from top to bottom, under the heading \"Twelve weeks: foundations and builds first, timed system design last\". A single vertical grey line runs down the left side through six dots, one dot per phase. The line has no arrowheads; the order is given by position, top to bottom. To the left of each dot is a bold week label. To the right of each dot is a rounded box holding three lines of text: a bold title, a line of topics, and a grey line that begins with \"Milestone:\" or \"Build:\". Phase 1, labelled \"Weeks 1-2\": the box reads \"Foundations: Modules 1-2\", then \"ML basics, transformers, tokens, KV cache, sampling, reasoning models, model selection\", then \"Milestone: explain a transformer and choose a model with a cost estimate\". Phase 2, labelled \"Weeks 3-4\": the box reads \"Retrieval and context: Modules 3-4\", then \"Context engineering, chunking, embeddings, hybrid search, reranking, RAG evals\", then \"Build: hybrid RAG + reranker on your own docs, scored on a 50-question golden set\". Phase 3, labelled \"Weeks 5-7\": the box reads \"Agents and customisation: Modules 5-6\", then \"Agent patterns, tool design, memory, multi-agent, MCP, A2A, LoRA, distillation\", then \"Build: an MCP server plus an agent with budgets and a human approval gate\". Phase 4, labelled \"Weeks 8-9\": the box reads \"Production: Modules 7-10\", then \"Serving, gateway, caching, cost math, evals, tracing, security, regulation, data\", then \"Build: tracing and an eval gate on your RAG; threat-model your agent against OWASP\". Phase 5, labelled \"Weeks 10-11\": the box reads \"System design practice: 5 case studies + patterns catalog\", then \"Two timed 45-minute designs a week with the 8-step framework, out loud\", then \"Milestone: name a pattern, its use and one trade-off for every row of the catalog\". Phase 6, labelled \"Week 12\": the box reads \"Mock interviews and polish\", then \"Three full mock loops, six STAR stories with numbers, re-read the cheat sheet\", then \"Milestone: 30-second narrative and Agentic SDLC deep-dive rehearsed until smooth\". Phase 5 (Weeks 10-11, system design practice) is the only highlighted phase: its box has a blue border and a light blue fill and its dot is blue. The other five boxes are white with grey borders, and their dots are grey.",
+      "diagramId": "study-plan",
+      "highlightNode": "system_design"
+    },
+    {
+      "type": "paragraph",
+      "text": "Every build in weeks 3-9 doubles as a fresh interview story. If your interview is sooner, compress weeks 1-2 into a weekend (you know most of it) and protect weeks 10-12."
+    }
+  ]
+}

@@ -1,0 +1,185 @@
+{
+  "sectionId": "patterns-catalog",
+  "questions": [
+    {
+      "id": "patterns-catalog-q01",
+      "sectionId": "patterns-catalog",
+      "topic": "Standard protocols",
+      "type": "scenario",
+      "difficulty": 1,
+      "stem": "Eight agent teams have each hand-written their own connector to the same ticketing system, and a partner's agent can only be reached through a custom webhook. Which design rule should you cite when proposing a clean-up?",
+      "options": [
+        "Pay for intelligence only where the task needs it",
+        "AI systems are distributed systems",
+        "Standard protocols over bespoke glue",
+        "Use the least autonomy that solves the problem"
+      ],
+      "answerIndex": 2,
+      "explanation": "Duplicated hand-written connectors and a custom webhook between agents are bespoke glue; the integration rule points to standard protocols instead, with MCP servers for tools and A2A delegation between agents. Least autonomy is about how much freedom an agent is given, which is not the problem here.",
+      "source": {
+        "page": 30,
+        "quote": "Standard protocols over bespoke glue"
+      }
+    },
+    {
+      "id": "patterns-catalog-q02",
+      "sectionId": "patterns-catalog",
+      "topic": "Security boundary",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "A design review finds this line in a RAG assistant's system prompt: \"Never show confidential documents to users outside Finance.\" No other access control exists. Which rule does this break, and what fix follows?",
+      "options": [
+        "Fix retrieval before blaming the model; add a reranker over the results",
+        "Context is a budget; shorten the prompt and remove the instruction",
+        "No eval, no release; add test cases that probe for confidential leaks",
+        "The model is not a security boundary; enforce access outside the model"
+      ],
+      "answerIndex": 3,
+      "explanation": "Asking the model to enforce permissions is a named anti-pattern because the model is not a security boundary, so access must be enforced by controls outside it. Eval cases would detect leaks, but they would not prevent them.",
+      "source": {
+        "page": 30,
+        "quote": "Asking the model to enforce permissions (\"don't show confidential docs\")."
+      }
+    },
+    {
+      "id": "patterns-catalog-q03",
+      "sectionId": "patterns-catalog",
+      "topic": "Saga pattern",
+      "type": "scenario",
+      "difficulty": 3,
+      "stem": "A booking agent completes a trip through three tool calls: reserve a flight, reserve a hotel, charge the card. When the charge fails, the two reservations are left dangling. Which classic pattern fits, and which design rule does it sit under?",
+      "options": [
+        "Saga for multi-step actions; AI systems are distributed systems",
+        "Strangler fig for gradual migration; AI systems are distributed systems",
+        "Saga for multi-step actions; the model is not a security boundary",
+        "Circuit breaker for failing calls; standard protocols over bespoke glue"
+      ],
+      "answerIndex": 0,
+      "explanation": "A sequence of tool calls that must complete together or be undone is a multi-step action, which is what the saga pattern is for, and classic patterns like it sit under the rule that AI systems are distributed systems. A circuit breaker stops further calls to a failing dependency, but it does nothing about the reservations already made.",
+      "source": {
+        "page": 30,
+        "quote": "saga for multi-step actions"
+      }
+    },
+    {
+      "id": "patterns-catalog-q04",
+      "sectionId": "patterns-catalog",
+      "topic": "Traceable answers",
+      "type": "scenario",
+      "difficulty": 1,
+      "stem": "A customer disputes a response from a RAG assistant, and an auditor asks which document it came from. The team cannot say, because chunks carry no link back to the original files. Which design rule has the team ignored?",
+      "options": [
+        "Fix retrieval before blaming the model",
+        "Every answer traceable to a source",
+        "No eval, no release",
+        "Measure cost and latency per request, always"
+      ],
+      "answerIndex": 1,
+      "explanation": "The data rule is that every answer is traceable to a source, which is what lineage from source document to chunk to answer provides. The retrieval rule concerns answer quality; here the answer may even be right, but nobody can show where it came from.",
+      "source": {
+        "page": 30,
+        "quote": "Every answer traceable to a source"
+      }
+    },
+    {
+      "id": "patterns-catalog-q05",
+      "sectionId": "patterns-catalog",
+      "topic": "Spot the anti-pattern",
+      "type": "application",
+      "difficulty": 2,
+      "stem": "A design review lists four practices from an agent platform. Which one is a common anti-pattern worth calling out to an interviewer?",
+      "options": [
+        "Easy requests go to a small model, with a large model as the fallback",
+        "Prompt changes must pass an eval gate in CI before they are released",
+        "Agents loop until the goal is met, with no ceiling on steps or cost",
+        "Agents need human approval before any action that moves real money"
+      ],
+      "answerIndex": 2,
+      "explanation": "Unbounded agent loops with no cost ceiling are a listed anti-pattern; the agent-safety answer is budgets and a kill switch. The other three are named patterns: small-first with large fallback, eval gate in CI and human approval gate.",
+      "source": {
+        "page": 30,
+        "quote": "Unbounded agent loops with no cost ceiling."
+      }
+    },
+    {
+      "id": "patterns-catalog-q06",
+      "sectionId": "patterns-catalog",
+      "topic": "Vendor lock-in",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "Six product teams each built their AI features straight against one LLM provider's client library. When that provider has an outage, every AI feature fails and nobody can reroute traffic. Which anti-pattern is this, and what replaces it?",
+      "options": [
+        "Hard-wired vendor SDK; put a gateway or abstraction in front of models",
+        "Unbounded agent loops; give every agent a step budget and a kill switch",
+        "Bespoke tool glue; expose the internal tools through shared MCP servers",
+        "Missing eval set; block each release until a golden set passes in CI"
+      ],
+      "answerIndex": 0,
+      "explanation": "Hard-wiring one vendor's SDK everywhere instead of a gateway or abstraction is a listed anti-pattern, and the serving patterns name an AI gateway and multi-provider failover. MCP servers standardise tool integration, not model access, so they would not reroute model traffic.",
+      "source": {
+        "page": 30,
+        "quote": "Hard-wiring one vendor's SDK everywhere instead of a gateway or abstraction."
+      }
+    },
+    {
+      "id": "patterns-catalog-q07",
+      "sectionId": "patterns-catalog",
+      "topic": "Agent safety patterns",
+      "type": "application",
+      "difficulty": 2,
+      "stem": "An interviewer asks how you would keep an agent in check when it runs generated code and can issue payments. Which set of patterns answers that question?",
+      "options": [
+        "Workflow, router, orchestrator-workers, plan-and-execute and sub-agents",
+        "Human approval gate, least-privilege tools, sandbox and kill switch",
+        "Eval gate in CI, LLM-as-judge, shadow deploy and end-to-end tracing",
+        "MCP servers, tool gateway, A2A delegation and an async job queue"
+      ],
+      "answerIndex": 1,
+      "explanation": "Running code and moving money are safety questions, and the agent-safety patterns answer them: a sandbox for the code, a human approval gate for the payments, with least-privilege tools and a kill switch around both. The agent-control patterns decide how the work is orchestrated, not what the agent is prevented from doing.",
+      "source": {
+        "page": 29,
+        "quote": "Human approval gate, least-privilege tools, sandbox, budgets and kill switch, dual-LLM quarantine"
+      }
+    },
+    {
+      "id": "patterns-catalog-q08",
+      "sectionId": "patterns-catalog",
+      "topic": "Three-part answer",
+      "type": "application",
+      "difficulty": 3,
+      "stem": "Asked how to replace a legacy rules engine with an LLM-based flow, which reply both picks a fitting pattern and has the three-part shape that signals architect-level thinking?",
+      "options": [
+        "Strangler fig, anti-corruption layer, CQRS, saga, circuit breaker and bulkhead are the patterns I would bring to a migration like this one.",
+        "Strangler fig: it is the standard best practice for migrations, and in a system like this one I see no real downside to adopting it.",
+        "Circuit breaker: I'd use it to migrate the legacy flow to AI gradually; the trade-off is that some requests are slower for a while.",
+        "Strangler fig: I'd use it to migrate the legacy flow to AI gradually; the trade-off is running both the old and new paths side by side."
+      ],
+      "answerIndex": 3,
+      "explanation": "The advice is to name the pattern, say when you would use it and give one trade-off, and strangler fig is the pattern for migrating legacy to AI gradually. The circuit-breaker reply has the same three-part shape but names a pattern that is not a migration pattern, and the reply claiming no downside leaves out the trade-off.",
+      "source": {
+        "page": 29,
+        "quote": "In an interview, name the pattern, say when you would use it, and give one trade-off."
+      }
+    },
+    {
+      "id": "patterns-catalog-q09",
+      "sectionId": "patterns-catalog",
+      "topic": "Model usage patterns",
+      "type": "recall",
+      "difficulty": 2,
+      "stem": "Which group of patterns belongs under the rule \"Pay for intelligence only where the task needs it\"?",
+      "options": [
+        "Router, cascade and small-first with large fallback",
+        "Semantic cache, prompt caching and batch API",
+        "Compaction, chaining and cache-friendly layout",
+        "Workflow, orchestrator-workers and plan-and-execute"
+      ],
+      "answerIndex": 0,
+      "explanation": "That rule heads the model-usage row: router, cascade, small-first with large fallback, reasoning-planner + fast-executor and ensemble/voting. Semantic cache, prompt caching and batch API also cut cost, but they sit under serving/ops with the rule to measure cost and latency per request.",
+      "source": {
+        "page": 29,
+        "quote": "Router, cascade, small-first with large fallback, reasoning-planner + fast-executor, ensemble/voting"
+      }
+    }
+  ]
+}

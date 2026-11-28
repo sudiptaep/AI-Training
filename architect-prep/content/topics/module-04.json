@@ -1,0 +1,480 @@
+{
+  "sectionId": "module-04",
+  "topics": [
+    {
+      "id": "module-04-t01",
+      "title": "Ingestion and query pipelines",
+      "covers": ["Two pipelines"],
+      "explanation": "RAG is two pipelines that meet at the index. Ingestion runs offline (load, parse, clean, chunk, add metadata, embed, index); the query pipeline runs per question (rewrite, pre-filter, retrieve, rerank, assemble, generate, cite, validate).",
+      "takeaway": "RAG is two pipelines joined at the index; when answers are wrong, check retrieval before blaming the model.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "sources", "label": "Source documents", "kind": "data" },
+          { "id": "prep", "label": "Parse, clean, chunk", "kind": "service", "note": "adds metadata" },
+          { "id": "embed", "label": "Embedding model", "kind": "model" },
+          { "id": "index", "label": "Index", "kind": "data", "note": "vectors + metadata" },
+          { "id": "user", "label": "User question", "kind": "user" },
+          { "id": "retrieve", "label": "Rewrite and retrieve", "kind": "service", "note": "filter on metadata" },
+          { "id": "rerank", "label": "Reranker", "kind": "model", "note": "keep top 3-8" },
+          { "id": "llm", "label": "LLM", "kind": "model", "note": "generate, cite, validate" }
+        ],
+        "edges": [
+          { "from": "sources", "to": "prep", "label": "load" },
+          { "from": "prep", "to": "embed", "label": "chunks" },
+          { "from": "embed", "to": "index", "label": "vectors" },
+          { "from": "user", "to": "retrieve", "label": "question" },
+          { "from": "retrieve", "to": "index", "label": "search" },
+          { "from": "index", "to": "rerank", "label": "candidates" },
+          { "from": "rerank", "to": "llm", "label": "context" }
+        ]
+      },
+      "scenario": {
+        "title": "A bigger model did not help",
+        "setting": "An energy utility's field assistant answers from 60,000 maintenance manuals. Engineers report that about one answer in three is wrong.",
+        "steps": [
+          { "nodes": ["llm"], "text": "The team first swaps in a larger LLM. Cost per answer doubles and the error rate does not move.", "mood": "problem" },
+          { "nodes": ["user", "retrieve", "index"], "text": "They then test retrieval on its own: for 200 golden questions, is the right chunk in the top 10? Only 70% of the time." },
+          { "nodes": ["sources", "prep", "embed"], "text": "Tracing back into ingestion: every chunk starts with the same 90-token legal header and page footer, so chunks look alike to the embedder.", "mood": "problem" },
+          { "nodes": ["prep", "embed", "index"], "text": "A cleaning step strips headers and footers, then the corpus is re-chunked, re-embedded and re-indexed.", "mood": "fix" },
+          { "nodes": ["rerank", "llm"], "text": "With the right chunks arriving, the reranker keeps the best 5 and the original, cheaper LLM answers with citations." }
+        ],
+        "outcome": "Recall@10 rises from 70% to 93% and wrong answers fall from 33% to 9% on the golden set, with the original LLM."
+      }
+    },
+    {
+      "id": "module-04-t02",
+      "title": "Layout-aware parsing",
+      "covers": ["Parsing"],
+      "explanation": "Parsing turns PDFs, slides and scans into clean text before chunking. A layout-aware parser keeps headings, tables and reading order, where a plain text dump scrambles them and no later stage can repair the damage.",
+      "takeaway": "Layout-aware parsing is often the biggest quality lever in RAG, so I inspect parsed output before tuning anything else.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "files", "label": "Source files", "kind": "data", "note": "PDFs, slides, scans" },
+          { "id": "route", "label": "Route by file type", "kind": "decision" },
+          { "id": "layout", "label": "Layout-aware parser", "kind": "service", "note": "headings, tables, columns" },
+          { "id": "vision", "label": "OCR / vision model", "kind": "model", "note": "scanned pages" },
+          { "id": "structured", "label": "Structured text", "kind": "data", "note": "Markdown, tables intact" },
+          { "id": "chunker", "label": "Chunker", "kind": "service", "note": "splits on headings" },
+          { "id": "check", "label": "Parse spot-check", "kind": "metric", "note": "pages vs parsed output" }
+        ],
+        "edges": [
+          { "from": "files", "to": "route" },
+          { "from": "route", "to": "layout", "label": "digital" },
+          { "from": "route", "to": "vision", "label": "scanned" },
+          { "from": "layout", "to": "structured" },
+          { "from": "vision", "to": "structured" },
+          { "from": "structured", "to": "chunker" },
+          { "from": "structured", "to": "check", "label": "sample", "style": "control" }
+        ]
+      },
+      "scenario": {
+        "title": "The dose table that became a line of numbers",
+        "setting": "A hospital group indexes 18,000 clinical policy PDFs for a staff assistant. A third are scans, and most dosing rules sit in tables.",
+        "steps": [
+          { "nodes": ["files"], "text": "The first pipeline dumped raw text. A two-column page was read straight across, and a dose table became one line of numbers with no headers.", "mood": "problem" },
+          { "nodes": ["route", "layout"], "text": "Files are now routed by type. Digital PDFs go to a layout-aware parser that keeps reading order and emits each table as rows under its headers.", "mood": "fix" },
+          { "nodes": ["vision"], "text": "The 6,000 scanned PDFs, which had produced no text at all, go through OCR, with a vision model for pages that hold complex tables.", "mood": "fix" },
+          { "nodes": ["structured", "chunker"], "text": "The output is Markdown with headings and whole tables, so the chunker can split on headings and never cut a table in half." },
+          { "nodes": ["check"], "text": "At each release, 50 sampled pages are compared with their parsed text before anything is re-embedded." }
+        ],
+        "outcome": "Table questions answered correctly rise from 41% to 88% on the golden set, with the same embedding model, retriever and LLM."
+      }
+    },
+    {
+      "id": "module-04-t03",
+      "title": "Chunking strategy",
+      "covers": ["Chunking"],
+      "explanation": "Chunking splits each document into the pieces that get embedded and retrieved. Small chunks match a question precisely but lack context, so parent-child retrieval searches small chunks and hands the model the larger section they came from.",
+      "takeaway": "Start at 300-800 tokens with 10-20% overlap, tune on retrieval metrics, and use parent-child to split match size from context.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "doc", "label": "Parsed document", "kind": "data" },
+          { "id": "splitter", "label": "Structure splitter", "kind": "service", "note": "by heading, then by size" },
+          { "id": "parents", "label": "Parent sections", "kind": "data", "note": "whole clause or section" },
+          { "id": "children", "label": "Child chunks", "kind": "data", "note": "300-800 tokens, 10-20% overlap" },
+          { "id": "index", "label": "Vector index", "kind": "data", "note": "child chunks only" },
+          { "id": "question", "label": "Question", "kind": "user" },
+          { "id": "lookup", "label": "Parent lookup", "kind": "service", "note": "child ID to parent" },
+          { "id": "llm", "label": "LLM", "kind": "model", "note": "reads the parent" }
+        ],
+        "edges": [
+          { "from": "doc", "to": "splitter" },
+          { "from": "splitter", "to": "parents", "label": "sections" },
+          { "from": "splitter", "to": "children", "label": "small chunks" },
+          { "from": "children", "to": "index", "label": "embed" },
+          { "from": "question", "to": "index", "label": "search" },
+          { "from": "index", "to": "lookup", "label": "matched child" },
+          { "from": "parents", "to": "lookup", "label": "full section" },
+          { "from": "lookup", "to": "llm", "label": "context" }
+        ]
+      },
+      "scenario": {
+        "title": "The clause that needed its neighbours",
+        "setting": "A law firm searches 90,000 contracts. Lawyers ask precise questions such as \"what is the notice period for termination?\"",
+        "steps": [
+          { "nodes": ["doc", "splitter", "children"], "text": "Fixed 1,500-token chunks each mix two or three clauses. The embedding is a blur of all of them, and the termination clause ranks low.", "mood": "problem" },
+          { "nodes": ["splitter", "children"], "text": "The splitter now cuts at clause headings, then into 400-token children with 15% overlap. A child about notice periods matches strongly.", "mood": "fix" },
+          { "nodes": ["question", "index", "lookup"], "text": "But the matched child says only \"the period in clause 12.1 applies\". The number itself sits in the sentences around it.", "mood": "problem" },
+          { "nodes": ["parents", "lookup", "llm"], "text": "Parent lookup swaps each matched child for its whole parent clause, so the model reads all of clause 12 and answers \"90 days\".", "mood": "fix" }
+        ],
+        "outcome": "Recall@5 rises from 58% to 86% on 150 test questions. The price is about 30% more storage for the parent copies."
+      }
+    },
+    {
+      "id": "module-04-t04",
+      "title": "Choosing an embedding model",
+      "covers": ["Embeddings"],
+      "explanation": "An embedding model turns text into a vector so that similar meanings sit close together. The choice fixes storage cost (dimensions), language coverage and domain fit, and changing it later means re-embedding the whole corpus.",
+      "takeaway": "Pick the embedding model on your own retrieval eval, weigh dimensions against cost, and budget for re-embedding.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "golden", "label": "Golden queries", "kind": "data", "note": "own domain and languages" },
+          { "id": "candidates", "label": "Candidate models", "kind": "model", "note": "dims, languages, price" },
+          { "id": "evalm", "label": "Retrieval eval", "kind": "metric", "note": "recall@10 per model" },
+          { "id": "embedder", "label": "Chosen embedder", "kind": "model", "note": "Matryoshka: truncatable" },
+          { "id": "corpus", "label": "Corpus chunks", "kind": "data", "note": "all re-embedded on change" },
+          { "id": "query", "label": "User query", "kind": "user", "note": "same model as the corpus" },
+          { "id": "index", "label": "Vector index", "kind": "data", "note": "size = vectors × dims × 4 bytes" }
+        ],
+        "edges": [
+          { "from": "golden", "to": "candidates", "label": "test queries" },
+          { "from": "candidates", "to": "evalm", "label": "rankings" },
+          { "from": "evalm", "to": "embedder", "label": "pick", "style": "control" },
+          { "from": "corpus", "to": "embedder", "label": "embed all" },
+          { "from": "query", "to": "embedder", "label": "embed" },
+          { "from": "embedder", "to": "index", "label": "vectors" }
+        ]
+      },
+      "scenario": {
+        "title": "Top of the leaderboard, wrong for Polish",
+        "setting": "A furniture retailer sells in 6 languages and indexes 12 million product and help chunks. It picked the top English leaderboard model, 3,072 dimensions.",
+        "steps": [
+          { "nodes": ["query", "embedder", "index"], "text": "Shoppers asking in Polish or Portuguese get poor results: recall@10 is 48% for them against 85% for English.", "mood": "problem" },
+          { "nodes": ["golden", "candidates", "evalm"], "text": "The team writes 300 golden queries across all 6 languages and scores three candidates. A multilingual model averages 83% over all six.", "mood": "fix" },
+          { "nodes": ["embedder", "index"], "text": "It is a Matryoshka model, so its 1,024-dim vectors can be cut to 512. Recall drops 2 points and vector storage falls from 147 GB to 25 GB.", "mood": "fix" },
+          { "nodes": ["corpus", "embedder"], "text": "Vectors from two models cannot be mixed, so the switch means re-embedding all 12 million chunks: a planned weekend batch run." }
+        ],
+        "outcome": "Non-English recall@10 rises from 48% to 81% and vectors shrink from 147 GB to 25 GB. The model name and version are now stored with every vector."
+      }
+    },
+    {
+      "id": "module-04-t05",
+      "title": "Choosing a vector index",
+      "covers": ["Vector indexes"],
+      "explanation": "A vector index finds the nearest vectors without comparing the query to every one (approximate nearest neighbour search). HNSW is a fast graph held in memory, IVF searches only the closest partitions, and PQ compresses vectors to save memory.",
+      "takeaway": "HNSW while it fits in memory, IVF plus quantisation beyond that; every index trades recall, latency and memory.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "query", "label": "Query vector", "kind": "client" },
+          { "id": "fit", "label": "Index choice", "kind": "decision", "note": "do the vectors fit in RAM?" },
+          { "id": "hnsw", "label": "HNSW graph", "kind": "data", "note": "fast, memory-heavy" },
+          { "id": "ivf", "label": "IVF partitions", "kind": "data", "note": "probe the nearest few" },
+          { "id": "pq", "label": "PQ codes", "kind": "data", "note": "compressed vectors" },
+          { "id": "rescore", "label": "Rescore", "kind": "service", "note": "full vectors from disk" },
+          { "id": "topk", "label": "Top-k neighbours", "kind": "data" },
+          { "id": "bench", "label": "Recall benchmark", "kind": "metric", "note": "against exact search" }
+        ],
+        "edges": [
+          { "from": "query", "to": "fit" },
+          { "from": "fit", "to": "hnsw", "label": "yes" },
+          { "from": "fit", "to": "ivf", "label": "no" },
+          { "from": "ivf", "to": "pq", "label": "scan codes" },
+          { "from": "pq", "to": "rescore", "label": "candidates" },
+          { "from": "hnsw", "to": "topk" },
+          { "from": "rescore", "to": "topk" },
+          { "from": "topk", "to": "bench", "label": "measure", "style": "control" }
+        ]
+      },
+      "scenario": {
+        "title": "600 GB of RAM for an archive search",
+        "setting": "A news publisher wants semantic search over 200 million archive paragraphs, stored as 768-dim vectors, with a p95 budget of 100 ms.",
+        "steps": [
+          { "nodes": ["query", "fit", "hnsw"], "text": "On a 10-million-vector pilot HNSW is excellent: 97% recall in 15 ms." },
+          { "nodes": ["fit", "hnsw"], "text": "At full size the raw vectors alone are 200M × 768 × 4 bytes = 614 GB, plus the graph, all in RAM. The hardware bill kills the plan.", "mood": "problem" },
+          { "nodes": ["ivf", "pq"], "text": "IVF clusters the vectors and probes only the nearest partitions. PQ shrinks each vector from 3,072 bytes to 64: about 13 GB in memory.", "mood": "fix" },
+          { "nodes": ["pq", "topk", "bench"], "text": "Compression is lossy. The benchmark against exact search shows recall@10 has fallen to 80%.", "mood": "problem" },
+          { "nodes": ["rescore", "topk"], "text": "The top 200 candidates are rescored with their full vectors read from disk, which restores the ordering.", "mood": "fix" }
+        ],
+        "outcome": "Memory falls from over 600 GB to about 13 GB, recall@10 is 95% against exact search and p95 is 60 ms. Recall is re-measured after every index change."
+      }
+    },
+    {
+      "id": "module-04-t06",
+      "title": "Choosing a vector store",
+      "covers": ["Vector stores"],
+      "explanation": "A vector store holds the vectors, their metadata and the index, and answers filtered similarity queries. Choose one on scale, metadata filtering, hybrid search support and operating model; the database you already run is often enough.",
+      "takeaway": "pgvector under roughly 10-50M vectors if we already run Postgres; a dedicated vector DB for very large scale or advanced features.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "svc", "label": "RAG service", "kind": "service" },
+          { "id": "pick", "label": "Which store?", "kind": "decision", "note": "scale, filters, hybrid, ops" },
+          { "id": "pg", "label": "Postgres + pgvector", "kind": "data", "note": "under ~10-50M vectors" },
+          { "id": "tables", "label": "Business tables", "kind": "data", "note": "tenants, ACLs: same database" },
+          { "id": "engine", "label": "Search engine", "kind": "data", "note": "keyword + vector search" },
+          { "id": "vdb", "label": "Dedicated vector DB", "kind": "data", "note": "very large scale" },
+          { "id": "sync", "label": "Sync pipeline", "kind": "service", "note": "one more system to run" }
+        ],
+        "edges": [
+          { "from": "svc", "to": "pick", "label": "query" },
+          { "from": "pick", "to": "pg", "label": "have Postgres" },
+          { "from": "tables", "to": "pg", "label": "SQL joins" },
+          { "from": "pick", "to": "engine", "label": "keyword-heavy" },
+          { "from": "pick", "to": "vdb", "label": "huge scale" },
+          { "from": "tables", "to": "sync", "label": "changes" },
+          { "from": "sync", "to": "vdb", "label": "copies" },
+          { "from": "sync", "to": "engine" }
+        ]
+      },
+      "scenario": {
+        "title": "A new database nobody needed",
+        "setting": "An HR software provider adds document search for 3,000 customer tenants: 8 million chunks, growing by 2 million a year. Its 6 engineers already run Postgres.",
+        "steps": [
+          { "nodes": ["svc", "pick"], "text": "The team scores the options on four things: scale, filtering, hybrid support and who will operate the store." },
+          { "nodes": ["vdb", "sync"], "text": "A dedicated vector DB means a new cluster to patch and back up, plus a sync pipeline. While sync lags, a removed user can still retrieve.", "mood": "problem" },
+          { "nodes": ["engine", "sync"], "text": "A search engine with vector support would add strong keyword search, but it is a second system too, fed by the same sync pipeline.", "mood": "problem" },
+          { "nodes": ["pg", "tables"], "text": "With pgvector the vectors sit beside the tenant and permission tables. One SQL query filters by tenant and joins the ACLs, always consistent.", "mood": "fix" },
+          { "nodes": ["pick"], "text": "They write down the exit rule: revisit a dedicated store past 50 million vectors, or when p95 retrieval passes 150 ms." }
+        ],
+        "outcome": "p95 retrieval is 45 ms at 8 million vectors with no new system on call. Retrieval sits behind one interface, so the store can be swapped later."
+      }
+    },
+    {
+      "id": "module-04-t07",
+      "title": "Hybrid search",
+      "covers": ["Hybrid search"],
+      "explanation": "Run two searches over the same question: BM25 for exact words and codes, dense vectors for meaning. Fuse the two ranked lists with Reciprocal Rank Fusion.",
+      "takeaway": "Hybrid search plus a reranker is my default before anything fancier.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "question", "label": "Question", "kind": "user" },
+          { "id": "bm25", "label": "BM25 search", "kind": "service", "note": "keywords, IDs, codes" },
+          { "id": "dense", "label": "Dense vector search", "kind": "service", "note": "meaning" },
+          { "id": "rrf", "label": "RRF fusion", "kind": "service", "note": "merge two rankings" },
+          { "id": "top", "label": "Top candidates", "kind": "data", "note": "20-100 chunks" }
+        ],
+        "edges": [
+          { "from": "question", "to": "bm25" },
+          { "from": "question", "to": "dense" },
+          { "from": "bm25", "to": "rrf", "label": "rank list" },
+          { "from": "dense", "to": "rrf", "label": "rank list" },
+          { "from": "rrf", "to": "top" }
+        ]
+      },
+      "scenario": {
+        "title": "The part number nobody could find",
+        "setting": "A spare-parts support bot for a truck maker answers 4,000 questions a day. Mechanics type part codes such as \"KX-4471-B\".",
+        "steps": [
+          { "nodes": ["question"], "text": "A mechanic asks: \"torque spec for KX-4471-B\"." },
+          { "nodes": ["dense"], "text": "Vector search returns pages about torque in general. The code is a rare token, so the embedding blurs it.", "mood": "problem" },
+          { "nodes": ["bm25"], "text": "BM25 matches the exact string \"KX-4471-B\" and ranks the right service bulletin first.", "mood": "fix" },
+          { "nodes": ["rrf", "top"], "text": "RRF merges both lists by rank. The bulletin is now among the top candidates, next to the general pages, ready for the reranker." }
+        ],
+        "outcome": "Answers that cite the right bulletin went from 61% to 93% on the 200-question golden set, for about 30 ms more per query."
+      }
+    },
+    {
+      "id": "module-04-t08",
+      "title": "Reranking stage",
+      "covers": ["Reranking"],
+      "explanation": "First-stage retrieval is fast but rough. A reranker, usually a cross-encoder that reads the question and a chunk together, re-scores the top 20-100 candidates so that only the best 3-8 reach the LLM.",
+      "takeaway": "Retrieve 20-100, rerank, keep 3-8: usually the cheapest big quality gain, at a cost of 50-200 ms.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "question", "label": "Question", "kind": "user" },
+          { "id": "retriever", "label": "Hybrid retriever", "kind": "service", "note": "fast, rough ranking" },
+          { "id": "candidates", "label": "Candidates", "kind": "data", "note": "top 20-100" },
+          { "id": "reranker", "label": "Cross-encoder reranker", "kind": "model", "note": "reads question + chunk" },
+          { "id": "kept", "label": "Kept context", "kind": "data", "note": "top 3-8" },
+          { "id": "llm", "label": "LLM", "kind": "model" }
+        ],
+        "edges": [
+          { "from": "question", "to": "retriever" },
+          { "from": "retriever", "to": "candidates" },
+          { "from": "candidates", "to": "reranker", "label": "each chunk" },
+          { "from": "question", "to": "reranker", "label": "question text" },
+          { "from": "reranker", "to": "kept", "label": "re-scored" },
+          { "from": "kept", "to": "llm", "label": "context" }
+        ]
+      },
+      "scenario": {
+        "title": "The right paragraph was at rank 17",
+        "setting": "A government benefits helpline assistant searches 400,000 guidance pages. The LLM is given the top 5 chunks.",
+        "steps": [
+          { "nodes": ["question", "retriever"], "text": "A caller asks: \"Can I claim housing support while studying part-time?\" The retriever returns 50 candidates in 40 ms." },
+          { "nodes": ["candidates"], "text": "The paragraph with the part-time study rule sits at rank 17, below general pages on housing and on students. The top 5 miss it.", "mood": "problem" },
+          { "nodes": ["reranker"], "text": "The cross-encoder reads the question against each of the 50 chunks and moves the part-time rule to rank 1. It takes 120 ms.", "mood": "fix" },
+          { "nodes": ["kept", "llm"], "text": "Only the best 5 chunks reach the LLM, so the prompt stays short and the answer cites the right rule." }
+        ],
+        "outcome": "The right chunk is in the top 5 for 90% of 300 test questions, up from 64%, for 120 ms more per query."
+      }
+    },
+    {
+      "id": "module-04-t09",
+      "title": "Query transformation",
+      "covers": ["Query transformation"],
+      "explanation": "A model rewrites the user's question before retrieval, because raw questions are short, vague or depend on earlier turns. Variants: several phrasings (multi-query), embedding a hypothetical answer (HyDE), and splitting multi-hop questions into sub-questions.",
+      "takeaway": "Transform the query when questions are vague, conversational or multi-hop; each rewrite costs an extra model call.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "user", "label": "Customer", "kind": "user", "note": "short follow-up question" },
+          { "id": "history", "label": "Chat history", "kind": "data" },
+          { "id": "rewriter", "label": "Query rewriter", "kind": "model", "note": "small, fast LLM" },
+          { "id": "queries", "label": "Search queries", "kind": "data", "note": "standalone, one or several" },
+          { "id": "retriever", "label": "Retriever", "kind": "service", "note": "runs each query" },
+          { "id": "merged", "label": "Merged results", "kind": "data", "note": "deduplicated" },
+          { "id": "llm", "label": "LLM", "kind": "model", "note": "answers the original question" }
+        ],
+        "edges": [
+          { "from": "user", "to": "rewriter", "label": "raw question" },
+          { "from": "history", "to": "rewriter", "label": "earlier turns" },
+          { "from": "rewriter", "to": "queries", "label": "rewrites" },
+          { "from": "queries", "to": "retriever", "label": "in parallel" },
+          { "from": "retriever", "to": "merged", "label": "result lists" },
+          { "from": "merged", "to": "llm", "label": "context" }
+        ]
+      },
+      "scenario": {
+        "title": "\"Does it work with the older one?\"",
+        "setting": "An electronics retailer's support chat handles 25,000 conversations a day, and about 40% of messages are follow-ups that lean on earlier turns.",
+        "steps": [
+          { "nodes": ["user", "history"], "text": "A customer who asked about the X200 mesh router three messages ago now types: \"does it work with the older one?\"" },
+          { "nodes": ["queries", "retriever", "merged"], "text": "Searched as typed, the query names no product. The retriever returns generic compatibility pages.", "mood": "problem" },
+          { "nodes": ["rewriter", "queries"], "text": "The rewriter reads the history and emits a standalone query: \"Is the X200 mesh router compatible with the X100 extender?\"", "mood": "fix" },
+          { "nodes": ["queries", "retriever", "merged"], "text": "Next the customer asks which of two routers is cheaper to run. The rewriter splits that into one query per router, and the results are merged." },
+          { "nodes": ["llm"], "text": "The LLM answers the customer's own wording from the merged context." }
+        ],
+        "outcome": "Follow-ups answered from the right page rise from 55% to 87% on 250 test conversations. The rewrite adds one small-model call, about 150 ms."
+      }
+    },
+    {
+      "id": "module-04-t10",
+      "title": "Access control at retrieval",
+      "covers": ["Access control"],
+      "explanation": "Each chunk carries its document's permissions as metadata. The retriever filters on them before anything reaches the model, so the model never sees what the user may not.",
+      "takeaway": "Permissions are enforced at retrieval and in the tool layer, never by the prompt.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "user", "label": "Employee", "kind": "user", "note": "groups: sales, emea" },
+          { "id": "filter", "label": "ACL pre-filter", "kind": "guard", "note": "user groups vs chunk ACL" },
+          { "id": "index", "label": "Hybrid index", "kind": "data", "note": "chunks + ACL metadata" },
+          { "id": "rerank", "label": "Reranker", "kind": "model" },
+          { "id": "model", "label": "LLM", "kind": "model", "note": "answers with citations" },
+          { "id": "hr", "label": "HR documents", "kind": "data", "note": "ACL: hr only" }
+        ],
+        "edges": [
+          { "from": "user", "to": "filter", "label": "question" },
+          { "from": "filter", "to": "index", "label": "allowed only" },
+          { "from": "index", "to": "rerank" },
+          { "from": "rerank", "to": "model" },
+          { "from": "hr", "to": "filter", "label": "denied", "style": "blocked" }
+        ]
+      },
+      "scenario": {
+        "title": "The salary sheet that stayed hidden",
+        "setting": "A 20,000-person company puts SharePoint and Confluence behind one assistant. A sales rep asks about pay bands.",
+        "steps": [
+          { "nodes": ["user"], "text": "The rep asks: \"What is the pay band for a senior engineer?\"" },
+          { "nodes": ["hr"], "text": "The best-matching chunk is in an HR-only spreadsheet. A prompt rule saying \"do not reveal HR data\" would be one jailbreak away from leaking it.", "mood": "problem" },
+          { "nodes": ["filter", "index"], "text": "The pre-filter drops every chunk whose ACL the rep's groups do not match, before ranking.", "mood": "fix" },
+          { "nodes": ["rerank", "model"], "text": "Only the public careers page reaches the model, which answers from it and cites it." }
+        ],
+        "outcome": "A test suite of 150 cross-permission queries returns zero forbidden chunks, and it runs on every release."
+      }
+    },
+    {
+      "id": "module-04-t11",
+      "title": "Index freshness and deletes",
+      "covers": ["Freshness"],
+      "explanation": "Source documents change and get deleted, and the index must follow or the assistant answers from stale text. Change-data-capture (CDC) streams every change, and stable document IDs let you replace or remove exactly that document's chunks.",
+      "takeaway": "Stable doc IDs, CDC upserts, tombstones for deletes and periodic reconciliation; fresher answers cost pipeline complexity.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "source", "label": "Source system", "kind": "data", "note": "docs created, edited, deleted" },
+          { "id": "cdc", "label": "CDC stream", "kind": "service", "note": "one event per change" },
+          { "id": "worker", "label": "Ingestion worker", "kind": "service", "note": "re-embeds changed docs only" },
+          { "id": "map", "label": "Doc-to-chunk map", "kind": "data", "note": "stable doc IDs" },
+          { "id": "index", "label": "Index", "kind": "data", "note": "upserts and tombstones" },
+          { "id": "retriever", "label": "Retriever", "kind": "service", "note": "skips tombstoned chunks" },
+          { "id": "reconcile", "label": "Nightly reconciliation", "kind": "service", "note": "source vs index diff" }
+        ],
+        "edges": [
+          { "from": "source", "to": "cdc", "label": "create/update/delete" },
+          { "from": "cdc", "to": "worker", "label": "events" },
+          { "from": "worker", "to": "map", "label": "doc ID lookup" },
+          { "from": "worker", "to": "index", "label": "upsert / tombstone" },
+          { "from": "index", "to": "retriever", "label": "live chunks" },
+          { "from": "source", "to": "reconcile", "label": "ID list", "style": "control" },
+          { "from": "reconcile", "to": "index", "label": "repair drift", "style": "control" }
+        ]
+      },
+      "scenario": {
+        "title": "The fee that changed on Tuesday",
+        "setting": "An airline's agent-assist tool indexes 70,000 policy pages, and about 300 change each day. The whole index was rebuilt every Sunday.",
+        "steps": [
+          { "nodes": ["index", "retriever"], "text": "On Tuesday the baggage fee page is edited and an old waiver page deleted. Until Sunday, agents are still quoted the old fee and the dead waiver.", "mood": "problem" },
+          { "nodes": ["source", "cdc"], "text": "Change-data-capture now emits an event for every create, update and delete within seconds.", "mood": "fix" },
+          { "nodes": ["worker", "map", "index"], "text": "The worker uses the page's stable ID to find its 12 chunks, re-embeds only those and upserts them in place.", "mood": "fix" },
+          { "nodes": ["index", "retriever"], "text": "The delete event writes a tombstone: the waiver's chunks vanish from retrieval at once and are purged at the next index clean-up.", "mood": "fix" },
+          { "nodes": ["reconcile"], "text": "A nightly job compares the source's list of IDs with the index and repairs anything a missed event left behind." }
+        ],
+        "outcome": "Worst-case staleness drops from 7 days to under 5 minutes, and embedding work falls from 70,000 pages a week to about 300 a day."
+      }
+    },
+    {
+      "id": "module-04-t12",
+      "title": "GraphRAG and knowledge graphs",
+      "covers": ["GraphRAG / knowledge graphs"],
+      "explanation": "GraphRAG uses an LLM to extract entities and relations from the corpus into a knowledge graph, then summarises clusters of it. That answers multi-hop and whole-corpus questions that plain chunk retrieval handles poorly, but the graph is costly to build and maintain.",
+      "takeaway": "GraphRAG for relationship-heavy or corpus-wide questions; not worth its indexing cost for simple FAQ lookup.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "corpus", "label": "Corpus", "kind": "data" },
+          { "id": "extract", "label": "LLM extraction", "kind": "model", "note": "entities and relations" },
+          { "id": "graph", "label": "Knowledge graph", "kind": "data", "note": "edges keep their sources" },
+          { "id": "summaries", "label": "Community summaries", "kind": "data", "note": "themes per cluster" },
+          { "id": "analyst", "label": "Analyst", "kind": "user" },
+          { "id": "router", "label": "Question type?", "kind": "decision", "note": "lookup, multi-hop, global" },
+          { "id": "vector", "label": "Vector index", "kind": "data", "note": "simple lookups" },
+          { "id": "llm", "label": "LLM", "kind": "model", "note": "answers with sources" }
+        ],
+        "edges": [
+          { "from": "corpus", "to": "extract" },
+          { "from": "corpus", "to": "vector", "label": "chunks" },
+          { "from": "extract", "to": "graph", "label": "triples" },
+          { "from": "graph", "to": "summaries", "label": "cluster, summarise" },
+          { "from": "analyst", "to": "router", "label": "question" },
+          { "from": "router", "to": "vector", "label": "lookup" },
+          { "from": "router", "to": "graph", "label": "multi-hop" },
+          { "from": "router", "to": "summaries", "label": "global" },
+          { "from": "vector", "to": "llm" },
+          { "from": "graph", "to": "llm", "label": "linked facts" },
+          { "from": "summaries", "to": "llm", "label": "themes" }
+        ]
+      },
+      "scenario": {
+        "title": "What keeps causing signal failures?",
+        "setting": "A rail operator's safety team holds 80,000 incident reports. Analysts ask what connects incidents, not only what one report says.",
+        "steps": [
+          { "nodes": ["analyst", "router"], "text": "An analyst asks: \"What are the recurring causes of signal failures across the network?\" That is a whole-corpus question." },
+          { "nodes": ["vector", "llm"], "text": "Vector RAG returns the 8 chunks most similar to \"signal failure\" and summarises eight reports. It cannot see a pattern spread over thousands.", "mood": "problem" },
+          { "nodes": ["corpus", "extract", "graph"], "text": "Offline, an LLM reads every report and extracts components, suppliers, depots and causes as linked entities, each edge citing its report.", "mood": "fix" },
+          { "nodes": ["summaries", "llm"], "text": "Clusters of the graph are summarised in advance. The answer is built from them: one relay model appears in 212 failures across 9 depots.", "mood": "fix" },
+          { "nodes": ["router", "vector"], "text": "The graph is costly to build and to keep current, so the router still sends plain lookups, such as one depot's March incidents, to the vector index." }
+        ],
+        "outcome": "Analysts rate 78% of cross-report answers useful, up from 22%. The graph build took 3 days of LLM calls against 1 hour for the vector index."
+      }
+    }
+  ]
+}

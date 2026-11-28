@@ -1,0 +1,89 @@
+{
+  "sectionId": "reference-architecture",
+  "topics": [
+    {
+      "id": "reference-architecture-t01",
+      "title": "Five layers and three cross-cutting concerns",
+      "covers": ["Every request passes the gateway"],
+      "explanation": "An enterprise GenAI platform is five layers: channels, an AI gateway and policy layer, orchestration, capabilities (retrieval, tools, models) and the data foundation. Evaluation, observability and governance are wired into every one of them.",
+      "takeaway": "Every request passes the gateway, and permissions are enforced outside the model: that is the picture I draw first.",
+      "diagram": {
+        "direction": "TB",
+        "nodes": [
+          { "id": "channels", "label": "Channels", "kind": "client", "note": "web, widget, IDE, Slack, APIs" },
+          { "id": "gateway", "label": "AI gateway and policy layer", "kind": "gateway", "note": "auth, quotas, routing, guardrails" },
+          { "id": "orch", "label": "Orchestration", "kind": "service", "note": "workflows, agents, memory, budgets" },
+          { "id": "retrieval", "label": "Retrieval", "kind": "data", "note": "hybrid index, ACL pre-filter" },
+          { "id": "tools", "label": "Tools via MCP", "kind": "tool", "note": "business APIs, SQL, sandbox" },
+          { "id": "models", "label": "Models", "kind": "model", "note": "frontier, open-weight, LoRA" },
+          { "id": "data", "label": "Data foundation", "kind": "data", "note": "lakehouse, CDC, vectors, lineage" },
+          { "id": "cross", "label": "Cross-cutting", "kind": "metric", "note": "eval, observability, governance" }
+        ],
+        "edges": [
+          { "from": "channels", "to": "gateway", "label": "every request" },
+          { "from": "gateway", "to": "orch" },
+          { "from": "orch", "to": "retrieval" },
+          { "from": "orch", "to": "tools" },
+          { "from": "orch", "to": "models" },
+          { "from": "retrieval", "to": "data" },
+          { "from": "tools", "to": "data" },
+          { "from": "channels", "to": "models", "label": "direct call", "style": "blocked" },
+          { "from": "gateway", "to": "cross", "label": "traces, cost tags", "style": "control" },
+          { "from": "orch", "to": "cross", "label": "evals, audit", "style": "control" }
+        ]
+      },
+      "scenario": {
+        "title": "One platform behind thirty apps",
+        "setting": "A 12,000-person insurer runs one GenAI platform behind 30 internal apps. A claims handler asks the Teams bot whether a storm-damage claim is covered.",
+        "steps": [
+          { "nodes": ["channels", "gateway"], "text": "The question leaves the Teams bot. Like every request from all 30 apps, it enters the platform through the one gateway." },
+          { "nodes": ["gateway", "orch"], "text": "The gateway checks who is asking and the team's quota, redacts a policy number, tags the cost to the claims team and hands the request to orchestration." },
+          { "nodes": ["orch", "retrieval", "data"], "text": "Orchestration assembles the context. Retrieval runs a hybrid search over the data foundation, pre-filtered to what this handler may read." },
+          { "nodes": ["orch", "tools", "models"], "text": "Orchestration calls a claims API through MCP for the policy's status, then the routed model answers with citations in 3.1 s." },
+          { "nodes": ["channels", "models"], "text": "A new team wires its app straight to a model API to ship faster: no quota, no redaction, no cost tag. Its $9,000 month shows on nobody's dashboard.", "mood": "problem" },
+          { "nodes": ["gateway", "cross"], "text": "The direct route is closed. Through the gateway, every call leaves a trace and a cost tag, and prompt changes pass the eval gate before release.", "mood": "fix" }
+        ],
+        "outcome": "All 30 apps share one path: quotas, redaction and cost tags apply to every call, and the one direct integration, $9,000 a month unseen, now sits behind the gateway."
+      }
+    },
+    {
+      "id": "reference-architecture-t02",
+      "title": "Draw it first, then zoom in",
+      "covers": ["Enterprise GenAI platform"],
+      "explanation": "In a design round, draw the reference picture in the first 10 minutes, then zoom into the layer the question is really about. Mapping the case onto every layer shows what you skipped: usually evaluation, observability or governance.",
+      "takeaway": "Let me draw the layers first; then I will go deep on the one this question is really about.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "prompt", "label": "Design prompt", "kind": "user", "note": "45-60 minutes" },
+          { "id": "picture", "label": "Reference picture", "kind": "service", "note": "five layers, three concerns" },
+          { "id": "map", "label": "Map the case", "kind": "service", "note": "each part gets a layer" },
+          { "id": "cross", "label": "Cross-cutting check", "kind": "metric", "note": "eval, observability, governance" },
+          { "id": "zoom", "label": "Which layer is it about?", "kind": "decision" },
+          { "id": "deep", "label": "Deep-dive", "kind": "service", "note": "the layer that carries the risk" },
+          { "id": "others", "label": "Other layers", "kind": "service", "note": "one line each" }
+        ],
+        "edges": [
+          { "from": "prompt", "to": "picture", "label": "first 10 minutes" },
+          { "from": "picture", "to": "map" },
+          { "from": "map", "to": "cross", "label": "anything skipped?", "style": "control" },
+          { "from": "map", "to": "zoom" },
+          { "from": "zoom", "to": "deep", "label": "go deep" },
+          { "from": "zoom", "to": "others" }
+        ]
+      },
+      "scenario": {
+        "title": "Three empty boxes at minute ten",
+        "setting": "A 45-minute round. The prompt: a support agent that issues refunds for a retailer with 1 million conversations a month.",
+        "steps": [
+          { "nodes": ["prompt", "picture"], "text": "After 8 minutes of requirements the candidate draws the five layers and the cross-cutting strip, before any detail." },
+          { "nodes": ["picture", "map"], "text": "Each part of the case gets a place: the intent router and the refund agent in orchestration, policy answers in retrieval, order lookups as tools." },
+          { "nodes": ["map", "cross"], "text": "The map shows three empty boxes: no eval set for refund decisions, no trace per tool call, no audit log. \"How do you know it works?\" has no answer.", "mood": "problem" },
+          { "nodes": ["map", "cross"], "text": "One line fills each: a golden set of 300 past refund cases, a trace for every call, an audit log of every approval.", "mood": "fix" },
+          { "nodes": ["zoom", "deep", "others"], "text": "The question is really about control of the refund action, so the deep-dive goes to orchestration. Every other layer keeps its one line." }
+        ],
+        "outcome": "With the picture drawn by minute 10, the candidate spends 15 minutes on the one hard layer and still names an eval set, traces and an audit log."
+      }
+    }
+  ]
+}

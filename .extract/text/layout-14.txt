@@ -1,0 +1,49 @@
+AI Architect Interview Handbook
+
+Pattern                          Use when                     Trade-off
+Human approval gate                                           Safety; slower, needs UX
+                                 Irreversible or high-impact
+Sub-agent with clean             actions                      Keeps main context small;
+context                                                       summary loses detail
+Blackboard / shared              Deep research or large       Loose coupling; conflicts and
+state                            codebases                    race conditions
+Tool gateway (MCP                                             Central auth, audit, rate limits;
+gateway)                         Many agents contributing to  extra hop
+                                 one artefact
+
+                                 Many tools across teams
+
+Interview questions
+
+  1. Workflow or agent: how do you decide? Can you draw the flowchart? If yes, workflow.
+     Agents for open-ended paths; consider cost, latency, testability, blast radius.
+
+  2. Walk me through the architecture of a multi-agent system you built. Use the Agentic
+     SDLC story: agents, orchestration, state, tools, guardrails, eval, metrics, what failed and
+     what you changed.
+
+  3. Error compounds across agents: with 95% per-step reliability, a 10-step chain
+     succeeds ~60%. How do you design for that? Fewer steps, verification after each
+     step, checkpoints, retries with idempotency, human gates, deterministic code where
+     possible.
+
+  4. How do you design good tools for an agent? Narrow, well-named, typed, helpful errors,
+     return only what is needed, idempotent, safe defaults, tested in evals.
+
+  5. Explain MCP. Why did the 2026 spec go stateless and why does an architect care?
+     Horizontal scaling behind plain load balancers, serverless/edge deployment, no sticky
+     sessions; simpler ops and multi-region.
+
+  6. MCP vs A2A: when do you need each? MCP for tool/data access; A2A when agents
+     owned by different teams or vendors must collaborate.
+
+  7. How do you secure an agent that can call internal APIs? Least-privilege scoped
+     credentials per tool, user-delegated OAuth, allow-lists, approval for writes, sandboxing,
+     audit logs, rate limits.
+
+  8. How do you stop an agent looping forever or burning ₹1 lakh overnight?
+     Step/token/cost budgets, loop detection, timeouts, kill switch, per-tenant quotas,
+     alerting.
+
+                                                              Page 14 of 34
+

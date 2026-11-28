@@ -1,0 +1,43 @@
+AI Architect Interview Handbook
+
+ 9. How do you give an agent long-term memory without leaking data between users?
+    Per-user scoped stores, explicit write policies, retention limits, PII filtering, retrieval
+    with user filters.
+
+10. How do you test an agent? Scenario-based evals with expected outcomes, trajectory
+    evaluation, tool-call mocks, sandboxed environments, regression suites, red-teaming.
+
+Module 6 — Fine-tuning and model customization
+
+The architect's job is mostly to know when fine-tuning is the wrong answer. Default
+ladder: better prompts → few-shot → RAG → tool use → fine-tuning → continued pre-
+training → training from scratch. Each step up costs more and is harder to undo.
+
+Key concepts
+
+     RAG adds knowledge; fine-tuning changes behaviour, format, style or narrow-task
+     skill. Fine-tuning is a poor way to inject facts that change.
+     Supervised fine-tuning (SFT) on input-output pairs; typical useful set: hundreds to a
+     few thousand high-quality examples.
+     Parameter-efficient fine-tuning (PEFT): LoRA (low-rank adapters), QLoRA (LoRA on
+     4-bit quantised base), adapters swappable per tenant or task.
+     Preference tuning: RLHF (reward model + PPO), DPO (direct preference optimisation,
+     simpler), GRPO and RL from verifiable rewards for reasoning tasks.
+     Distillation: use a large teacher model to generate data that trains a small, cheap
+     student for a narrow task.
+     Catastrophic forgetting: fine-tuning can degrade general abilities; keep a general eval
+     suite.
+     Data quality beats quantity: dedupe, balance, remove PII, consistent labels, hold-out
+     test set.
+     Ops: base model versioning, adapter registry, re-tuning when the base model
+     changes, licence terms for open-weight models.
+
+Design patterns
+
+Pattern                          Use when                   Trade-off
+RAG + base model
+                                 Knowledge-heavy, changing  No training; retrieval quality
+                                 facts                      caps answers
+
+                                                            Page 15 of 34
+

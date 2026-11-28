@@ -1,0 +1,107 @@
+{
+  "id": "module-01",
+  "kind": "module",
+  "number": 1,
+  "title": "ML and deep learning foundations",
+  "pages": [3, 5],
+  "summary": "You need enough fundamentals to choose between classical ML and an LLM, read an evaluation report critically, and talk credibly with data scientists. Depth expected: concepts and trade-offs, not derivations.",
+  "blocks": [
+    { "type": "heading", "text": "Key concepts" },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Supervised, unsupervised, self-supervised and reinforcement learning; where each shows up in a GenAI stack (pre-training is self-supervised, RLHF is RL).",
+        "Bias-variance trade-off, overfitting, regularisation (L1/L2, dropout, early stopping).",
+        "Train / validation / test splits, cross-validation, data leakage, temporal splits for time-series.",
+        "Metrics: precision, recall, F1, ROC-AUC, PR-AUC (use PR-AUC for imbalanced data), MAE/RMSE, calibration.",
+        "Neural network basics: embeddings, backpropagation, gradient descent, Adam, learning-rate schedules, batch size.",
+        "Architectures: CNNs (vision), RNN/LSTM (legacy sequence), Transformers (the default for language, and increasingly for vision and speech), encoder vs decoder vs encoder-decoder.",
+        "Embeddings and similarity: cosine vs dot product vs Euclidean; why normalised vectors make cosine and dot product equivalent.",
+        "Classical ML still wins for tabular data: gradient-boosted trees (XGBoost, LightGBM) beat LLMs on cost, latency and explainability for forecasting, churn, fraud."
+      ]
+    },
+    { "type": "heading", "text": "Design patterns" },
+    {
+      "type": "patterns",
+      "rows": [
+        {
+          "pattern": "Classical ML first",
+          "useWhen": "Structured/tabular prediction with labelled data",
+          "tradeOff": "Cheap and explainable, but needs feature engineering"
+        },
+        {
+          "pattern": "LLM as feature extractor",
+          "useWhen": "Unstructured text feeding a tabular model",
+          "tradeOff": "Adds signal; adds latency and cost per row"
+        },
+        {
+          "pattern": "Embedding + classifier",
+          "useWhen": "High-volume text classification",
+          "tradeOff": "Fast and cheap at inference; needs labelled set"
+        },
+        {
+          "pattern": "LLM zero/few-shot classifier",
+          "useWhen": "Low volume, changing labels, no training data",
+          "tradeOff": "Fast to ship; costly at scale, less consistent"
+        },
+        {
+          "pattern": "Champion / challenger",
+          "useWhen": "Replacing an existing model",
+          "tradeOff": "Safe rollout; needs traffic split and metrics"
+        },
+        {
+          "pattern": "Human-in-the-loop labelling",
+          "useWhen": "Cold start, low-confidence cases",
+          "tradeOff": "Builds training data; human cost"
+        }
+      ]
+    },
+    { "type": "heading", "text": "Interview questions" },
+    {
+      "type": "questions",
+      "items": [
+        {
+          "id": "module-01-iq01",
+          "question": "When would you NOT use an LLM?",
+          "pointer": "Tabular prediction, strict latency (<50 ms), deterministic rules, regulated decisions needing explainability, very high volume where cost per call dominates. Give a concrete example."
+        },
+        {
+          "id": "module-01-iq02",
+          "question": "Explain precision vs recall to a business stakeholder, and which matters for a fraud detector vs a content moderation filter.",
+          "pointer": "Fraud: recall (missed fraud is costly) balanced against reviewer load; moderation depends on harm of false negatives vs user friction."
+        },
+        {
+          "id": "module-01-iq03",
+          "question": "Your model has 98% accuracy but the business says it is useless. Why?",
+          "pointer": "Class imbalance; accuracy hides poor minority-class recall. Use PR-AUC, confusion matrix, cost-weighted metrics."
+        },
+        {
+          "id": "module-01-iq04",
+          "question": "What is data leakage and how have you seen it happen?",
+          "pointer": "Future info or target proxies in training features; random splits on time-series; duplicate records across splits."
+        },
+        {
+          "id": "module-01-iq05",
+          "question": "Encoder vs decoder vs encoder-decoder models: when do you use each?",
+          "pointer": "Encoders (BERT) for embeddings and classification; decoders (GPT-style) for generation; encoder-decoder (T5) for translation/summarisation."
+        },
+        {
+          "id": "module-01-iq06",
+          "question": "Cosine similarity vs dot product for embeddings?",
+          "pointer": "Equivalent on normalised vectors; dot product is faster; check what the embedding model was trained with."
+        },
+        {
+          "id": "module-01-iq07",
+          "question": "How do you detect and handle model drift?",
+          "pointer": "Monitor input distribution (PSI, KL divergence), prediction distribution and outcome metrics; retrain triggers; shadow evaluation."
+        },
+        {
+          "id": "module-01-iq08",
+          "question": "How would you explain a model's decision to a regulator?",
+          "pointer": "Global vs local explanations (SHAP, feature importance), model cards, decision logs, simpler surrogate models."
+        }
+      ]
+    }
+  ]
+}

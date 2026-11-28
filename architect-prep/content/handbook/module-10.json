@@ -1,0 +1,92 @@
+{
+  "id": "module-10",
+  "kind": "module",
+  "number": 10,
+  "title": "Data architecture for AI",
+  "pages": [24, 25],
+  "summary": "AI quality is capped by data quality. Architects are expected to connect GenAI to the existing data estate: warehouses, lakes, operational databases and document stores, with lineage and governance intact.",
+  "blocks": [
+    { "type": "heading", "text": "Key concepts" },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Lakehouse (Databricks, Snowflake, BigQuery, Microsoft Fabric): one governed store for structured and unstructured data; open table formats (Delta, Iceberg).",
+        "Batch vs streaming ingestion (Kafka, Kinesis, Pub/Sub); change data capture (Debezium) to keep indexes fresh.",
+        "Unstructured data pipeline: document parsing, OCR, metadata extraction, dedupe, classification, PII tagging before indexing.",
+        "Feature stores (Feast, Databricks Feature Store, which absorbed Tecton in 2025) for classical ML: online/offline consistency.",
+        "Semantic layer and data catalogue (dbt Semantic Layer, Unity Catalog, Purview): business definitions that make text-to-SQL reliable.",
+        "Data contracts between producers and AI consumers: schema, freshness, quality SLAs.",
+        "Lineage and provenance: which source document produced which answer; needed for audit and deletion.",
+        "Embedding lifecycle: model versioning, re-embedding cost, dual-index migration."
+      ]
+    },
+    { "type": "heading", "text": "Design patterns" },
+    {
+      "type": "patterns",
+      "rows": [
+        {
+          "pattern": "Medallion (bronze/silver/gold) for AI corpora",
+          "useWhen": "Many raw sources feed RAG",
+          "tradeOff": "Clean, reprocessable; storage and pipeline cost"
+        },
+        {
+          "pattern": "CDC-driven index refresh",
+          "useWhen": "Source data changes often",
+          "tradeOff": "Fresh answers; pipeline complexity"
+        },
+        {
+          "pattern": "Text-to-SQL over semantic layer",
+          "useWhen": "Analytics questions in natural language",
+          "tradeOff": "Correct numbers; semantic layer must exist"
+        },
+        {
+          "pattern": "Dual-index (blue/green) re-embedding",
+          "useWhen": "Changing embedding model",
+          "tradeOff": "Zero-downtime migration; double storage briefly"
+        },
+        {
+          "pattern": "Data mesh with AI-ready data products",
+          "useWhen": "Large org, domain-owned data",
+          "tradeOff": "Scales ownership; governance coordination"
+        },
+        {
+          "pattern": "Event-driven AI pipelines",
+          "useWhen": "Process documents or events as they arrive",
+          "tradeOff": "Near real-time; ordering and retries to handle"
+        }
+      ]
+    },
+    { "type": "heading", "text": "Interview questions" },
+    {
+      "type": "questions",
+      "items": [
+        {
+          "id": "module-10-iq01",
+          "question": "Design the ingestion pipeline for 10 years of mixed PDFs, emails and spreadsheets.",
+          "pointer": "Parsing by type, OCR, dedupe, metadata, PII tagging, chunking, embedding, idempotent jobs, error queue, lineage."
+        },
+        {
+          "id": "module-10-iq02",
+          "question": "How do you let business users ask questions over the data warehouse in natural language?",
+          "pointer": "Text-to-SQL grounded in semantic layer, schema retrieval, query validation, read-only roles, row limits, show the SQL, eval set of questions."
+        },
+        {
+          "id": "module-10-iq03",
+          "question": "You need to change embedding models on a 50M-chunk index. How?",
+          "pointer": "Dual index, backfill in batches, compare retrieval metrics, switch traffic, retire old index; estimate cost and time."
+        },
+        {
+          "id": "module-10-iq04",
+          "question": "How do you handle a DPDP/GDPR deletion request across a RAG system?",
+          "pointer": "Lineage from person → documents → chunks → vectors → caches → logs; delete and verify; avoid PII in fine-tuning data."
+        },
+        {
+          "id": "module-10-iq05",
+          "question": "Where should AI-generated data (summaries, extracted fields) live?",
+          "pointer": "Back in governed stores with provenance flags, versioned, so downstream users know it is machine-generated."
+        }
+      ]
+    }
+  ]
+}

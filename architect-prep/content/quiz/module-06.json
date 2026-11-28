@@ -1,0 +1,265 @@
+{
+  "sectionId": "module-06",
+  "questions": [
+    {
+      "id": "module-06-q01",
+      "sectionId": "module-06",
+      "topic": "RAG vs fine-tuning",
+      "type": "scenario",
+      "difficulty": 1,
+      "stem": "A business sponsor wants to fine-tune a model on the company's policy documents so that it \"knows\" them. The documents change every month and access differs by department. What should the architect advise?",
+      "options": [
+        "Fine-tune again each month on the latest version of the documents",
+        "Use RAG for knowledge; keep fine-tuning for style and format",
+        "Run continued pre-training on the complete document corpus",
+        "Train one LoRA adapter per department on that department's documents"
+      ],
+      "answerIndex": 1,
+      "explanation": "RAG adds knowledge and handles freshness, citations and access control, while fine-tuning changes behaviour, format or style and is a poor way to inject facts that change. Per-department adapters would still bake changing facts into weights.",
+      "source": {
+        "page": 16,
+        "quote": "RAG for knowledge; fine-tuning for style/format; explain freshness, citations, access control and cost."
+      }
+    },
+    {
+      "id": "module-06-q02",
+      "sectionId": "module-06",
+      "topic": "Customisation ladder",
+      "type": "scenario",
+      "difficulty": 1,
+      "stem": "A zero-shot prompt returns summaries in an inconsistent layout, and an engineer proposes a LoRA fine-tune to fix it. What should the architect have the team try first?",
+      "options": [
+        "QLoRA on a 4-bit quantised base, the cheapest way to fine-tune",
+        "Continued pre-training, the most durable fix for format",
+        "A distilled student model, the cheapest one to retrain",
+        "Better prompts and few-shot examples, the easiest to undo"
+      ],
+      "answerIndex": 3,
+      "explanation": "The default ladder starts with better prompts and few-shot examples, and each step up costs more and is harder to undo, so fine-tuning comes only after the cheaper steps fail. QLoRA lowers the cost of fine-tuning, but it is still fine-tuning.",
+      "source": {
+        "page": 15,
+        "quote": "Default ladder: better prompts → few-shot → RAG → tool use → fine-tuning → continued pre-training → training from scratch. Each step up costs more and is harder to undo."
+      }
+    },
+    {
+      "id": "module-06-q03",
+      "sectionId": "module-06",
+      "topic": "LoRA",
+      "type": "application",
+      "difficulty": 2,
+      "stem": "A platform must give 200 tenants their own narrow behaviour on one shared base model. Why is LoRA a cheap fit for this?",
+      "options": [
+        "The base stays frozen; each tenant trains small low-rank matrices",
+        "The base is quantised to 4 bits; each tenant then retrains all weights",
+        "The base keeps its early layers; each tenant retrains the final layers",
+        "The base acts as a teacher; each tenant distils its own small student"
+      ],
+      "answerIndex": 0,
+      "explanation": "LoRA freezes the base weights and trains only small low-rank matrices, which gives tiny files, fast training and many adapters on one base. A 4-bit quantised base is what QLoRA adds, and it still trains adapters, not all the weights.",
+      "source": {
+        "page": 16,
+        "quote": "Freeze base weights, train small low-rank matrices; tiny files, fast training, many adapters on one base."
+      }
+    },
+    {
+      "id": "module-06-q04",
+      "sectionId": "module-06",
+      "topic": "Distillation",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "A large model classifies support tickets accurately. The task is stable, volume is millions of tickets a day, and inference cost and latency are now the main complaint. Which move fits, and what should be checked first?",
+      "options": [
+        "Add a LoRA adapter to the large model; check that base upgrades are budgeted",
+        "Add RAG to the large model; check that retrieval quality does not cap the answers",
+        "Distil to a small model; check the break-even of savings against training cost",
+        "Tune the large model with DPO; check that the preference pairs are consistent"
+      ],
+      "answerIndex": 2,
+      "explanation": "A stable, narrow, high-volume task that a large model already handles is the case for distillation, which can make inference 5-20x cheaper, provided the savings pay back the training cost. A LoRA adapter customises behaviour but leaves the large model serving every request, so the cost and latency complaint remains.",
+      "source": {
+        "page": 16,
+        "quote": "Stable narrow task, high volume, large model already works; compute break-even on inference savings vs training cost."
+      }
+    },
+    {
+      "id": "module-06-q05",
+      "sectionId": "module-06",
+      "topic": "DPO vs RLHF",
+      "type": "application",
+      "difficulty": 3,
+      "stem": "A team has pairs of preferred and rejected responses and wants to tune a model toward the preferred style. It values a simple, stable training setup over flexibility. Which preference-tuning method fits, and why?",
+      "options": [
+        "RLHF, because it is the more flexible of the two approaches",
+        "DPO, because it optimises a learned reward model with PPO",
+        "RLHF, because it trains on the pairs without an RL loop",
+        "DPO, because it trains on the pairs without a reward model"
+      ],
+      "answerIndex": 3,
+      "explanation": "DPO trains directly on preference pairs without a separate reward model or RL loop, which makes it simpler and more stable. RLHF, which adds a reward model and PPO, is the more flexible method, but flexibility is not what this team is asking for.",
+      "source": {
+        "page": 16,
+        "quote": "DPO trains directly on preference pairs without a separate reward model or RL loop; simpler and more stable; RLHF more flexible."
+      }
+    },
+    {
+      "id": "module-06-q06",
+      "sectionId": "module-06",
+      "topic": "Pre-deployment evaluation",
+      "type": "scenario",
+      "difficulty": 3,
+      "stem": "A fine-tuned model beats the baseline on its target-task eval, and the team wants to ship it today. Which check is still missing before deployment?",
+      "options": [
+        "A second tuning pass on the hold-out set, since it closes the remaining errors",
+        "A general capability regression run, since tuning can degrade other skills",
+        "A re-embedding of the document corpus, since the model weights have changed",
+        "A larger training set, since the quantity of examples drives final quality"
+      ],
+      "answerIndex": 1,
+      "explanation": "Fine-tuning can cause catastrophic forgetting, so a general eval suite belongs alongside the task eval, together with safety tests, latency and cost checks and shadow traffic. Training on the hold-out set would destroy the one clean measure of quality.",
+      "source": {
+        "page": 15,
+        "quote": "Catastrophic forgetting: fine-tuning can degrade general abilities; keep a general eval suite."
+      }
+    },
+    {
+      "id": "module-06-q07",
+      "sectionId": "module-06",
+      "topic": "Base model upgrades",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "A vendor releases a new version of the base model on which 30 production LoRA adapters were trained. What does this mean for the adapters?",
+      "options": [
+        "They need retraining and new evals; pin versions and budget the migration",
+        "They carry over unchanged; adapter weights are independent of the base weights",
+        "They need only a registry update; the adapter files point at the new base",
+        "They should be merged into the new base; merged weights survive later upgrades"
+      ],
+      "answerIndex": 0,
+      "explanation": "Adapters are trained against a specific base, so a base upgrade means re-running training and evals, with version pinning and a planned migration budget as a hidden ongoing cost. They do not carry over unchanged, which is exactly the trade-off of the adapter-per-task pattern.",
+      "source": {
+        "page": 16,
+        "quote": "Re-run training and evals; version pinning; plan the migration budget; this is a hidden ongoing cost."
+      }
+    },
+    {
+      "id": "module-06-q08",
+      "sectionId": "module-06",
+      "topic": "Embedding fine-tuning",
+      "type": "application",
+      "difficulty": 2,
+      "stem": "A legal assistant writes well-formed answers, but its vector search often fails to surface the relevant documents when queries use specialist legal terms. Which customisation targets the problem, and what follow-up work does it create?",
+      "options": [
+        "Fine-tune the generator on legal text; its adapters must be versioned",
+        "Distil the generator to a small model; data and evals must be built",
+        "Fine-tune the embedding model; the corpus must then be re-embedded",
+        "Generate synthetic legal documents; bias in them must be monitored"
+      ],
+      "answerIndex": 2,
+      "explanation": "Weak retrieval on domain vocabulary is the case for embedding model fine-tuning, which brings big retrieval gains but requires re-embedding the corpus. Fine-tuning the generator changes how answers are written, not which documents are found.",
+      "source": {
+        "page": 16,
+        "quote": "Domain vocabulary retrieval is weak (medical, legal)"
+      }
+    },
+    {
+      "id": "module-06-q09",
+      "sectionId": "module-06",
+      "topic": "Synthetic data",
+      "type": "application",
+      "difficulty": 2,
+      "stem": "A team has only 80 labelled examples and plans to have an LLM write thousands more for supervised fine-tuning. Which risk comes specifically from sourcing the examples this way?",
+      "options": [
+        "Stale knowledge once the underlying facts have changed",
+        "Bias and model collapse in the model trained on them",
+        "Catastrophic forgetting of the model's general abilities",
+        "Retraining that is needed after each base model upgrade"
+      ],
+      "answerIndex": 1,
+      "explanation": "Synthetic data generation gives fast data when labels are scarce, at the risk of bias and model collapse as the model learns from machine-written text. Catastrophic forgetting is a risk of fine-tuning on any data, however it was produced, so it is not what this choice adds.",
+      "source": {
+        "page": 16,
+        "quote": "Fast data; risk of bias and model collapse"
+      }
+    },
+    {
+      "id": "module-06-q10",
+      "sectionId": "module-06",
+      "topic": "Data quality",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "For a supervised fine-tune, a team can use 300,000 scraped examples with duplicates and inconsistent labels, or 2,000 curated, deduplicated examples with a hold-out test set. Which is the sounder starting point?",
+      "options": [
+        "The 2,000 curated examples, with the learning curve measured as data grows",
+        "The 300,000 scraped examples, since scale averages out the label noise",
+        "The 300,000 scraped examples, with the hold-out set folded in for extra coverage",
+        "The 2,000 curated examples, repeated many times to match the larger set's size"
+      ],
+      "answerIndex": 0,
+      "explanation": "Data quality beats quantity, and a useful SFT set is typically hundreds to a few thousand high-quality examples, with the learning curve showing whether more would help. Sheer volume does not compensate for duplicates and inconsistent labels.",
+      "source": {
+        "page": 15,
+        "quote": "Data quality beats quantity: dedupe, balance, remove PII, consistent labels, hold-out test set."
+      }
+    },
+    {
+      "id": "module-06-q11",
+      "sectionId": "module-06",
+      "topic": "RAG plus fine-tuning",
+      "type": "scenario",
+      "difficulty": 3,
+      "stem": "A clinical assistant must write notes in a strict house format that prompting and few-shot examples have not made reliable, and it must reflect guidelines that are revised every month. Which design fits, and what is its trade-off?",
+      "options": [
+        "A generator fine-tuned monthly on guidelines and format; one model to maintain",
+        "RAG for the guidelines and the format on a base model; retrieval caps the answers",
+        "A small model distilled monthly from the guidelines; cheaper inference per note",
+        "RAG for guidelines plus a format-tuned generator; two things to maintain"
+      ],
+      "answerIndex": 3,
+      "explanation": "Changing knowledge belongs in retrieval and a stubborn domain format in a fine-tuned generator, which gives the best of both at the price of two things to maintain. Fine-tuning monthly on the guidelines uses fine-tuning to inject facts that change, which is what it does poorly.",
+      "source": {
+        "page": 16,
+        "quote": "Domain format plus changing knowledge"
+      }
+    },
+    {
+      "id": "module-06-q12",
+      "sectionId": "module-06",
+      "topic": "Training set size",
+      "type": "application",
+      "difficulty": 2,
+      "stem": "Before approving a LoRA fine-tune for a narrow classification task, a sponsor asks how many labelled examples to budget for. Which planning answer is soundest?",
+      "options": [
+        "Often 20-50 examples; LoRA trains only a few small matrices",
+        "Often 100,000 or more; smaller sets cause catastrophic forgetting",
+        "Often 500-5,000 quality examples; confirm with a learning curve",
+        "Often 500-5,000 examples; label quality can be fixed after training"
+      ],
+      "answerIndex": 2,
+      "explanation": "The need depends on the task, but supervised fine-tuning with LoRA often works with 500-5,000 quality examples, and a learning curve shows whether more data is still helping. The same number of poorly labelled examples is not equivalent, because data quality beats quantity.",
+      "source": {
+        "page": 16,
+        "quote": "Depends on task; often 500-5,000 quality examples for SFT with LoRA; measure learning curve."
+      }
+    },
+    {
+      "id": "module-06-q13",
+      "sectionId": "module-06",
+      "topic": "QLoRA",
+      "type": "application",
+      "difficulty": 2,
+      "stem": "A team wants to fine-tune a large open-weight model, but the base model at full precision does not fit on the one GPU it has. Which technique suits this constraint?",
+      "options": [
+        "QLoRA: train an adapter on a 4-bit quantised copy of the base",
+        "Distillation: train a small student on the large model's outputs",
+        "LoRA: freeze the base weights and train a low-rank adapter",
+        "Continued pre-training: update all base weights on domain text"
+      ],
+      "answerIndex": 0,
+      "explanation": "QLoRA is LoRA on a 4-bit quantised base: quantising the frozen base cuts the memory it takes, and only the small adapter is trained. Plain LoRA also trains just an adapter, but it still loads the frozen base at full precision, which is what does not fit here. Distillation would produce a different, smaller model, and continued pre-training updates every base weight, which needs more memory, not less.",
+      "source": {
+        "page": 15,
+        "quote": "QLoRA (LoRA on 4-bit quantised base)"
+      }
+    }
+  ]
+}

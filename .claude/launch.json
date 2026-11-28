@@ -1,0 +1,32 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "architect-prep",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "architect-prep",
+        "run",
+        "dev"
+      ],
+      "port": 5173
+    },
+    {
+      "name": "architect-prep-stub",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        ".tools/dev-with-stub.mjs"
+      ],
+      "port": 5180
+    },
+    {
+      "name": "architect-prep-second",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        ".tools/preview-second.mjs"
+      ],
+      "port": 5181
+    }
+  ]
+}

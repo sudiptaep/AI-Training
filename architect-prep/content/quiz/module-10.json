@@ -1,0 +1,265 @@
+{
+  "sectionId": "module-10",
+  "questions": [
+    {
+      "id": "module-10-q01",
+      "sectionId": "module-10",
+      "topic": "Data quality",
+      "type": "scenario",
+      "difficulty": 1,
+      "stem": "A RAG assistant gives weak answers. Its corpus is full of duplicates, outdated versions and badly parsed scans, and the team proposes moving to a stronger model. What should the architect point out?",
+      "options": [
+        "A stronger model will compensate for most of the corpus defects",
+        "Answer quality is capped by data quality, so fix the corpus first",
+        "A larger context window will let the model sort out the versions",
+        "Answer quality depends mainly on prompt wording, so tune that first"
+      ],
+      "answerIndex": 1,
+      "explanation": "AI quality is capped by data quality, so no model upgrade lifts answers above what a duplicated, stale and badly parsed corpus allows. The stronger model is tempting because it is quick to try, but it leaves that cap where it is.",
+      "source": {
+        "page": 24,
+        "quote": "AI quality is capped by data quality."
+      }
+    },
+    {
+      "id": "module-10-q02",
+      "sectionId": "module-10",
+      "topic": "CDC index refresh",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "A RAG assistant answers from a product catalogue whose prices and stock levels change many times a day, but its index is rebuilt weekly and answers are stale. Which pattern fits, and at what cost?",
+      "options": [
+        "Medallion layering; a cleaner corpus for more pipeline cost",
+        "Dual-index re-embedding; zero downtime for briefly doubled storage",
+        "Data mesh products; scaled ownership for more coordination",
+        "CDC-driven index refresh; fresh answers for more complexity"
+      ],
+      "answerIndex": 3,
+      "explanation": "When source data changes often, change data capture pushes those changes into the index so answers stay fresh, at the price of pipeline complexity. Dual-index re-embedding also rebuilds an index, but it is for changing the embedding model, not for keeping up with changing rows.",
+      "source": {
+        "page": 24,
+        "quote": "Batch vs streaming ingestion (Kafka, Kinesis, Pub/Sub); change data capture (Debezium) to keep indexes fresh."
+      }
+    },
+    {
+      "id": "module-10-q03",
+      "sectionId": "module-10",
+      "topic": "Ingestion pipeline",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "A backfill of ten years of mixed PDFs, emails and spreadsheets crashes at 60%. The rerun creates duplicate chunks, and files that failed to parse simply vanish from the corpus. Which missing pipeline properties explain both symptoms?",
+      "options": [
+        "Streaming ingestion and larger embedding batches",
+        "Parsing by file type and OCR for scanned pages",
+        "Idempotent jobs and an error queue for failures",
+        "Lineage records and PII tags on every chunk"
+      ],
+      "answerIndex": 2,
+      "explanation": "Idempotent jobs let a rerun repeat work without duplicating chunks, and an error queue keeps failed files visible for retry instead of losing them. Parsing by type and OCR would reduce parse failures, but any file that still failed would vanish, and the rerun would still duplicate chunks.",
+      "source": {
+        "page": 25,
+        "quote": "Parsing by type, OCR, dedupe, metadata, PII tagging, chunking, embedding, idempotent jobs, error queue, lineage."
+      }
+    },
+    {
+      "id": "module-10-q04",
+      "sectionId": "module-10",
+      "topic": "Feature stores",
+      "type": "application",
+      "difficulty": 1,
+      "stem": "A classical fraud-scoring model scores well offline but worse in production, because its input values are computed one way in the batch training pipeline and another way at serving time. Which data component targets this problem?",
+      "options": [
+        "A feature store",
+        "A semantic layer",
+        "A vector database",
+        "A lakehouse"
+      ],
+      "answerIndex": 0,
+      "explanation": "Feature stores serve classical ML and exist to keep online and offline feature values consistent. A semantic layer also standardises definitions, but its job is to hold business definitions that make text-to-SQL reliable.",
+      "source": {
+        "page": 24,
+        "quote": "Feature stores (Feast, Databricks Feature Store, which absorbed Tecton in 2025) for classical ML: online/offline consistency."
+      }
+    },
+    {
+      "id": "module-10-q05",
+      "sectionId": "module-10",
+      "topic": "Semantic layer",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "A prototype lets business users ask questions in natural language; the LLM writes SQL directly against raw warehouse tables, and its revenue figures disagree with finance reports. What is the missing foundation?",
+      "options": [
+        "A vector index built over all rows exported from the warehouse",
+        "A fine-tuned model trained on the raw table definitions",
+        "A higher row limit so that queries scan complete tables",
+        "A semantic layer that holds the agreed business definitions"
+      ],
+      "answerIndex": 3,
+      "explanation": "Text-to-SQL gives correct numbers only when it is grounded in a semantic layer of business definitions, and the pattern's trade-off is that this layer has to exist first. Training on raw table definitions teaches structure, not what the business means by revenue.",
+      "source": {
+        "page": 24,
+        "quote": "Semantic layer and data catalogue (dbt Semantic Layer, Unity Catalog, Purview): business definitions that make text-to-SQL reliable."
+      }
+    },
+    {
+      "id": "module-10-q06",
+      "sectionId": "module-10",
+      "topic": "Text-to-SQL guardrails",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "A text-to-SQL assistant for business users runs generated queries under the ETL service account, which has write access, and hides the SQL from users. Which change set fits a sound design?",
+      "options": [
+        "Keep the account, and add a prompt rule that forbids any writes",
+        "Use a read-only role, validate queries, and show the SQL",
+        "Keep the account, and review the query log once every month",
+        "Use a read-only role, and keep the SQL hidden to avoid confusion"
+      ],
+      "answerIndex": 1,
+      "explanation": "Generated SQL should pass query validation and run under read-only roles with row limits, and the SQL is shown to the user rather than hidden. Fixing only the role still hides the query, and a prompt rule against writes is not an access control.",
+      "source": {
+        "page": 25,
+        "quote": "Text-to-SQL grounded in semantic layer, schema retrieval, query validation, read-only roles, row limits, show the SQL, eval set of questions."
+      }
+    },
+    {
+      "id": "module-10-q07",
+      "sectionId": "module-10",
+      "topic": "Data contracts",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "An upstream team renames a column and starts delivering its feed a day late. The RAG ingestion job keeps running and silently indexes incomplete, stale records. Which mechanism should have set these expectations between the two teams?",
+      "options": [
+        "A feature store that keeps online and offline values consistent",
+        "A lineage graph that traces each answer to its source document",
+        "A data contract that covers schema, freshness and quality SLAs",
+        "A semantic layer that holds business definitions of each metric"
+      ],
+      "answerIndex": 2,
+      "explanation": "A data contract between the producer and the AI consumer fixes schema, freshness and quality SLAs, which are exactly what broke here. Lineage would help trace the damage afterwards, but it does not commit the producer to anything.",
+      "source": {
+        "page": 24,
+        "quote": "Data contracts between producers and AI consumers: schema, freshness, quality SLAs."
+      }
+    },
+    {
+      "id": "module-10-q08",
+      "sectionId": "module-10",
+      "topic": "Embedding migration",
+      "type": "scenario",
+      "difficulty": 3,
+      "stem": "You must move a 50M-chunk production index to a new embedding model without downtime. Which plan is sound?",
+      "options": [
+        "Backfill a second index in batches, compare retrieval metrics, then switch traffic",
+        "Re-embed chunks in place, batch by batch, while queries continue against the index",
+        "Switch queries to the new model at once, then re-embed chunks in the background",
+        "Backfill a second index in batches, then switch traffic as soon as it completes"
+      ],
+      "answerIndex": 0,
+      "explanation": "The dual-index (blue/green) approach builds the new index beside the old one, backfills in batches, compares retrieval metrics, switches traffic and only then retires the old index, accepting double storage briefly. Switching the moment the backfill completes skips the comparison that shows whether the new model retrieves as well as the old.",
+      "source": {
+        "page": 25,
+        "quote": "Dual index, backfill in batches, compare retrieval metrics, switch traffic, retire old index; estimate cost and time."
+      }
+    },
+    {
+      "id": "module-10-q09",
+      "sectionId": "module-10",
+      "topic": "Deletion requests",
+      "type": "scenario",
+      "difficulty": 3,
+      "stem": "A user files a deletion request under the DPDP Act. The team deletes that person's source documents from the document store and closes the ticket. What does a complete answer for a RAG system still require?",
+      "options": [
+        "Waiting for the next scheduled index rebuild to drop the orphaned vectors",
+        "Adding a retrieval filter that hides that person's chunks from all results",
+        "Re-embedding the corpus with a new model so that old vectors are replaced",
+        "Following lineage to delete chunks, vectors, caches and logs, then verifying"
+      ],
+      "answerIndex": 3,
+      "explanation": "Deletion follows lineage from the person to documents, chunks, vectors, caches and logs, and it ends with verifying that nothing remains. A retrieval filter only hides the data, and waiting for a rebuild leaves caches and logs untouched and nothing verified.",
+      "source": {
+        "page": 25,
+        "quote": "Lineage from person → documents → chunks → vectors → caches → logs; delete and verify; avoid PII in fine-tuning data."
+      }
+    },
+    {
+      "id": "module-10-q10",
+      "sectionId": "module-10",
+      "topic": "AI-generated data",
+      "type": "application",
+      "difficulty": 2,
+      "stem": "A pipeline uses an LLM to produce contract summaries and extracted fields that other teams will reuse in reports. Where should this output live?",
+      "options": [
+        "In governed stores, versioned and flagged as machine-generated",
+        "In the vector index only, since it is derived from source text",
+        "In the source tables, written over the original field values",
+        "In an application cache, kept apart from the governed estate"
+      ],
+      "answerIndex": 0,
+      "explanation": "AI-generated data goes back into governed stores with provenance flags and versioning, so downstream users know it is machine-generated. Keeping it apart from the governed estate looks cautious, but it removes the provenance and governance that safe reuse depends on.",
+      "source": {
+        "page": 25,
+        "quote": "Back in governed stores with provenance flags, versioned, so downstream users know it is machine-generated."
+      }
+    },
+    {
+      "id": "module-10-q11",
+      "sectionId": "module-10",
+      "topic": "Medallion corpus",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "A RAG corpus is fed by a dozen raw sources: wiki exports, scanned PDFs, ticket dumps and shared drives. Each time the team improves its parsing or cleaning logic, it has to pull everything from the source systems again. Which pattern fits, and what does it cost?",
+      "options": [
+        "CDC-driven index refresh; more complexity in the pipeline",
+        "Medallion layers for the corpus; more storage and pipeline cost",
+        "Data mesh with AI-ready data products; governance coordination",
+        "Dual-index (blue/green) re-embedding; double storage for a while"
+      ],
+      "answerIndex": 1,
+      "explanation": "A medallion (bronze/silver/gold) layout suits a corpus fed by many raw sources: the data ends up clean and stays reprocessable when the logic improves, at the price of storage and pipeline cost. CDC keeps an index fresh as sources change, but it does not make what was already ingested reprocessable.",
+      "source": {
+        "page": 24,
+        "quote": "Clean, reprocessable; storage and pipeline cost"
+      }
+    },
+    {
+      "id": "module-10-q12",
+      "sectionId": "module-10",
+      "topic": "Event-driven pipelines",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "Claims documents must be classified and summarised within a minute of upload, so the team replaces its hourly batch job with a pipeline that processes each upload as an event. Which new concern must the design handle?",
+      "options": [
+        "Ordering of events and retries of failed ones",
+        "Double storage while two indexes run side by side",
+        "Governance coordination between domain teams",
+        "A semantic layer that has to exist beforehand"
+      ],
+      "answerIndex": 0,
+      "explanation": "Event-driven pipelines process documents as they arrive and give near real-time results, but events can arrive out of order or fail, so ordering and retries have to be handled. Double storage is the price of a dual-index migration, which is not what is changing here.",
+      "source": {
+        "page": 25,
+        "quote": "Near real-time; ordering and retries to handle"
+      }
+    },
+    {
+      "id": "module-10-q13",
+      "sectionId": "module-10",
+      "topic": "Data mesh",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "In a large group, the central AI team has become a bottleneck: it cleans and documents every dataset itself, and domain teams wait months for their data to reach the assistants. Which pattern addresses this, and what does it demand?",
+      "options": [
+        "Medallion layers for the corpus; more storage and pipeline cost",
+        "A feature store for every team; online and offline consistency",
+        "Data mesh with AI-ready data products; governance coordination",
+        "Event-driven AI pipelines; handling of ordering and retries"
+      ],
+      "answerIndex": 2,
+      "explanation": "A data mesh suits a large organisation with domain-owned data: each domain publishes AI-ready data products, which scales ownership, and the cost is coordinating governance across the domains. A medallion layout improves how a corpus is refined; it leaves the central team as the bottleneck.",
+      "source": {
+        "page": 25,
+        "quote": "Scales ownership; governance coordination"
+      }
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+AI Architect Interview Handbook
+2. Explain precision vs recall to a business stakeholder, and which matters for a fraud detector vs a content moderation filter. Fraud: recall (missed fraud is costly) balanced against reviewer load; moderation depends on harm of false negatives vs user friction.
+3. Your model has 98% accuracy but the business says it is useless. Why? Class imbalance; accuracy hides poor minority-class recall. Use PR-AUC, confusion matrix, cost-weighted metrics.
+4. What is data leakage and how have you seen it happen? Future info or target proxies in training features; random splits on time-series; duplicate records across splits.
+5. Encoder vs decoder vs encoder-decoder models: when do you use each? Encoders (BERT) for embeddings and classification; decoders (GPT-style) for generation; encoder-decoder (T5) for translation/summarisation.
+6. Cosine similarity vs dot product for embeddings? Equivalent on normalised vectors; dot product is faster; check what the embedding model was trained with.
+7. How do you detect and handle model drift? Monitor input distribution (PSI, KL divergence), prediction distribution and outcome metrics; retrain triggers; shadow evaluation.
+8. How would you explain a model's decision to a regulator? Global vs local explanations (SHAP, feature importance), model cards, decision logs, simpler surrogate models.
+Module 2 — LLM fundamentals and model selection
+This is the round where interviewers check you understand what is happening under the API. You should be able to explain a transformer in 2 minutes and pick a model for a use case with numbers. Key concepts
+Tokenisation (BPE, SentencePiece): cost and context limits are in tokens; non-English text such as Hindi or Bengali often costs 2-4x more tokens than English. Transformer: self-attention (Q, K, V), multi-head attention, positional encoding (RoPE), feed-forward layers, residuals, layer norm. Attention cost grows quadratically with sequence length. Training stages: pre-training (next-token prediction) → supervised fine-tuning (instruction following) → preference tuning (RLHF, DPO, constitutional methods). Inference: prefill (process prompt, compute-bound) vs decode (one token at a time, memory-bandwidth-bound); KV cache; time to first token (TTFT) vs tokens per second.
+Page 5 of 34
+
+

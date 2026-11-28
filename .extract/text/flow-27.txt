@@ -1,0 +1,14 @@
+AI Architect Interview Handbook
+System design case studies
+Use the same 8-step framework for every design question, and spend the first 5-8 minutes on requirements. Interviewers mark you down for jumping to a vector database in minute one. The 8-step answer framework (45-60 minutes)
+1. Clarify (5-8 min): users, use cases, success metric, scale (users, QPS, corpus size), latency SLO, budget, data sensitivity, regions.
+2. Decide if AI is needed and which kind: rules, classical ML, LLM workflow, or agent. 3. High-level architecture: draw the layers (client → gateway → orchestration →
+retrieval/tools → models → data → observability). 4. Deep-dive the hardest component (usually retrieval, agent control or serving). 5. Evaluation plan: offline golden set, online metrics, business KPI. 6. Security and governance: access control, injection defence, PII, audit. 7. Scale, cost and latency: back-of-envelope numbers, caching, routing, failure modes. 8. Roll-out and evolution: MVP → v2, what you would build first, what you deliberately
+skip.
+Case 1 — Enterprise knowledge assistant ("ChatGPT for our company")
+Requirements: 20K employees, SharePoint + Confluence + Jira, permissions must be respected, cited answers, <5 s p95. Design: connectors with ACL sync → parsing and chunking → hybrid index with ACL metadata → query rewrite → permission pre-filter → rerank → generate with citations → feedback. Key trade-offs: per-user filtering vs per-group indexes; freshness (CDC) vs cost; one large model vs router. Watch-outs: stale ACLs, duplicate documents, tables in PDFs, "I don't know" behaviour.
+Case 2 — Customer support agent with actions (refunds, order changes)
+Requirements: 1M conversations/month, resolve 40% without humans, never issue unauthorised refunds.
+Page 27 of 34
+
+

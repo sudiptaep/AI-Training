@@ -1,0 +1,47 @@
+AI Architect Interview Handbook
+
+    1. How do you manage prompts across 20 teams in an enterprise? Central registry,
+       versioning, owners, eval gate in CI, rollback, environment promotion, usage analytics.
+
+    2. What is context engineering and how is it different from prompt engineering?
+       Deciding what information enters the window and when: retrieval, memory, tool
+       results, compaction, ordering, caching; prompts are one input.
+
+    3. Your agent's context fills after 30 steps. What do you do? Summarise/compact history,
+       offload to external memory, sub-agents with clean contexts, trim tool outputs,
+       retrieve-on-demand.
+
+    4. How does prompt caching change how you design prompts? Static prefix first,
+       dynamic last; keep tool definitions stable; measure cache hit rate.
+
+    5. How do you guarantee valid JSON from an LLM? Schema-constrained decoding or tool
+       calling, validator, repair retry, fallback; never regex-parse free text.
+
+    6. Chain-of-thought increases accuracy but also latency. How do you decide? Eval
+       accuracy delta vs latency/cost SLO; use a reasoning model only for hard routes; hide
+       reasoning from users if needed.
+
+    7. How do you test a prompt change before production? Golden dataset, automated
+       metrics + LLM-as-judge, regression comparison vs current, canary release, online
+       metrics.
+
+ Module 4 — RAG architecture
+
+  RAG is the most-asked topic in AI Architect interviews. Expect to design one end to end
+  and then defend every choice: chunking, embeddings, index, retrieval, reranking,
+  generation, evaluation and access control.
+  Key concepts
+
+       Two pipelines: ingestion (load → parse → clean → chunk → enrich metadata → embed
+       → index) and query (rewrite → retrieve → filter → rerank → assemble context →
+       generate → cite → validate).
+       Parsing: PDFs, tables, scanned docs (OCR or vision models), slides; layout-aware
+       parsing is often the biggest quality lever.
+       Chunking: fixed-size with overlap, recursive by structure, semantic chunking, parent-
+       child (small chunks for retrieval, larger parent for context), late chunking. Typical
+       start: 300-800 tokens, 10-20% overlap.
+       Embeddings: dimension vs cost, multilingual models, domain fit, Matryoshka
+       (truncatable) embeddings; re-embedding cost when you change models.
+
+                                                                                                                                                                                                                                                    Page 9 of 34
+

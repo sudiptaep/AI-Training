@@ -1,0 +1,11 @@
+AI Architect Interview Handbook
+7. How do you document and communicate architecture decisions? Mention ADRs, C4 diagrams, review boards; your SAFe Architect background fits here.
+8. How do you measure the ROI of an AI initiative? 9. What would you do in your first 90 days as our AI Architect? Listen and map use cases,
+establish platform basics (gateway, eval, governance), ship one visible win, publish a reference architecture. Your transition narrative (30 seconds): "I've spent 14 years building production software across retail, healthcare, oil and gas and travel, and leading UI engineering teams. For the last couple of years I've been designing agentic AI systems, most recently a naturallanguage-to-PR platform with 19 specialised agents. I bring the combination of AI depth and real software engineering discipline: evals, release management, security and team scale." Questions to ask the interviewer Which AI use cases are in production today, and which are stuck in pilot? Why? Is there a central AI platform team, or does each product team build its own stack? How do you evaluate AI quality today, and who owns that? What is the policy on model vendors, data residency and self-hosting? What would make this role a clear success after 12 months?
+Final-week cheat sheet and resources
+Re-read this section the night before. If you can explain every line in your own words, you are ready. Ten sentences that win interviews
+1. "Before choosing a model, I'd agree on the eval set and the success metric." 2. "I'd start with a workflow and only add agent autonomy where the path can't be
+known in advance." 3. "Permissions are enforced at retrieval and in the tool layer, never by the prompt." 4. "Knowledge goes in RAG; behaviour and format go in fine-tuning." 5. "Hybrid search plus a reranker is my default before anything fancier." 6. "Every agent gets a step, token and cost budget plus a kill switch." 7. "I'd put an AI gateway in front of all models for routing, quotas, logging and failover."
+Page 32 of 34
+
+

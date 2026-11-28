@@ -1,0 +1,46 @@
+AI Architect Interview Handbook
+
+     load balancer. It also hardened authorization (for example, issuer validation against
+     OAuth mix-up attacks) and added a feature lifecycle and deprecation policy. (MCP
+     spec, release post)
+     A2A (Agent2Agent): open protocol for agents to discover each other (Agent Cards),
+     delegate tasks and exchange results across vendors. Hosted by the Linux Foundation;
+     at its one-year mark in April 2026 it reported 150+ supporting organisations and
+     integration in major cloud platforms. (LF press release)
+     MCP vs A2A in one line: MCP connects an agent to tools and data (vertical); A2A
+     connects agents to other agents (horizontal). They are complementary.
+     Frameworks to know by name: LangGraph, Claude Agent SDK, OpenAI Agents SDK,
+     Google ADK, Microsoft Agent Framework (AutoGen + Semantic Kernel), CrewAI,
+     LlamaIndex. Know one deeply, the rest at the level of trade-offs.
+
+Design patterns
+
+Pattern                          Use when                           Trade-off
+Prompt chaining                  Fixed, known steps
+workflow                                                            Predictable, testable; no
+Router                           Distinct request types need        flexibility
+                                 different handling
+Parallelisation                  Independent subtasks or need       Simple specialisation;
+(sectioning / voting)            for consensus                      misroutes
+Orchestrator-workers             Subtasks not known up front
+                                                                    Faster or more robust; more
+Evaluator-optimizer              Clear quality criteria, iterative  cost
+                                 refinement helps
+Single autonomous                Open-ended tasks, tool-rich        Flexible; orchestrator is a
+agent with tools                 environment                        single point of failure
+Hierarchical multi-              Large tasks with specialist
+agent                            domains (your SDLC console)        Higher quality; loops cost
+                                                                    money
+Plan-and-execute                 Long tasks where a plan helps
+                                                                    Powerful; hardest to bound and
+                                                                    test
+
+                                                                    Scales to complex work;
+                                                                    coordination overhead, error
+                                                                    compounding
+
+                                                                    Cheaper executor model; plans
+                                                                    go stale
+
+                                                                    Page 13 of 34
+

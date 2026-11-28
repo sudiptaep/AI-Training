@@ -1,0 +1,400 @@
+/*
+ * The one stylesheet of the app. Everything else is Tailwind utility classes in the components.
+ *
+ * The look: white drawing sheets on a pale gridded table, cobalt ink. Review marks are red (redline), what is
+ * done or right is green (stamp), caution is ochre, plain information is sky.
+ *
+ * Three typefaces:
+ *   Plus Jakarta Sans  the interface: headings, labels, controls, everything the app says
+ *   Literata           the handbook's own words, wherever they are read at length
+ *   JetBrains Mono     clocks, code and figures that must line up
+ */
+@import "tailwindcss";
+@import "@fontsource-variable/plus-jakarta-sans/wght.css";
+@import "@fontsource-variable/plus-jakarta-sans/wght-italic.css";
+@import "@fontsource-variable/literata/wght.css";
+@import "@fontsource-variable/literata/wght-italic.css";
+@import "@fontsource-variable/jetbrains-mono/wght.css";
+
+/* "static" writes every colour as a CSS variable even when no class uses it: charts, Mermaid and the old tokens read them. */
+@theme static {
+  /* Only the colours below exist, so every page draws from the same few. */
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-black: #000000;
+
+  --color-canvas: #f3f6fb; /* the table the sheets lie on */
+  --color-paper: #ffffff; /* sheets, cards, controls */
+  --color-mist: #f7f9fc; /* a quiet inset: table heads, covers, wells */
+  --color-ink: #12203a; /* headings and body text */
+  --color-ink-2: #46546f; /* secondary text */
+  --color-ink-3: #6f7b92; /* captions and placeholders: never for small body text */
+  --color-line: #d8dfeb; /* borders */
+  --color-line-2: #e8edf5; /* soft dividers, tracks of meters */
+
+  --color-brand: #2450e0; /* cobalt: primary actions, links, progress, the live path */
+  --color-brand-ink: #1a3aae; /* hover, and text on a brand tint */
+  --color-brand-tint: #eaf0ff; /* washes and selected backgrounds */
+  --color-brand-line: #b8c7f6; /* borders on a brand tint, guides */
+
+  --color-redline: #c7362c; /* wrong, missed, gaps, over a cap */
+  --color-redline-tint: #fdedeb;
+  --color-redline-line: #f1b9b3;
+  --color-stamp: #17794f; /* right, passed, done */
+  --color-stamp-tint: #e4f5ec;
+  --color-stamp-line: #a9d9c1;
+  --color-ochre: #8e5b00; /* caution */
+  --color-ochre-tint: #fcf1d6;
+  --color-ochre-line: #e9cf8f;
+  --color-sky: #1f7fa8; /* plain information, a second series in a chart */
+  --color-sky-tint: #e3f3fa;
+  --color-sky-line: #a8d5e8;
+
+  --font-sans: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Literata Variable", "Literata", Georgia, serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  --shadow-card: 0 1px 2px rgb(18 32 58 / 0.05);
+  --shadow-lift: 0 8px 24px -10px rgb(18 32 58 / 0.22);
+  --shadow-overlay: 0 24px 60px -16px rgb(18 32 58 / 0.32);
+
+  --animate-march: march 0.9s linear infinite;
+  @keyframes march {
+    to {
+      stroke-dashoffset: -22;
+    }
+  }
+}
+
+/* The faint drafting grid, for the page ground and for sheets that hold a drawing. */
+@utility bg-grid {
+  background-image:
+    linear-gradient(var(--color-line-2) 1px, transparent 1px), linear-gradient(90deg, var(--color-line-2) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+@utility bg-grid-brand {
+  background-image:
+    linear-gradient(rgb(36 80 224 / 0.07) 1px, transparent 1px), linear-gradient(90deg, rgb(36 80 224 / 0.07) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+/* A hatched cover over something not yet turned or not yet reached. */
+@utility bg-hatch {
+  background-image: repeating-linear-gradient(135deg, var(--color-line-2) 0 1px, transparent 1px 9px);
+}
+/* A row of things that scrolls sideways without showing a scrollbar. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    /* Clear of the top bar when a link jumps to a heading. */
+    scroll-padding-top: 4.5rem;
+  }
+  body {
+    min-height: 100vh;
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    color: var(--color-ink);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+  h1 {
+    font-size: 2.25rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+  h2 {
+    font-size: 1.5rem;
+    letter-spacing: -0.02em;
+  }
+  h3 {
+    font-size: 1.2rem;
+  }
+  h4 {
+    font-size: 1rem;
+  }
+  a {
+    color: var(--color-brand);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+  a:hover {
+    color: var(--color-brand-ink);
+  }
+  button,
+  [role="button"],
+  summary {
+    cursor: pointer;
+  }
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--color-brand-line);
+    color: var(--color-ink);
+  }
+  code,
+  kbd,
+  pre {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+  }
+  hr {
+    margin: 1.5rem 0;
+    border-top: 1px solid var(--color-line);
+  }
+  /* On paper every answer pointer is shown, opened or not. The reset hides [hidden] with !important in this
+     layer, so only a more specific rule in the same layer can undo it. */
+  @media print {
+    .answer-pointer[hidden] {
+      display: block !important;
+    }
+  }
+}
+
+@layer components {
+  /* A small caption: title-block cells, field labels, table headers. */
+  .label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-ink-2);
+  }
+  /* The handbook's own words, read at length. */
+  .read {
+    max-width: 68ch;
+    font-family: var(--font-serif);
+    font-size: 1.07rem;
+    line-height: 1.65;
+  }
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* ---------------- Markdown: the module example and answers in the Ask panel ---------------- */
+  /* Rendered by a library, so it is styled from outside by element. */
+  .md {
+    font-family: var(--font-serif);
+    font-size: 1.07rem;
+    line-height: 1.65;
+    color: var(--color-ink);
+    overflow-wrap: anywhere;
+  }
+  .md > * + * {
+    margin-top: 1em;
+  }
+  .md p,
+  .md li {
+    max-width: 68ch;
+  }
+  .md h1,
+  .md h2,
+  .md h3,
+  .md h4 {
+    margin-top: 1.9em;
+    font-family: var(--font-sans);
+  }
+  .md > :first-child {
+    margin-top: 0;
+  }
+  .md h1 {
+    font-size: 1.6rem;
+  }
+  .md h2 {
+    padding-bottom: 0.3em;
+    border-bottom: 1px solid var(--color-line);
+    font-size: 1.35rem;
+  }
+  .md h3 {
+    font-size: 1.12rem;
+  }
+  .md h4 {
+    font-size: 1rem;
+  }
+  .md h2 + *,
+  .md h3 + *,
+  .md h4 + * {
+    margin-top: 0.6em;
+  }
+  .md ul,
+  .md ol {
+    margin-top: 1em;
+    padding-left: 1.4em;
+  }
+  .md ul {
+    list-style: disc;
+  }
+  .md ol {
+    list-style: decimal;
+  }
+  .md li + li,
+  .md li > ul,
+  .md li > ol {
+    margin-top: 0.35em;
+  }
+  .md strong {
+    font-weight: 680;
+  }
+  .md blockquote {
+    margin-top: 1em;
+    padding: 0.1em 0 0.1em 1em;
+    border-left: 3px solid var(--color-brand-line);
+    color: var(--color-ink-2);
+  }
+  .md code {
+    padding: 0.1em 0.35em;
+    border-radius: 4px;
+    background: var(--color-brand-tint);
+    font-size: 0.84em;
+  }
+  .md pre {
+    padding: 1rem;
+    overflow-x: auto;
+    border: 1px solid var(--color-line);
+    border-radius: 0.75rem;
+    background: var(--color-mist);
+    color: var(--color-ink);
+    font-size: 0.82rem;
+    line-height: 1.55;
+  }
+  .md pre code {
+    padding: 0;
+    background: none;
+    font-size: inherit;
+  }
+  .md__table {
+    overflow-x: auto;
+    border: 1px solid var(--color-line);
+    border-radius: 0.75rem;
+  }
+  .md table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+  .md th {
+    background: var(--color-mist);
+    color: var(--color-ink);
+    font-weight: 650;
+    text-align: left;
+    white-space: nowrap;
+  }
+  .md th,
+  .md td {
+    padding: 0.55rem 0.75rem;
+    border-bottom: 1px solid var(--color-line-2);
+    vertical-align: top;
+  }
+  .md tr:last-child td {
+    border-bottom: 0;
+  }
+  .md--compact {
+    font-size: 0.97rem;
+    line-height: 1.58;
+  }
+  .md--compact h1 {
+    font-size: 1.22rem;
+  }
+  .md--compact h2 {
+    font-size: 1.1rem;
+  }
+  .md--compact h3 {
+    font-size: 1rem;
+  }
+  .md--compact h1,
+  .md--compact h2,
+  .md--compact h3,
+  .md--compact h4 {
+    margin-top: 1.3em;
+  }
+  .md--compact table {
+    font-size: 0.75rem;
+  }
+
+  /* ---------------- Mermaid: the eight process diagrams ---------------- */
+  /* Mermaid writes its own SVG, so it is styled from outside. */
+  .diagram svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin-inline: auto;
+  }
+  /*
+   * Mermaid gives its node and edge labels the class "label", which is also the app's small caption above.
+   * Undo the caption on them, wherever Mermaid's svg is (its id starts with "mmd"): on the page, and in the scratch
+   * copy under <body> where labels are measured.
+   */
+  svg[id^="mmd"] .label {
+    font-size: inherit;
+    font-weight: inherit;
+    color: inherit;
+  }
+  /* Walkthrough states, set by <MermaidDiagram activeNode visitedNodes>. */
+  .diagram svg g.node,
+  .diagram svg g.edgePaths path,
+  .diagram svg g.edgeLabels {
+    transition: opacity 200ms ease;
+  }
+  .diagram--walk svg g.node:not(.is-visited):not(.is-active) {
+    opacity: 0.32;
+  }
+  .diagram svg g.node.is-active rect,
+  .diagram svg g.node.is-active polygon,
+  .diagram svg g.node.is-active circle,
+  .diagram svg g.node.is-active ellipse,
+  .diagram svg g.node.is-active path {
+    fill: var(--color-brand-tint) !important;
+    stroke: var(--color-brand) !important;
+    stroke-width: 2.5px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  body {
+    background: #fff;
+  }
+}

@@ -1,0 +1,45 @@
+AI Architect Interview Handbook
+
+     Observability: traces with spans for every LLM call, retrieval and tool call
+     (OpenTelemetry GenAI semantic conventions); prompts, token counts, latency, cost,
+     model version.
+     Tools to name: LangSmith, Langfuse, Arize Phoenix, Braintrust, Weights & Biases
+     Weave, MLflow, Datadog/Grafana LLM observability.
+     Drift: query distribution shift, new document types, model version changes from the
+     vendor.
+
+Design patterns
+
+Pattern                          Use when                     Trade-off
+Eval gate in CI/CD               Any prompt, model or
+                                 retrieval change             Prevents regressions; eval
+LLM-as-judge with                Open-ended outputs at scale  maintenance cost
+rubric
+Pairwise A/B judging             Comparing two versions       Cheap and fast; needs human
+                                                              calibration
+Shadow deployment                Risky model swap
+                                                              More reliable than scores; only
+Production-failure               Mature product               relative
+flywheel
+End-to-end tracing               Multi-step or agent systems  Real traffic without user impact;
+                                                              double cost
+Sampling + human                 Regulated or high-stakes
+review                           outputs                      Eval set reflects reality; needs
+                                                              triage process
+
+                                                              Debuggable; storage and PII
+                                                              handling
+
+                                                              Quality assurance; reviewer cost
+
+Interview questions
+
+  1. How do you evaluate a GenAI feature before launch? Golden set, offline metrics by
+     component, LLM-judge calibrated with humans, red-team set, success thresholds
+     agreed with business.
+
+  2. How do you trust an LLM-as-judge? Measure agreement with human labels (e.g.
+     Cohen's kappa), clear rubric, pairwise format, bias checks, periodic re-calibration.
+
+                                                              Page 20 of 34
+

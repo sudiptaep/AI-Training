@@ -1,0 +1,29 @@
+AI Architect Interview Handbook
+
+Pattern GraphRAG
+Corrective RAG (CRAG) / self-RAG Semantic cache
+Text-to-SQL with semantic layer
+
+Use when Relationship-heavy or corpuswide questions Retrieval quality varies
+Repeated similar questions
+Questions over structured data
+
+Trade-off
+Strong on global queries; expensive indexing
+Model checks relevance, retries or falls back; more calls
+Big cost saving; stale or wrongmatch risk
+Exact numbers; needs schema docs and guardrails
+
+Interview questions
+1. Design a RAG system over 5 million enterprise documents with per-user permissions. Ingestion pipeline, chunking strategy, ACL metadata, hybrid index, pre-filtering, reranker, citations, eval, incremental updates, cost.
+2. Your RAG answers are wrong. How do you debug? Separate retrieval from generation: check recall@k / context relevance first, then faithfulness; inspect parsing and chunks; golden set.
+3. How do you choose chunk size? Depends on document structure and query type; run experiments on retrieval metrics; parent-child to decouple retrieval and context size.
+4. Why add BM25 if you have embeddings? Exact terms, product codes, names, acronyms, rare words; dense models blur them. Fuse with RRF.
+5. When would you pick pgvector over a dedicated vector DB? Under ~10-50M vectors, existing Postgres skills, need for transactional joins and filters; dedicated DB for very large scale or advanced features.
+6. How do you handle document updates and deletions? Stable doc IDs, chunk-to-doc mapping, CDC, upsert, tombstones, periodic reconciliation; GDPR/DPDP deletion requests.
+7. How do you evaluate a RAG system? Retrieval: recall@k, MRR, nDCG. Generation: faithfulness/groundedness, answer relevance, citation accuracy. Tools: RAGAS-style metrics, LLM-as-judge calibrated with humans.
+8. How do you prevent one tenant's data leaking to another? Tenant ID filters enforced in retrieval layer, separate indexes/namespaces for strict isolation, tests that attempt cross-tenant retrieval.
+
+Page 11 of 34
+
+

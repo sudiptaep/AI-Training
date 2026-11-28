@@ -1,0 +1,38 @@
+flowchart LR
+  subgraph ingest["Ingestion pipeline"]
+    direction TB
+    load["Load"]
+    parse["Parse<br/>PDFs, tables,<br/>scans, slides"]
+    clean["Clean"]
+    chunk["Chunk<br/>300-800 tokens,<br/>10-20% overlap"]
+    enrich["Enrich metadata<br/>document ACLs"]
+    embed["Embed"]
+    index_docs["Index"]
+    load --> parse
+    parse --> clean
+    clean --> chunk
+    chunk --> enrich
+    enrich --> embed
+    embed --> index_docs
+  end
+  index_store["Hybrid index<br/>BM25 + vectors,<br/>ACL metadata"]
+  subgraph query["Query pipeline"]
+    direction TB
+    rewrite["Rewrite<br/>the query"]
+    filter["Pre-filter<br/>on ACLs"]
+    retrieve["Retrieve<br/>from the index"]
+    rerank["Rerank<br/>top 20-100,<br/>keep 3-8"]
+    assemble["Assemble<br/>context"]
+    generate["Generate"]
+    cite["Cite"]
+    validate["Validate"]
+    rewrite --> filter
+    filter --> retrieve
+    retrieve --> rerank
+    rerank --> assemble
+    assemble --> generate
+    generate --> cite
+    cite --> validate
+  end
+  ingest --> index_store
+  index_store --> query

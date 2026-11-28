@@ -1,0 +1,33 @@
+AI Architect Interview Handbook
+
+Behavioral and leadership round
+Prepare six STAR stories (Situation, Task, Action, Result) of about 2 minutes each, with a number in every Result. Map each to several questions so you are never caught without one.
+
+Story Designing a multi-agent platform from zero
+Selling an AI initiative to a sceptical stakeholder
+A design that failed or had to change
+Leading multiple teams through change
+Multi-tenant AI product
+Saying no / descoping
+
+Draw from
+Agentic SDLC platform at Circana: 17 pillars, 19 agents, NL-to-PR
+Getting buy-in from Prakash and leadership for the agentic SDLC work
+An agent or RAG approach you replaced after evals or production issues
+UI leadership at Circana, migrating teams to AIassisted workflows
+WebMind embeddable chat for engineering colleges
+Choosing a simpler workflow over a full agent, or cutting scope to hit a date
+
+Answers questions about Architecture ownership, ambiguity, technical vision
+Influence without authority, business case
+Failure, learning, data-driven decisions
+People leadership, change management
+Isolation, scale, product thinking Judgment, trade-offs, pragmatism
+
+Behavioral questions to rehearse
+1. Tell me about the most complex AI system you have designed. 2. Describe a time you chose a simpler solution over a more impressive one. 3. How do you handle a stakeholder who wants "AI" for a problem that does not need it? 4. Tell me about a production incident in an AI system and what you changed. 5. How do you keep your team current when the field changes every month? 6. Describe a disagreement with a data scientist or engineer about an approach. How
+was it resolved?
+
+Page 31 of 34
+
+

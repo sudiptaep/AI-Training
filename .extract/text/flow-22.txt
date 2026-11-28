@@ -1,0 +1,5 @@
+AI Architect Interview Handbook
+Identity for agents: act on behalf of the user (delegated OAuth), scoped short-lived tokens, never a shared super-user key. Guardrails: input filters, output filters, topic restrictions, PII scrubbing, jailbreak classifiers (Llama Guard, NeMo Guardrails, cloud content safety services). Governance frameworks: NIST AI RMF, ISO/IEC 42001 (AI management system), model cards, AI risk register, AI review board. EU AI Act: risk tiers (prohibited, high-risk, limited/transparency, minimal) plus general-purpose AI model obligations. Under the Digital Omnibus provisional agreement of May 2026, high-risk obligations for stand-alone Annex III systems move to 2 December 2027 and for AI embedded in regulated products to 2 August 2028; confirm final adoption status before your interview. (Gibson Dunn, CMS) India: Digital Personal Data Protection (DPDP) Act 2023 and its Rules (phased implementation): consent, purpose limitation, data principal rights, breach notification. Relevant for any Indian user data in prompts, logs or vector stores. Design patterns
+Page 22 of 34
+
+

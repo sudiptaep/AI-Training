@@ -1,0 +1,46 @@
+AI Architect Interview Handbook
+
+Behavioral and leadership round
+
+Prepare six STAR stories (Situation, Task, Action, Result) of about 2 minutes each, with a
+number in every Result. Map each to several questions so you are never caught without
+one.
+
+Story                            Draw from                        Answers questions about
+Designing a multi-agent                                           Architecture ownership,
+platform from zero               Agentic SDLC platform at         ambiguity, technical vision
+                                 Circana: 17 pillars, 19 agents,
+Selling an AI initiative to a    NL-to-PR                         Influence without authority,
+sceptical stakeholder                                             business case
+                                 Getting buy-in from Prakash
+A design that failed or had      and leadership for the           Failure, learning, data-driven
+to change                        agentic SDLC work                decisions
+
+Leading multiple teams           An agent or RAG approach         People leadership, change
+through change                   you replaced after evals or      management
+                                 production issues
+Multi-tenant AI product                                           Isolation, scale, product
+                                 UI leadership at Circana,        thinking
+Saying no / descoping            migrating teams to AI-           Judgment, trade-offs,
+                                 assisted workflows               pragmatism
+
+                                 WebMind embeddable chat
+                                 for engineering colleges
+
+                                 Choosing a simpler workflow
+                                 over a full agent, or cutting
+                                 scope to hit a date
+
+Behavioral questions to rehearse
+
+  1. Tell me about the most complex AI system you have designed.
+  2. Describe a time you chose a simpler solution over a more impressive one.
+  3. How do you handle a stakeholder who wants "AI" for a problem that does not need it?
+  4. Tell me about a production incident in an AI system and what you changed.
+  5. How do you keep your team current when the field changes every month?
+  6. Describe a disagreement with a data scientist or engineer about an approach. How
+
+     was it resolved?
+
+                                                                  Page 31 of 34
+

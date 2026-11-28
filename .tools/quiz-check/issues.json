@@ -1,0 +1,164 @@
+[
+ {
+  "id": "intro-q01",
+  "lens": "learner",
+  "kind": "flag",
+  "confidence": "high",
+  "solverPicked": "Interviewers rarely test model training; they test designing and de-risking systems",
+  "key": "Interviewers rarely test model training; they test designing and de-risking systems",
+  "problems": "Set-level note, not a content defect of this question: in this file the best-supported option for all six intro questions (intro-q01 to intro-q06) sits at index 2. If options are shown to learners in this stored order, the position pattern gives the section away; shuffle or rebalance the positions. The question itself is sound."
+ },
+ {
+  "id": "module-02-q07",
+  "lens": "learner",
+  "kind": "flag",
+  "confidence": "high",
+  "solverPicked": "Reasoning model for the plan, fast model for the execution steps",
+  "key": "Reasoning model for the plan, fast model for the execution steps",
+  "problems": "Minor: the stem gives the answer away. It states that a reasoning model on every step is slow and expensive (rules out option 2) and that a fast model on every step produces weak plans (rules out option 0 and, by the same statement, option 1, which uses the fast model for the plan). Only option 3 survives without opening the handbook. Dropping the second sentence of the stem, or replacing it with a neutral requirement, would make the learner apply the pattern."
+ },
+ {
+  "id": "module-03-q02",
+  "lens": "learner",
+  "kind": "flag",
+  "confidence": "high",
+  "solverPicked": "A central registry with versioning, owners, CI eval gates and rollback",
+  "key": "A central registry with versioning, owners, CI eval gates and rollback",
+  "problems": "Minor word-match cue: the stem's \"which version was live or roll it back\" is echoed almost verbatim by \"versioning ... rollback\" in one option only, so the key can be matched without the handbook. Answer itself is unambiguous (p9 Q1)."
+ },
+ {
+  "id": "module-03-q12",
+  "lens": "learner",
+  "kind": "flag",
+  "confidence": "high",
+  "solverPicked": "Weigh the eval accuracy gain against the latency and cost SLO, then use it on hard routes",
+  "key": "Weigh the eval accuracy gain against the latency and cost SLO, then use it on hard routes",
+  "problems": "Minor pattern cue: three options are all-or-nothing rules sharing the phrase \"on every route\" (disable/enable/enable), and the key is the only conditional, trade-off option, so it stands out as the odd one without the handbook. Answer itself is unambiguous (p9 Q6)."
+ },
+ {
+  "id": "module-04-q02",
+  "lens": "learner",
+  "kind": "flag",
+  "confidence": "high",
+  "solverPicked": "Rerank the top candidates with a cross-encoder and keep only the best few",
+  "key": "Rerank the top candidates with a cross-encoder and keep only the best few",
+  "problems": "Minor wording: option 0 says \"all 100 candidates\" but the stem never gives a candidate count, so the definite reference has no antecedent. Does not affect the answer (p10 reranking bullet)."
+ },
+ {
+  "id": "module-06-q09",
+  "lens": "learner",
+  "kind": "flag",
+  "confidence": "high",
+  "solverPicked": "Bias and model collapse from the generated training data",
+  "key": "Bias and model collapse from the generated training data",
+  "problems": "Minor giveaway by word echo: the stem says an LLM will \"generate\" the examples, and only the correct option mentions \"generated training data\". The three distractors are trade-offs of unrelated patterns (stale facts, retrieval cap, re-embedding) with no link to synthetic data, so the answer can be picked without the handbook."
+ },
+ {
+  "id": "module-06-q13",
+  "lens": "learner",
+  "kind": "flag",
+  "confidence": "high",
+  "solverPicked": "QLoRA: train the adapter on a 4-bit quantised copy of the base",
+  "key": "QLoRA: train the adapter on a 4-bit quantised copy of the base",
+  "problems": "Minor: elimination is easy. The stem says the team wants to train a LoRA adapter, and only the correct option (QLoRA, \"train the adapter\") involves an adapter at all; RLHF, continued pre-training and distillation do not produce one. Also, Module 6 only defines QLoRA as \"LoRA on 4-bit quantised base\" and never says it is meant for fitting a base model into limited GPU memory; that link has to be inferred (the memory effect of quantisation is stated only in Module 7, page 17)."
+ },
+ {
+  "id": "module-07-q16",
+  "lens": "learner",
+  "kind": "flag",
+  "confidence": "high",
+  "solverPicked": "Speculative decoding, which needs a small draft model",
+  "key": "Speculative decoding, which needs a small draft model",
+  "problems": "Minor wording cue: the stem says the time is \"spent in decode\" and only the correct option contains \"decoding\", so the answer can be matched without the handbook. Otherwise sound (self-hosted, latency-sensitive, needs a draft model all match page 18)."
+ },
+ {
+  "id": "module-08-q03",
+  "lens": "learner",
+  "kind": "flag",
+  "confidence": "high",
+  "solverPicked": "Exact or structural checks: JSON valid, fields correct",
+  "key": "Exact or structural checks: JSON valid, fields correct",
+  "problems": "Minor wording cue: the stem's \"fields\" and \"JSON\" are repeated only in the correct option (\"JSON valid, fields correct\"), so word-matching finds the answer. Also, the handbook lists the metric types but never says which is the \"first line\" of evaluation; the inference is reasonable but is not stated."
+ },
+ {
+  "id": "module-08-q04",
+  "lens": "learner",
+  "kind": "flag",
+  "confidence": "high",
+  "solverPicked": "Faithfulness, also called groundedness",
+  "key": "Faithfulness, also called groundedness",
+  "problems": "Minor: the handbook only names the RAG metrics (pages 11 and 19) and never defines them, so telling faithfulness from answer relevance rests on the \"(groundedness)\" gloss. The correct option is the only one carrying that gloss and the only one breaking the \"X, on the Y step\" pattern of the other three, which makes it stand out. Still answerable."
+ },
+ {
+  "id": "module-09-q09",
+  "lens": "learner",
+  "kind": "flag",
+  "confidence": "high",
+  "solverPicked": "Self-host a model for that workload inside the bank",
+  "key": "Self-host a model for that workload inside the bank",
+  "problems": "Minor: the stem gives the answer away. It says the CISO objects to \"anything leaving the bank\", and only option 1 (\"inside the bank\") keeps data in the bank, so it can be answered without the handbook. The distractors do not address the objection at all (a larger vendor model tier is absurd here; a prompt instruction and switching off app logging do not stop data leaving). A plausible distractor would be something like a single-tenant vendor deployment or customer-held encryption keys."
+ },
+ {
+  "id": "module-09-q11",
+  "lens": "expert",
+  "kind": "flag",
+  "confidence": "high",
+  "solverPicked": "2 August 2028",
+  "key": "2 August 2028",
+  "problems": "The answer (2 August 2028 for AI embedded in regulated products) is correct, but the stem's framing is out of date. The Digital Omnibus on AI is no longer a provisional agreement: law-firm commentary (Orrick, 29 July 2026, linking EUR-Lex) reports it adopted and published as Regulation (EU) 2026/1744 and in force since late July 2026, with the same dates (2 December 2027 for stand-alone Annex III, 2 August 2028 for Annex I products). I confirmed this from secondary sources only, not from EUR-Lex directly. The handbook (page 22) still says 'provisional agreement ... confirm final adoption status', so a learner repeating that wording would sound stale to an interviewer. Fix: reword the stem to 'Under the EU AI Act as amended by the Digital Omnibus (agreed May 2026, adopted July 2026), from which date ...'. Optional: replace the distractor '2 February 2027' with '2 August 2027', the original date for product-embedded systems and the realistic confusion."
+ },
+ {
+  "id": "module-09-q15",
+  "lens": "learner",
+  "kind": "flag",
+  "confidence": "high",
+  "solverPicked": "Red-teaming before launch and continuously, as an ongoing investment",
+  "key": "Red-teaming before launch and continuously, as an ongoing investment",
+  "problems": "Minor: elimination is close to trivial. The stem already signals that a one-off exercise was not enough (tools, prompts and model version all changed since), and the three distractors are strawmen: \"once per product\" is the practice the stem just discredited, \"only after an incident, since tests cannot predict attacks\" is absurd, and \"by the model vendor alone\" does not respond to the scenario. The correct option is also the only one not built as a \"since ...\" justification."
+ },
+ {
+  "id": "reference-architecture-q05",
+  "lens": "expert",
+  "kind": "flag",
+  "confidence": "high",
+  "solverPicked": "Five layers plus a set of cross-cutting concerns",
+  "key": "Five layers plus a set of cross-cutting concerns",
+  "problems": "Minor; the question is answerable and the handbook clearly supports option 1 (page 26 caption: '5 layers + cross-cutting concerns'). The weakness is that the stem presents 'the enterprise GenAI platform reference architecture' as if it were an industry standard. The layer count is the handbook's own convention, and its 8-step framework on page 27 draws the same stack as seven boxes (client, gateway, orchestration, retrieval/tools, models, data, observability). Closed book, an expert can only reach the answer by eliminating the other three. Fix: anchor the stem to the source, e.g. 'How is the handbook's enterprise GenAI platform reference diagram organised?'. Better still, ask what sits in the cross-cutting band (evaluation, observability, governance) rather than the count."
+ },
+ {
+  "id": "case-studies-q12",
+  "lens": "expert",
+  "kind": "flag",
+  "confidence": "high",
+  "solverPicked": "Use the batch API now; distil to a small model once volume is stable",
+  "key": "Use the batch API now; distil to a small model once volume is stable",
+  "problems": "Minor, not blocking; the question is usable as is and option 2 is the only defensible pick. The handbook's condition \"distil once volume is stable\" is weaker than the real-world reason: growing volume actually strengthens the cost case for distillation, and what blocks it here is that new document types arrive weekly and the pipeline has only a month of validated data. The stem already includes both facts. Fix: make sure the answer explanation rests on task/document-type stability and enough labelled data, not on volume alone; optionally reword the option to \"once document types and volume are stable\"."
+ },
+ {
+  "id": "patterns-catalog-q04",
+  "lens": "learner",
+  "kind": "flag",
+  "confidence": "high",
+  "solverPicked": "Every answer traceable to a source",
+  "key": "Every answer traceable to a source",
+  "problems": "Minor word-echo cue: the stem says chunks have no link to their \"source documents\", and only the correct option contains \"source\" (\"Every answer traceable to a source\"). A learner can match the word without knowing the rule table. Rewording the stem (e.g. \"no link back to the original files\") would remove it."
+ },
+ {
+  "id": "patterns-catalog-q06",
+  "lens": "learner",
+  "kind": "flag",
+  "confidence": "high",
+  "solverPicked": "Hard-wired vendor SDK; put a gateway or abstraction in front of models",
+  "key": "Hard-wired vendor SDK; put a gateway or abstraction in front of models",
+  "problems": "Minor word-echo cue: the stem says teams \"call one model vendor's SDK directly\" and only the correct option names it (\"Hard-wired vendor SDK\"). The match can be made on the repeated phrase alone. The answer itself is fully supported by the handbook's anti-pattern list (page 30)."
+ },
+ {
+  "id": "cheat-sheet-q07",
+  "lens": "learner",
+  "kind": "flag",
+  "confidence": "high",
+  "solverPicked": "NIST AI Risk Management Framework",
+  "key": "NIST AI Risk Management Framework",
+  "problems": "Minor word-echo cue: the stem sets the scene with a \"risk and compliance leader\" and only the correct option contains \"Risk\" (\"NIST AI Risk Management Framework\"). The answer is correct per page 33 (\"for governance vocabulary\"), but the repeated word lets a learner guess it without the handbook. Changing the stem to e.g. \"a compliance leader\" would remove it."
+ }
+]

@@ -1,0 +1,34 @@
+AI Architect Interview Handbook
+
+Observability: traces with spans for every LLM call, retrieval and tool call (OpenTelemetry GenAI semantic conventions); prompts, token counts, latency, cost, model version. Tools to name: LangSmith, Langfuse, Arize Phoenix, Braintrust, Weights & Biases Weave, MLflow, Datadog/Grafana LLM observability. Drift: query distribution shift, new document types, model version changes from the vendor.
+Design patterns
+
+Pattern Eval gate in CI/CD
+LLM-as-judge with rubric Pairwise A/B judging
+Shadow deployment
+Production-failure flywheel End-to-end tracing
+Sampling + human review
+
+Use when Any prompt, model or retrieval change Open-ended outputs at scale
+Comparing two versions
+Risky model swap
+Mature product
+Multi-step or agent systems
+Regulated or high-stakes outputs
+
+Trade-off
+Prevents regressions; eval maintenance cost
+Cheap and fast; needs human calibration
+More reliable than scores; only relative
+Real traffic without user impact; double cost
+Eval set reflects reality; needs triage process
+Debuggable; storage and PII handling
+Quality assurance; reviewer cost
+
+Interview questions
+1. How do you evaluate a GenAI feature before launch? Golden set, offline metrics by component, LLM-judge calibrated with humans, red-team set, success thresholds agreed with business.
+2. How do you trust an LLM-as-judge? Measure agreement with human labels (e.g. Cohen's kappa), clear rubric, pairwise format, bias checks, periodic re-calibration.
+
+Page 20 of 34
+
+

@@ -1,0 +1,345 @@
+{
+  "sectionId": "module-04",
+  "questions": [
+    {
+      "id": "module-04-q01",
+      "sectionId": "module-04",
+      "topic": "Hybrid search",
+      "type": "scenario",
+      "difficulty": 1,
+      "stem": "Users search a parts catalogue with queries such as \"torque spec for PX-4471B\". Dense-only retrieval returns passages about similar-sounding but different parts. Which change addresses the cause?",
+      "options": [
+        "Add BM25 keyword search and fuse its results with dense results using RRF",
+        "Move to an embedding model with more dimensions to capture finer shades of meaning",
+        "Apply HyDE so that each query is embedded as a hypothetical answer first",
+        "Increase chunk overlap so that every part code appears in more chunks"
+      ],
+      "answerIndex": 0,
+      "explanation": "Dense models blur exact terms such as product codes, names and acronyms, which BM25 matches literally; fusing both result lists with Reciprocal Rank Fusion keeps meaning and exact match together. A higher-dimension embedding still encodes meaning, not the literal code.",
+      "source": {
+        "page": 11,
+        "quote": "Exact terms, product codes, names, acronyms, rare words; dense models blur them. Fuse with RRF."
+      }
+    },
+    {
+      "id": "module-04-q02",
+      "sectionId": "module-04",
+      "topic": "Reranking",
+      "type": "application",
+      "difficulty": 1,
+      "stem": "A RAG system retrieves sensible candidates, but the best passage often sits near rank 15 and never reaches the prompt. Which change usually gives the largest quality gain for the least cost?",
+      "options": [
+        "Send every retrieved candidate to the generator and let it find the best passage",
+        "Re-embed the whole corpus with a larger embedding model",
+        "Rerank the top candidates with a cross-encoder and keep only the best few",
+        "Build a knowledge graph over the corpus and retrieve through relations"
+      ],
+      "answerIndex": 2,
+      "explanation": "A cross-encoder or LLM reranker over the top 20-100 candidates, keeping the best 3-8, is usually the cheapest big quality gain. Sending every candidate to the generator raises cost and buries the best passage among weaker ones.",
+      "source": {
+        "page": 10,
+        "quote": "Reranking: cross-encoders or LLM rerankers over top 20-100 → keep top 3-8. Usually the cheapest big quality gain."
+      }
+    },
+    {
+      "id": "module-04-q03",
+      "sectionId": "module-04",
+      "topic": "Long context vs RAG",
+      "type": "recall",
+      "difficulty": 1,
+      "stem": "In which situation is placing the whole document in the prompt a sound alternative to building a RAG pipeline?",
+      "options": [
+        "A small task on a single document that runs at low volume",
+        "A large corpus queried through a one-million-token window",
+        "A shared corpus where permissions differ between documents",
+        "A high-volume assistant where cost per call is tightly managed"
+      ],
+      "answerIndex": 0,
+      "explanation": "Stuffing the document is fine for small, single-document, low-volume tasks. A very large window does not change the case for RAG when the corpus is large, permissions vary or cost matters.",
+      "source": {
+        "page": 12,
+        "quote": "Small, single-document, low-volume tasks; RAG when corpus is large, permissions vary, or cost matters."
+      }
+    },
+    {
+      "id": "module-04-q04",
+      "sectionId": "module-04",
+      "topic": "Parsing quality",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "A RAG system over scanned contracts and PDF tables returns garbled figures. Upgrading the embedding model and adding a reranker changed little. What should the team examine next?",
+      "options": [
+        "Layout-aware parsing of tables and scanned pages in the ingestion pipeline",
+        "A higher top-k so that more candidate chunks reach the generation step",
+        "A longer system prompt telling the model to read tables more carefully",
+        "A graph index so that relations between the contracts are captured"
+      ],
+      "answerIndex": 0,
+      "explanation": "When tables and scans are mangled at ingestion, every later stage works on bad text, which is why layout-aware parsing is often the biggest quality lever. A prompt instruction cannot repair figures that were scrambled before indexing.",
+      "source": {
+        "page": 9,
+        "quote": "Parsing: PDFs, tables, scanned docs (OCR or vision models), slides; layout-aware parsing is often the biggest quality lever."
+      }
+    },
+    {
+      "id": "module-04-q05",
+      "sectionId": "module-04",
+      "topic": "Parent-child retrieval",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "A legal RAG system uses 150-token chunks. Retrieval lands on the right clause, but answers lack the surrounding definitions; larger chunks restore context and hurt retrieval precision. Which pattern resolves the tension, and at what cost?",
+      "options": [
+        "Semantic cache: reuse answers to similar past questions; stale-match risk",
+        "Agentic RAG: let the model search in several rounds; slower, harder to bound",
+        "Naive RAG with a higher top-k: pass many more small chunks; noisier context",
+        "Parent-child retrieval: match small chunks, return the parent; more storage"
+      ],
+      "answerIndex": 3,
+      "explanation": "Parent-child retrieval decouples retrieval size from context size: small chunks give the precise match and the larger parent supplies the surrounding text, for more storage. A higher top-k adds more fragments without restoring the passage around the clause.",
+      "source": {
+        "page": 9,
+        "quote": "parent-child (small chunks for retrieval, larger parent for context)"
+      }
+    },
+    {
+      "id": "module-04-q06",
+      "sectionId": "module-04",
+      "topic": "Access control",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "An HR assistant indexes personal salary letters and company-wide policies together. Which design stops an employee from receiving content from a colleague's letter?",
+      "options": [
+        "Retrieve across all documents and instruct the model to withhold restricted content",
+        "Retrieve across all documents and strip restricted passages from the final answer",
+        "Carry document ACLs as chunk metadata and apply them as a filter at retrieval time",
+        "Rerank the candidates so that restricted documents fall below the top-k cutoff"
+      ],
+      "answerIndex": 2,
+      "explanation": "Document-level ACLs travel as metadata and are enforced as a pre-filter, so restricted chunks never reach the model. Instructing the model to withhold content is the approach to avoid, because the restricted text is already in its context.",
+      "source": {
+        "page": 10,
+        "quote": "Access control: document-level ACLs carried as metadata and enforced at retrieval time (pre-filter), never by asking the model to hide things."
+      }
+    },
+    {
+      "id": "module-04-q07",
+      "sectionId": "module-04",
+      "topic": "Vector store choice",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "A team with strong Postgres skills needs vector search over about 8 million chunks, joined to transactional tables and filtered with SQL predicates. Which store fits best?",
+      "options": [
+        "A dedicated vector DB, because pgvector stops scaling near one million vectors",
+        "pgvector, because the scale is moderate and joins and filters stay in Postgres",
+        "A dedicated vector DB, because vector search cannot be combined with SQL filters",
+        "A knowledge-graph store, because table joins signal relationship-heavy questions"
+      ],
+      "answerIndex": 1,
+      "explanation": "pgvector fits below roughly 10-50 million vectors when the team already knows Postgres and needs transactional joins and filters. A dedicated vector database earns its place at very large scale or for advanced features, and neither applies here.",
+      "source": {
+        "page": 11,
+        "quote": "Under ~10-50M vectors, existing Postgres skills, need for transactional joins and filters; dedicated DB for very large scale or advanced features."
+      }
+    },
+    {
+      "id": "module-04-q08",
+      "sectionId": "module-04",
+      "topic": "Debugging RAG",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "A RAG assistant answers a third of its golden-set questions wrongly. What should the team establish first?",
+      "options": [
+        "Whether a larger generation model answers correctly, before touching retrieval",
+        "Whether the right chunks were retrieved, before judging the generation step",
+        "Whether a stricter system prompt stops guessing, before inspecting any chunks",
+        "Whether a lower temperature removes the errors, before measuring anything"
+      ],
+      "answerIndex": 1,
+      "explanation": "Debugging separates retrieval from generation: check recall@k and context relevance first, then faithfulness, and inspect parsing and chunks. A larger generation model cannot help when the correct passage never reached the context.",
+      "source": {
+        "page": 11,
+        "quote": "Separate retrieval from generation: check recall@k / context relevance first, then faithfulness; inspect parsing and chunks; golden set."
+      }
+    },
+    {
+      "id": "module-04-q09",
+      "sectionId": "module-04",
+      "topic": "Choosing chunk size",
+      "type": "application",
+      "difficulty": 2,
+      "stem": "A team cannot agree whether to index its policy manuals in 300-token or 800-token chunks. Which approach settles the question soundly?",
+      "options": [
+        "Adopt 512 tokens, the size that works as a standard for any corpus",
+        "Use the largest size the context window allows, to keep passages whole",
+        "Ask the generation model which chunk size produces the clearer answers",
+        "Index both ways and compare retrieval metrics on a golden question set"
+      ],
+      "answerIndex": 3,
+      "explanation": "Chunk size depends on document structure and query type, so it is settled by experiments on retrieval metrics such as recall@k, not by a universal number. A single standard size ignores how these manuals are structured and what users ask of them.",
+      "source": {
+        "page": 11,
+        "quote": "Depends on document structure and query type; run experiments on retrieval metrics; parent-child to decouple retrieval and context size."
+      }
+    },
+    {
+      "id": "module-04-q10",
+      "sectionId": "module-04",
+      "topic": "GraphRAG fit",
+      "type": "application",
+      "difficulty": 2,
+      "stem": "Which request best justifies the indexing cost of GraphRAG?",
+      "options": [
+        "Find the refund policy paragraph that covers goods damaged in transit",
+        "Return the exact revenue total that was booked in the third quarter",
+        "Look up the troubleshooting steps listed for error code ZX-140",
+        "Summarise the themes that recur across this year's incident reports"
+      ],
+      "answerIndex": 3,
+      "explanation": "GraphRAG earns its expensive indexing on relationship-heavy, multi-hop or corpus-wide questions such as summarising themes across the corpus. A single-paragraph policy lookup is the simple FAQ case where it is not worth the cost.",
+      "source": {
+        "page": 12,
+        "quote": "Questions about relationships, multi-hop, \"summarise themes across the corpus\"; not worth it for simple FAQ lookup."
+      }
+    },
+    {
+      "id": "module-04-q11",
+      "sectionId": "module-04",
+      "topic": "Corrective RAG",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "A RAG assistant draws on a corpus of uneven quality. For some questions retrieval returns nothing relevant, yet the generator still answers confidently from the weak chunks. Which pattern fits, and what does it cost?",
+      "options": [
+        "Semantic cache: reuse answers to similar questions; stale or wrong matches",
+        "GraphRAG: retrieve through entities and relations; expensive indexing",
+        "Parent-child retrieval: return the larger parent passage; more storage",
+        "Corrective RAG: grade relevance, then retry or fall back; more model calls"
+      ],
+      "answerIndex": 3,
+      "explanation": "When retrieval quality varies, corrective RAG (or self-RAG) has the model check the relevance of what was retrieved and retry or fall back instead of answering from weak chunks, at the price of more calls. Parent-child retrieval widens the context around a good match, which does not help when the match itself is irrelevant.",
+      "source": {
+        "page": 11,
+        "quote": "Model checks relevance, retries or falls back; more calls"
+      }
+    },
+    {
+      "id": "module-04-q12",
+      "sectionId": "module-04",
+      "topic": "Embedding model change",
+      "type": "application",
+      "difficulty": 2,
+      "stem": "A team plans to replace its embedding model with a newer one. What must the migration plan budget for?",
+      "options": [
+        "Re-chunking the corpus only, since stored vectors remain valid across all models",
+        "Re-embedding the whole corpus, since stored vectors came from the old model",
+        "Re-tuning the reranker only, since the new model embeds queries, not documents",
+        "No extra work, since Matryoshka embeddings can be converted between models"
+      ],
+      "answerIndex": 1,
+      "explanation": "Changing the embedding model means re-embedding the corpus, a cost the migration has to plan for. Matryoshka embeddings can be truncated to fewer dimensions; they do not convert vectors from one model to another.",
+      "source": {
+        "page": 9,
+        "quote": "Embeddings: dimension vs cost, multilingual models, domain fit, Matryoshka (truncatable) embeddings; re-embedding cost when you change models."
+      }
+    },
+    {
+      "id": "module-04-q13",
+      "sectionId": "module-04",
+      "topic": "Updates and deletions",
+      "type": "scenario",
+      "difficulty": 3,
+      "stem": "Policies in the source system are revised and withdrawn every week. The assistant keeps citing superseded versions next to current ones, and withdrawn policies still turn up in answers. Which ingestion design prevents this?",
+      "options": [
+        "Incremental ingestion that appends new and changed documents on a nightly run",
+        "A reranker that scores recently modified chunks higher than the older versions",
+        "Stable doc IDs mapped to chunks, with upserts, tombstones and reconciliation",
+        "A metadata date filter that limits retrieval to the last twelve months"
+      ],
+      "answerIndex": 2,
+      "explanation": "With stable document IDs and a chunk-to-doc mapping, a revised policy replaces its old chunks by upsert, a withdrawn one is tombstoned, and periodic reconciliation catches what the pipeline missed. Appending changed documents leaves the superseded chunks in the index, and ranking recent chunks higher only pushes the old ones down the list.",
+      "source": {
+        "page": 11,
+        "quote": "Stable doc IDs, chunk-to-doc mapping, CDC, upsert, tombstones, periodic reconciliation; GDPR/DPDP deletion requests."
+      }
+    },
+    {
+      "id": "module-04-q14",
+      "sectionId": "module-04",
+      "topic": "Query routing",
+      "type": "scenario",
+      "difficulty": 3,
+      "stem": "An assistant must answer both \"What does the travel policy say about upgrades?\" and \"What was total travel spend last quarter?\" Vector search over policy documents handles the first but returns wrong totals for the second. Which design fits?",
+      "options": [
+        "A higher top-k so that many more expense records are retrieved as text chunks",
+        "A query router that sends spend questions to text-to-SQL over a semantic layer",
+        "A reranker so that the most relevant expense records rise to the top of the list",
+        "A GraphRAG index so that spend figures are linked to policies through entities"
+      ],
+      "answerIndex": 1,
+      "explanation": "Different sources call for a router: policy questions go to document retrieval, while questions over structured data go to text-to-SQL with a semantic layer, which returns exact numbers. Retrieving more expense records as text chunks does not yield an exact total.",
+      "source": {
+        "page": 10,
+        "quote": "Different sources: docs, SQL, APIs"
+      }
+    },
+    {
+      "id": "module-04-q15",
+      "sectionId": "module-04",
+      "topic": "Agentic RAG",
+      "type": "scenario",
+      "difficulty": 3,
+      "stem": "A team proposes agentic RAG as the default for an FAQ assistant that answers single-fact questions under a strict latency budget. What is the best response?",
+      "options": [
+        "Adopt agentic RAG, since it covers every query a simpler pipeline can answer",
+        "Use naive RAG permanently, since production corpora stay small and clean",
+        "Use hybrid search with a reranker; keep agentic RAG for multi-hop research",
+        "Adopt GraphRAG, since FAQ answers depend on relations between entities"
+      ],
+      "answerIndex": 2,
+      "explanation": "Hybrid search with a reranker suits most production systems and adds only about 50-200 ms. Agentic RAG is meant for multi-hop, research-style questions and is slower and harder to bound, which a latency-bound FAQ assistant cannot absorb.",
+      "source": {
+        "page": 10,
+        "quote": "Handles complex queries; slower, harder to bound"
+      }
+    },
+    {
+      "id": "module-04-q16",
+      "sectionId": "module-04",
+      "topic": "Vector index trade-offs",
+      "type": "scenario",
+      "difficulty": 3,
+      "stem": "An HNSW vector index answers queries quickly, but at 400 million vectors it no longer fits in the memory budget. Which change targets that constraint directly?",
+      "options": [
+        "Add a cross-encoder reranker and keep only the top few results",
+        "Compress the vectors with PQ / quantisation and re-check recall",
+        "Fuse BM25 with the dense results through Reciprocal Rank Fusion",
+        "Switch to a higher-dimension embedding model and re-embed the corpus"
+      ],
+      "answerIndex": 1,
+      "explanation": "HNSW is fast but memory-heavy, while PQ / quantisation stores compressed vectors, so it is the change that attacks memory; because index choice trades recall against latency and memory, recall has to be measured again afterwards. A reranker improves the order of the results but leaves the index footprint unchanged.",
+      "source": {
+        "page": 10,
+        "quote": "Vector indexes: HNSW (fast, memory-heavy), IVF (partitioned), PQ/quantisation (compressed); recall vs latency vs memory."
+      }
+    },
+    {
+      "id": "module-04-q17",
+      "sectionId": "module-04",
+      "topic": "Query decomposition",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "Users ask questions such as \"Which suppliers named in the 2023 audit report also appear in this year's recall notices?\" A single vector search keeps returning passages about only one half of the question. Which query transformation fits?",
+      "options": [
+        "HyDE, embedding a hypothetical answer in place of the question",
+        "Multi-query, retrieving with several paraphrases of the question",
+        "Decomposition into sub-questions that are retrieved separately",
+        "Rewriting, condensing the question into one keyword-style query"
+      ],
+      "answerIndex": 2,
+      "explanation": "The question needs two separate lookups whose results are then combined, which makes it multi-hop, and decomposition is the transformation meant for multi-hop questions. Paraphrasing the whole question several times still searches for both halves at once, so each search keeps favouring one of them.",
+      "source": {
+        "page": 10,
+        "quote": "Query transformation: rewriting, multi-query, HyDE (hypothetical answer embedding), decomposition for multi-hop questions."
+      }
+    }
+  ]
+}

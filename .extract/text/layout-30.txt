@@ -1,0 +1,45 @@
+AI Architect Interview Handbook
+
+Category                         Patterns to name                      The one-line rule
+Integration                                                            Standard protocols over
+Serving / ops                    MCP servers, MCP/tool gateway,        bespoke glue
+                                 A2A delegation, event-driven
+Customisation                    agents, async job queue               Measure cost and latency per
+Quality                                                                request, always
+                                 AI gateway, semantic cache,
+Data                             prompt caching, streaming, batch      Knowledge → RAG;
+Classic architecture             API, multi-provider failover, multi-  behaviour → fine-tune
+still applies                    LoRA, speculative decoding,
+                                 quantisation                          No eval, no release
+
+                                 RAG-first, LoRA per task,             Every answer traceable to a
+                                 distillation, embedding fine-tune,    source
+                                 synthetic data
+                                                                       AI systems are distributed
+                                 Eval gate in CI, LLM-as-judge,        systems
+                                 pairwise A/B, shadow deploy,
+                                 failure flywheel, end-to-end
+                                 tracing
+
+                                 Medallion corpus, CDC index
+                                 refresh, dual-index migration,
+                                 semantic layer, lineage
+
+                                 Strangler fig (migrate legacy to
+                                 AI gradually), anti-corruption
+                                 layer, CQRS, saga for multi-step
+                                 actions, circuit breaker, bulkhead
+
+Common anti-patterns to call out (interviewers love these):
+
+     Agent for a problem a 5-step workflow solves.
+     Asking the model to enforce permissions ("don't show confidential docs").
+     Fine-tuning to add facts that change weekly.
+     No eval set, judging quality by "looks good in the demo".
+     One giant prompt with 40 tools attached.
+     Unbounded agent loops with no cost ceiling.
+     Logging full prompts with customer PII and no retention policy.
+     Hard-wiring one vendor's SDK everywhere instead of a gateway or abstraction.
+
+                                                                                   Page 30 of 34
+

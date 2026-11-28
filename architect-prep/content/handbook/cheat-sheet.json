@@ -1,0 +1,79 @@
+{
+  "id": "cheat-sheet",
+  "kind": "cheatsheet",
+  "title": "Final-week cheat sheet and resources",
+  "pages": [32, 34],
+  "summary": "Re-read this section the night before. If you can explain every line in your own words, you are ready.",
+  "blocks": [
+    {
+      "type": "heading",
+      "text": "Ten sentences that win interviews"
+    },
+    {
+      "type": "list",
+      "ordered": true,
+      "items": [
+        "\"Before choosing a model, I'd agree on the eval set and the success metric.\"",
+        "\"I'd start with a workflow and only add agent autonomy where the path can't be known in advance.\"",
+        "\"Permissions are enforced at retrieval and in the tool layer, never by the prompt.\"",
+        "\"Knowledge goes in RAG; behaviour and format go in fine-tuning.\"",
+        "\"Hybrid search plus a reranker is my default before anything fancier.\"",
+        "\"Every agent gets a step, token and cost budget plus a kill switch.\"",
+        "\"I'd put an AI gateway in front of all models for routing, quotas, logging and failover.\"",
+        "\"Prompt, model and retrieval config are versioned and released together, behind an eval gate.\"",
+        "\"Let's estimate cost: tokens per request times requests per day times price.\"",
+        "\"For the MVP I'd deliberately skip X; here's when we'd add it.\""
+      ]
+    },
+    {
+      "type": "callout",
+      "label": "Numbers to know",
+      "text": "(orders of magnitude; check current vendor pricing before quoting)"
+    },
+    {
+      "type": "table",
+      "columns": ["Item", "Rule of thumb"],
+      "rows": [
+        ["1 token", "~4 English characters, ~0.75 words; Indic scripts cost more"],
+        ["Output vs input price", "Output usually about 5x input per token, up to about 8x"],
+        ["Chunk size starting point", "300-800 tokens, 10-20% overlap"],
+        ["Rerank stage", "Retrieve 20-100, keep 3-8"],
+        ["Model memory", "Parameters × bytes (FP16 = 2, INT8 = 1, INT4 = 0.5) + KV cache"],
+        ["Agent reliability", "0.95^10 ≈ 0.60: ten 95%-reliable steps succeed ~60% of the time"],
+        ["Batch APIs", "Often ~50% cheaper, results within hours"],
+        ["Golden eval set", "50-500 cases to start, growing from production failures"]
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Resources"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Anthropic — Building effective agents: the clearest write-up of workflow vs agent patterns.",
+        "Model Context Protocol specification and A2A protocol.",
+        "OWASP GenAI Security Project: LLM Top 10 and Agentic Top 10.",
+        "*Designing Machine Learning Systems* and *AI Engineering* by Chip Huyen: production ML and GenAI engineering.",
+        "*Designing Data-Intensive Applications* by Martin Kleppmann: the distributed-systems foundation behind every AI platform.",
+        "NIST AI Risk Management Framework for governance vocabulary.",
+        "Cloud reference architectures: Amazon Bedrock, Microsoft Foundry (formerly Azure AI Foundry) and Google's Gemini Enterprise Agent Platform (formerly Vertex AI) architecture guides. Know the one your target company uses."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Sources used for current facts in this handbook"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "MCP 2026-07-28 release post",
+        "Linux Foundation: A2A one-year milestones (Apr 2026)",
+        "OWASP Top 10 for Agentic Applications",
+        "European Commission: AI Omnibus in force (Jul 2026)"
+      ]
+    }
+  ]
+}

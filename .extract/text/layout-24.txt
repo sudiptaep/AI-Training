@@ -1,0 +1,45 @@
+AI Architect Interview Handbook
+
+5. What does the EU AI Act mean for an HR screening tool? Employment is high-risk
+   (Annex III): risk management, data governance, logging, human oversight,
+   transparency, conformity assessment; note the revised timeline.
+
+6. How would you set up AI governance in a company with no policy today? Use-case
+   intake and risk tiering, approved model list, review board, model cards, eval and red-
+   team requirements, incident process, training.
+
+7. How do you prevent unbounded consumption (denial of wallet)? Rate limits, quotas
+   per user/tenant, max tokens, cost budgets, anomaly alerts, auth on every endpoint.
+
+Module 10 — Data architecture for AI
+
+AI quality is capped by data quality. Architects are expected to connect GenAI to the
+existing data estate: warehouses, lakes, operational databases and document stores, with
+lineage and governance intact.
+
+Key concepts
+
+     Lakehouse (Databricks, Snowflake, BigQuery, Microsoft Fabric): one governed store
+     for structured and unstructured data; open table formats (Delta, Iceberg).
+     Batch vs streaming ingestion (Kafka, Kinesis, Pub/Sub); change data capture
+     (Debezium) to keep indexes fresh.
+     Unstructured data pipeline: document parsing, OCR, metadata extraction, dedupe,
+     classification, PII tagging before indexing.
+     Feature stores (Feast, Tecton, Databricks) for classical ML: online/offline consistency.
+     Semantic layer and data catalogue (dbt metrics, Unity Catalog, Purview): business
+     definitions that make text-to-SQL reliable.
+     Data contracts between producers and AI consumers: schema, freshness, quality
+     SLAs.
+     Lineage and provenance: which source document produced which answer; needed
+     for audit and deletion.
+     Embedding lifecycle: model versioning, re-embedding cost, dual-index migration.
+
+Design patterns
+
+Pattern                          Use when               Trade-off
+
+Medallion (bronze/silver/gold)   Many raw sources feed  Clean, reprocessable; storage
+for AI corpora                   RAG                    and pipeline cost
+
+                                                        Page 24 of 34
+

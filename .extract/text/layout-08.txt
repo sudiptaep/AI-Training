@@ -1,0 +1,45 @@
+AI Architect Interview Handbook
+
+     Techniques: zero-shot, few-shot, chain-of-thought, self-consistency, ReAct,
+     decomposition, critique-and-revise.
+     Context budget: system prompt + tool definitions + retrieved docs + conversation
+     history + scratchpad must fit; every token costs money and attention.
+     Context management: summarise or truncate history, compaction for long agent runs,
+     retrieve-on-demand instead of preloading, structured memory.
+     Prompt caching: stable prefix first (system prompt, tool schemas, static docs),
+     variable content last; big savings on cost and TTFT.
+     Separating instructions from data: delimiters / XML tags, never trust instructions
+     inside retrieved content.
+     Prompt versioning and registries; prompts reviewed like code; A/B testing prompts
+     with eval sets.
+     Structured outputs: JSON Schema, Pydantic / Zod validation, retry-on-invalid.
+
+Design patterns
+
+Pattern                          Use when                 Trade-off
+Prompt template + registry                                Governance and reuse; needs
+                                 Many prompts across      tooling
+Few-shot with dynamic            teams                    Better accuracy; extra retrieval
+example selection                                         and tokens
+Prompt chaining (pipeline)       Varied inputs, quality-  Debuggable, testable; more
+                                 sensitive                calls and latency
+Generator + critic                                        Higher quality; 2-3x cost
+(reflection)                     Task splits into fixed
+Cache-friendly prompt            steps                    Large cost/TTFT savings;
+layout                                                    discipline in ordering
+Context compaction               Quality matters more     Stays within window; may lose
+                                 than latency             detail
+Output schema + validator +                               Robust; occasional extra call
+repair loop                      High-volume, repeated
+                                 prefix
+
+                                 Long-running agents or
+                                 chats
+
+                                 Output feeds
+                                 downstream code
+
+Interview questions
+
+                                                          Page 8 of 34
+

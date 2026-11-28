@@ -1,0 +1,26 @@
+flowchart TD
+  channels["Channels<br/>web, mobile,<br/>chat widget,<br/>IDE, Slack,<br/>partner APIs"]
+  gateway["AI gateway and<br/>policy layer<br/>auth, quotas,<br/>routing, cache,<br/>guardrails"]
+  orchestration["Orchestration<br/>workflows,<br/>agents, memory,<br/>budgets,<br/>approval gates"]
+  subgraph capabilities["Capabilities"]
+    direction LR
+    retrieval["Retrieval<br/>hybrid index,<br/>reranker, ACL<br/>pre-filter"]
+    tools["Tools via MCP<br/>business APIs,<br/>SQL, search,<br/>sandboxed code"]
+    models["Models<br/>frontier APIs,<br/>open-weight,<br/>LoRA adapters"]
+    retrieval ~~~ tools
+    tools ~~~ models
+  end
+  data_foundation["Data foundation<br/>lakehouse,<br/>CDC pipelines,<br/>vector database<br/>and lineage"]
+  subgraph cross_cutting["Cross-cutting, wired into every layer above"]
+    direction LR
+    evaluation["Evaluation<br/>golden sets,<br/>LLM judges,<br/>eval gate"]
+    observability["Observability<br/>traces, latency,<br/>cost, feedback"]
+    governance["Governance<br/>model registry,<br/>audit logs,<br/>risk tiers"]
+    evaluation ~~~ observability
+    observability ~~~ governance
+  end
+  channels --> gateway
+  gateway --> orchestration
+  orchestration --> capabilities
+  capabilities --> data_foundation
+  data_foundation ~~~ cross_cutting

@@ -1,0 +1,444 @@
+{
+  "sectionId": "module-07",
+  "topics": [
+    {
+      "id": "module-07-t01",
+      "title": "Token cost model",
+      "covers": ["Cost model"],
+      "explanation": "Every LLM call is billed for input tokens and output tokens at separate prices. Multiply the cost per call by calls per task and tasks per day; output tokens cost about five times input, so a short answer can cost more than a long prompt.",
+      "takeaway": "Let's estimate cost: tokens per request times requests per day times price; output tokens cost about 5x input.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "app", "label": "Chat app", "kind": "client", "note": "50,000 users x 10 chats a day" },
+          { "id": "prompt", "label": "Prompt", "kind": "data", "note": "2,000 input tokens" },
+          { "id": "llm", "label": "LLM", "kind": "model", "note": "e.g. $3 in, $15 out per 1M" },
+          { "id": "answer", "label": "Answer", "kind": "data", "note": "500 output tokens" },
+          { "id": "meter", "label": "Cost per call", "kind": "metric", "note": "in x price + out x price" },
+          { "id": "bill", "label": "Monthly bill", "kind": "metric", "note": "x calls/task x tasks/day x 30 days" }
+        ],
+        "edges": [
+          { "from": "app", "to": "prompt", "label": "one call per chat" },
+          { "from": "prompt", "to": "llm", "label": "input tokens" },
+          { "from": "llm", "to": "answer", "label": "output tokens" },
+          { "from": "prompt", "to": "meter", "label": "x input price", "style": "control" },
+          { "from": "answer", "to": "meter", "label": "x output price", "style": "control" },
+          { "from": "meter", "to": "bill" }
+        ]
+      },
+      "scenario": {
+        "title": "The bill nobody estimated",
+        "setting": "An online grocer plans a shopping assistant for 50,000 users at 10 chats a day. Example prices: $3 per 1M input tokens, $15 per 1M output. The budget is $125,000 a month.",
+        "steps": [
+          { "nodes": ["app"], "text": "50,000 users x 10 chats, one LLM call each, is 500,000 calls a day: about 15 million a month." },
+          { "nodes": ["prompt", "llm"], "text": "Each chat sends 2,000 input tokens: 2,000 x $3 per 1M = $0.006." },
+          { "nodes": ["answer", "meter"], "text": "The 500-token answer costs 500 x $15 per 1M = $0.0075: a fifth of the tokens, but 56% of the $0.0135 per chat." },
+          { "nodes": ["bill"], "text": "$0.0135 x 15M chats = $202,500 a month, far over budget.", "mood": "problem" },
+          { "nodes": ["prompt", "answer"], "text": "They trim the prompt to 1,200 tokens by retrieving less, and cap answers at 300: $0.0036 + $0.0045 = $0.0081 per chat.", "mood": "fix" }
+        ],
+        "outcome": "The estimate falls to $121,500 a month, a 40% cut and inside budget, before caching or routing easy chats to a smaller model."
+      }
+    },
+    {
+      "id": "module-07-t02",
+      "title": "Latency anatomy",
+      "covers": ["Latency anatomy"],
+      "explanation": "Response time is a sum of stages: network, queue, prefill up to the first token (TTFT, time to first token), decode, tool calls and retrieval. Decode time is output tokens divided by tokens per second, so long answers are slow answers.",
+      "takeaway": "I break latency down by stage with traces; output length is usually the biggest lever.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "user", "label": "User", "kind": "user", "note": "SLO: p95 under 3 s" },
+          { "id": "gw", "label": "Gateway", "kind": "gateway", "note": "network + queue" },
+          { "id": "retr", "label": "Retrieval", "kind": "data", "note": "search + rerank" },
+          { "id": "prefill", "label": "Prefill", "kind": "model", "note": "reads prompt, sets TTFT" },
+          { "id": "decode", "label": "Decode", "kind": "model", "note": "output tokens / tokens per sec" },
+          { "id": "tools", "label": "Tool calls", "kind": "tool", "note": "one round trip each" },
+          { "id": "trace", "label": "Trace", "kind": "metric", "note": "time per stage" }
+        ],
+        "edges": [
+          { "from": "user", "to": "gw", "label": "request" },
+          { "from": "gw", "to": "retr" },
+          { "from": "retr", "to": "prefill", "label": "context" },
+          { "from": "prefill", "to": "decode", "label": "first token" },
+          { "from": "decode", "to": "tools", "label": "tool request" },
+          { "from": "tools", "to": "prefill", "label": "results" },
+          { "from": "gw", "to": "trace", "label": "spans", "style": "control" }
+        ]
+      },
+      "scenario": {
+        "title": "Nine seconds against a three-second SLO",
+        "setting": "A travel site's booking assistant serves 20,000 chats a day. Its p95 latency is 9 s against a 3 s SLO, on a model that generates 100 tokens per second.",
+        "steps": [
+          { "nodes": ["user", "gw", "trace"], "text": "Instead of guessing, the team opens the trace of a p95 request and reads the time spent in each stage." },
+          { "nodes": ["gw", "retr", "prefill"], "text": "Network and queue 0.1 s, retrieval 0.3 s and prefill 0.4 s add up to only 0.8 s of the 9 s." },
+          { "nodes": ["decode"], "text": "The answer is 520 tokens. At 100 tokens per second that is 5.2 s of decode, the biggest stage.", "mood": "problem" },
+          { "nodes": ["tools"], "text": "Three lookups (fare, seats, baggage) run one after another at 1.0 s each: 3.0 s.", "mood": "problem" },
+          { "nodes": ["tools", "decode"], "text": "The lookups now run in parallel (1.0 s) and the answer is capped at 100 tokens (1.0 s), streamed as it is written.", "mood": "fix" }
+        ],
+        "outcome": "p95 falls from 9.0 s to 2.8 s on the same model: 0.8 s fixed stages, 1.0 s tools, 1.0 s decode."
+      }
+    },
+    {
+      "id": "module-07-t03",
+      "title": "Choosing a serving engine",
+      "covers": ["Serving engines"],
+      "explanation": "A serving engine is the software that loads a model onto GPUs and answers requests. The real choice is who runs it: a managed service (Amazon Bedrock, Microsoft Foundry, Google's Agent Platform), your own cluster on vLLM or SGLang, or one machine on Ollama or llama.cpp.",
+      "takeaway": "I self-host for data residency, steady high volume or customisation; the price is owning GPUs, ops and upgrades.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "work", "label": "Workload", "kind": "client", "note": "volume, privacy, latency" },
+          { "id": "pick", "label": "Who runs the GPUs?", "kind": "decision" },
+          { "id": "managed", "label": "Managed API", "kind": "external", "note": "Bedrock, Foundry, Agent Platform" },
+          { "id": "vllm", "label": "vLLM cluster", "kind": "service", "note": "or SGLang, TensorRT-LLM" },
+          { "id": "local", "label": "Ollama / llama.cpp", "kind": "service", "note": "one machine: dev, offline" },
+          { "id": "weights", "label": "Open-weight model", "kind": "model", "note": "you own ops and upgrades" }
+        ],
+        "edges": [
+          { "from": "work", "to": "pick" },
+          { "from": "pick", "to": "managed", "label": "vendor runs them" },
+          { "from": "pick", "to": "vllm", "label": "we run them" },
+          { "from": "pick", "to": "local", "label": "local only" },
+          { "from": "vllm", "to": "weights", "label": "serves" },
+          { "from": "local", "to": "weights", "label": "serves" }
+        ]
+      },
+      "scenario": {
+        "title": "From workstation demo to hospital ward",
+        "setting": "A hospital group wants discharge-note summaries for 3,000 clinicians, about 40,000 notes a day. Policy says patient data may not leave its own data centre.",
+        "steps": [
+          { "nodes": ["work", "pick"], "text": "The architect lists what decides the engine: data must stay in-house, volume is steady at 40,000 notes a day, and a platform team exists." },
+          { "nodes": ["managed"], "text": "A managed API would be the fastest start with no GPUs to run, but policy forbids sending patient notes outside.", "mood": "problem" },
+          { "nodes": ["local", "weights"], "text": "The demo ran an open-weight model on Ollama on one workstation. With 30 clinicians at once, requests wait in line and p95 passes 40 s.", "mood": "problem" },
+          { "nodes": ["vllm", "weights"], "text": "The same model moves to vLLM on two data-centre GPUs, where continuous batching serves many requests in each pass.", "mood": "fix" }
+        ],
+        "outcome": "p95 falls from 40 s to 4 s at 30 concurrent users and no patient text leaves the building. The price: a team now owns GPUs and upgrades."
+      }
+    },
+    {
+      "id": "module-07-t04",
+      "title": "Serving throughput techniques",
+      "covers": ["Throughput techniques"],
+      "explanation": "A GPU pays for itself only while it is busy. Continuous batching lets requests join and leave the batch at every decode step; KV-cache paging, prefix caching, speculative decoding and tensor or pipeline parallelism squeeze out the rest.",
+      "takeaway": "Requests join and leave the batch at every decode step and KV memory is paged, so the GPU stays full.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "reqs", "label": "Requests", "kind": "client", "note": "arrive at random times" },
+          { "id": "sched", "label": "Batch scheduler", "kind": "service", "note": "continuous batching" },
+          { "id": "prefix", "label": "Prefix cache", "kind": "data", "note": "shared system prompt" },
+          { "id": "gpu", "label": "Model on GPUs", "kind": "model", "note": "tensor parallel across GPUs" },
+          { "id": "kv", "label": "Paged KV cache", "kind": "data", "note": "fixed blocks, no fragmentation" },
+          { "id": "draft", "label": "Draft model", "kind": "model", "note": "speculative decoding" },
+          { "id": "out", "label": "Token streams", "kind": "client", "note": "each leaves when done" }
+        ],
+        "edges": [
+          { "from": "reqs", "to": "sched" },
+          { "from": "sched", "to": "gpu", "label": "new batch each step" },
+          { "from": "prefix", "to": "gpu", "label": "reused prefill", "style": "control" },
+          { "from": "gpu", "to": "kv", "label": "blocks per request" },
+          { "from": "draft", "to": "gpu", "label": "proposes tokens" },
+          { "from": "gpu", "to": "out", "label": "tokens" },
+          { "from": "out", "to": "sched", "label": "slot freed", "style": "control" }
+        ]
+      },
+      "scenario": {
+        "title": "The short request stuck behind the long one",
+        "setting": "A software company self-hosts a code assistant for 400 developers on one GPU. Most answers are under 100 tokens, but a few run to 800.",
+        "steps": [
+          { "nodes": ["reqs", "sched"], "text": "The first server uses fixed batches: it waits up to 2 s to collect 8 requests, then runs them together.", "mood": "problem" },
+          { "nodes": ["gpu", "out"], "text": "A 20-token completion is done early but returns only when the 800-token answer in its batch ends, and its GPU slot idles meanwhile. p95 is 12 s.", "mood": "problem" },
+          { "nodes": ["sched", "kv"], "text": "Continuous batching admits waiting requests at every decode step and frees a slot when an answer ends; paged KV blocks are allocated only as tokens arrive.", "mood": "fix" },
+          { "nodes": ["prefix", "gpu"], "text": "Every request starts with the same 1,500-token system prompt, so its prefill is computed once and reused." },
+          { "nodes": ["draft", "gpu"], "text": "For autocomplete, a small draft model proposes several tokens and the big model verifies them in one pass." }
+        ],
+        "outcome": "The same GPU and model serve about 3x the requests per second, and p95 falls from 12 s to 3 s."
+      }
+    },
+    {
+      "id": "module-07-t05",
+      "title": "Model quantisation",
+      "covers": ["Quantisation"],
+      "explanation": "Quantisation stores each weight in fewer bits: FP16 is 2 bytes, INT8 is 1 and INT4 is half a byte, using methods such as AWQ or GPTQ. Memory and cost drop for a small quality loss, which you must measure on your own eval set.",
+      "takeaway": "Quantisation cuts memory and cost for a small quality loss, so I always re-evaluate before shipping.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "fp16", "label": "FP16 model", "kind": "model", "note": "70B x 2 bytes = 140 GB" },
+          { "id": "quant", "label": "Quantiser", "kind": "service", "note": "AWQ or GPTQ" },
+          { "id": "small", "label": "Quantised model", "kind": "model", "note": "INT8 70 GB, INT4 35-40 GB" },
+          { "id": "golden", "label": "Golden eval set", "kind": "data", "note": "your own task" },
+          { "id": "gate", "label": "Eval gate", "kind": "metric", "note": "quality loss within limit?" },
+          { "id": "serve", "label": "Serving", "kind": "service", "note": "fewer GPUs, lower cost" }
+        ],
+        "edges": [
+          { "from": "fp16", "to": "quant", "label": "weights" },
+          { "from": "quant", "to": "small", "label": "fewer bits" },
+          { "from": "small", "to": "gate", "label": "candidate" },
+          { "from": "fp16", "to": "gate", "label": "baseline", "style": "control" },
+          { "from": "golden", "to": "gate", "label": "same cases", "style": "control" },
+          { "from": "gate", "to": "serve", "label": "pass" },
+          { "from": "gate", "to": "quant", "label": "fail: more bits", "style": "control" }
+        ]
+      },
+      "scenario": {
+        "title": "The cheap model that failed one language group",
+        "setting": "An insurer self-hosts a 70B model that triages 60,000 claim emails a day in four languages. Its GPUs are the largest line in the project budget.",
+        "steps": [
+          { "nodes": ["fp16"], "text": "At FP16, 2 bytes per parameter, 70B weights take 140 GB. With room for KV cache that means four 48 GB GPUs." },
+          { "nodes": ["quant", "small"], "text": "AWQ rewrites the weights as INT4, about half a byte each: 35-40 GB, which just fits on one 48 GB GPU." },
+          { "nodes": ["golden", "gate"], "text": "On the 300-case golden set overall accuracy slips from 94% to 92%, but the 50 non-English cases fall from 92% to 86%.", "mood": "problem" },
+          { "nodes": ["quant", "small"], "text": "The gate sends it back. INT8, at 1 byte per parameter and 70 GB, stays within 1 point of FP16 on every slice.", "mood": "fix" },
+          { "nodes": ["gate", "serve"], "text": "INT8 passes the gate and ships on two 48 GB GPUs instead of four." }
+        ],
+        "outcome": "GPU count halves from four to two, and the eval gate stopped a 6-point regression for non-English customers from shipping."
+      }
+    },
+    {
+      "id": "module-07-t06",
+      "title": "GPU memory sizing",
+      "covers": ["GPU sizing rule of thumb"],
+      "explanation": "Weights need parameters times bytes per parameter: 70B at FP16 is about 140 GB, at INT4 about 35-40 GB. On top comes the KV cache, the stored attention keys and values of every token in flight, which grows with batch size and context length.",
+      "takeaway": "GPU memory is parameters times bytes per parameter, plus a KV cache that grows with batch size and context length.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "reqs", "label": "Concurrent requests", "kind": "client", "note": "batch size x context length" },
+          { "id": "limit", "label": "Admission limit", "kind": "guard", "note": "max requests, max context" },
+          { "id": "engine", "label": "Serving engine", "kind": "service", "note": "tensor parallel across GPUs" },
+          { "id": "weights", "label": "Model weights", "kind": "data", "note": "params x bytes per param" },
+          { "id": "kv", "label": "KV cache", "kind": "data", "note": "grows with batch + context" },
+          { "id": "vram", "label": "GPU memory", "kind": "metric", "note": "weights + KV cache must fit" }
+        ],
+        "edges": [
+          { "from": "reqs", "to": "limit" },
+          { "from": "limit", "to": "engine", "label": "admitted" },
+          { "from": "engine", "to": "weights", "label": "loaded once" },
+          { "from": "engine", "to": "kv", "label": "per request" },
+          { "from": "weights", "to": "vram", "label": "fixed" },
+          { "from": "kv", "to": "vram", "label": "grows" },
+          { "from": "vram", "to": "limit", "label": "headroom", "style": "control" }
+        ]
+      },
+      "scenario": {
+        "title": "The quote that forgot the KV cache",
+        "setting": "A tax agency must run a 70B open-weight model on its own hardware for 200 caseworkers. The first quote sizes for the weights alone: two 80 GB GPUs.",
+        "steps": [
+          { "nodes": ["engine", "weights", "vram"], "text": "Weights: 70B parameters x 2 bytes at FP16 = 140 GB. Two 80 GB GPUs give 160 GB, so the quote looks sufficient." },
+          { "nodes": ["reqs", "kv"], "text": "Each request carrying an 8,000-token case file needs about 2.5 GB of KV cache, and the peak is 32 at once: 80 GB.", "mood": "problem" },
+          { "nodes": ["vram"], "text": "140 + 80 = 220 GB against 160 GB. In load tests the server runs out of memory at the ninth concurrent request.", "mood": "problem" },
+          { "nodes": ["engine", "weights"], "text": "After re-running evals they serve INT4 weights, about 40 GB, split across both GPUs by tensor parallelism. 120 GB is left for KV cache.", "mood": "fix" },
+          { "nodes": ["limit", "engine"], "text": "The engine admits at most 40 requests of 8,000 tokens (100 GB of KV cache); extra requests queue instead of crashing it.", "mood": "fix" }
+        ],
+        "outcome": "The 32-request peak now uses about 120 GB of 160 GB on the same two GPUs, with no out-of-memory errors."
+      }
+    },
+    {
+      "id": "module-07-t07",
+      "title": "AI gateway",
+      "covers": ["AI gateway"],
+      "explanation": "An AI gateway is one entry point between every app and every model. It does auth, routing, rate limits, quotas, retries, fallbacks, caching, PII redaction, logging and cost attribution once, instead of in every team's code.",
+      "takeaway": "I'd put an AI gateway in front of all models for routing, quotas, logging and failover; the price is one extra hop.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "apps", "label": "Team apps", "kind": "client", "note": "6 teams, one API" },
+          { "id": "gw", "label": "AI gateway", "kind": "gateway", "note": "buy or open-source first" },
+          { "id": "redact", "label": "PII redaction", "kind": "guard", "note": "before any vendor call" },
+          { "id": "a", "label": "Provider A", "kind": "external", "note": "primary route" },
+          { "id": "b", "label": "Provider B", "kind": "external", "note": "fallback route" },
+          { "id": "own", "label": "Self-hosted model", "kind": "model", "note": "sensitive workloads" },
+          { "id": "log", "label": "Logs + cost tags", "kind": "metric", "note": "team, feature, tokens, cost" }
+        ],
+        "edges": [
+          { "from": "apps", "to": "gw", "label": "key, quota, rate limit" },
+          { "from": "gw", "to": "redact" },
+          { "from": "redact", "to": "a", "label": "route" },
+          { "from": "redact", "to": "b", "label": "fallback" },
+          { "from": "gw", "to": "own", "label": "stays in-house" },
+          { "from": "gw", "to": "log", "label": "every call", "style": "control" },
+          { "from": "apps", "to": "a", "label": "direct calls", "style": "blocked" }
+        ]
+      },
+      "scenario": {
+        "title": "Six teams, three vendors, one unexplained bill",
+        "setting": "A regional bank has 6 teams calling three LLM vendors, each with its own keys and SDKs. Spend is $90,000 a month and nobody can say who spent it.",
+        "steps": [
+          { "nodes": ["apps", "a"], "text": "Each team hard-codes a vendor SDK and key. One team's looping batch job spends $12,000 in a weekend and nobody sees it.", "mood": "problem" },
+          { "nodes": ["gw"], "text": "All calls now go through one gateway. Each team and batch job gets its own key, a rate limit and a monthly quota.", "mood": "fix" },
+          { "nodes": ["redact"], "text": "Account numbers are masked at the gateway before any prompt leaves the bank." },
+          { "nodes": ["a", "b"], "text": "Provider A returns errors for 20 minutes. The gateway retries, then routes to provider B, and no app changes a line." },
+          { "nodes": ["gw", "own"], "text": "Prompts tagged as sensitive, such as fraud case notes, are routed to the self-hosted model and never leave the bank's network." },
+          { "nodes": ["log"], "text": "Every call is logged with team, feature, model and tokens, so finance sees cost per team." }
+        ],
+        "outcome": "All $90,000 of monthly spend is attributed to a team, a repeat of the runaway job would stop at its $2,000 quota, and a vendor switch is a config change."
+      }
+    },
+    {
+      "id": "module-07-t08",
+      "title": "Caching layers",
+      "covers": ["Caching layers"],
+      "explanation": "Three caches stack. Provider prompt caching bills a repeated prompt prefix at a discount, an exact-match cache returns the stored answer to an identical request, and a semantic cache returns it for a question with the same meaning.",
+      "takeaway": "Prompt caching is safe, exact-match needs a TTL, and a semantic cache saves more but can return a wrong or stale hit.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "user", "label": "Customer", "kind": "user" },
+          { "id": "exact", "label": "Exact-match cache", "kind": "data", "note": "key: hash of the request" },
+          { "id": "sem", "label": "Semantic cache", "kind": "data", "note": "same meaning, over threshold" },
+          { "id": "llm", "label": "LLM", "kind": "model", "note": "only on a double miss" },
+          { "id": "pc", "label": "Provider prompt cache", "kind": "data", "note": "stable prefix billed lower" },
+          { "id": "rules", "label": "Cache rules", "kind": "guard", "note": "TTL, purge, no personal data" },
+          { "id": "ans", "label": "Answer", "kind": "client" }
+        ],
+        "edges": [
+          { "from": "user", "to": "exact", "label": "question" },
+          { "from": "exact", "to": "sem", "label": "miss" },
+          { "from": "sem", "to": "llm", "label": "miss" },
+          { "from": "exact", "to": "ans", "label": "hit" },
+          { "from": "sem", "to": "ans", "label": "hit" },
+          { "from": "llm", "to": "ans" },
+          { "from": "pc", "to": "llm", "label": "prefix reused", "style": "control" },
+          { "from": "rules", "to": "exact", "label": "expire", "style": "control" },
+          { "from": "rules", "to": "sem", "label": "expire", "style": "control" }
+        ]
+      },
+      "scenario": {
+        "title": "Last month's roaming price",
+        "setting": "A telecom support bot answers 100,000 questions a day, about a third of them repeats such as \"how do I activate roaming?\". Every call carries a 3,000-token policy prefix.",
+        "steps": [
+          { "nodes": ["user", "exact"], "text": "\"How do I activate roaming?\" arrives word for word as before. The exact-match cache answers in 50 ms with zero tokens." },
+          { "nodes": ["sem"], "text": "\"Turn on roaming abroad?\" is worded differently but means the same, so the semantic cache returns the stored answer." },
+          { "nodes": ["llm", "pc"], "text": "A new question reaches the LLM. Its 3,000-token prefix is identical on every call, so the provider bills it at the cached rate." },
+          { "nodes": ["sem", "ans"], "text": "Roaming prices change on the 1st, yet the semantic cache serves last month's price for two days until a customer complains.", "mood": "problem" },
+          { "nodes": ["rules", "exact", "sem"], "text": "Entries now expire after 24 hours and are purged when the pricing document changes. Account-specific answers are never cached.", "mood": "fix" }
+        ],
+        "outcome": "32% of questions never reach the LLM and return in under 100 ms, and a stale price can no longer outlive its source document."
+      }
+    },
+    {
+      "id": "module-07-t09",
+      "title": "Reliability and failover",
+      "covers": ["Reliability"],
+      "explanation": "Providers time out, rate-limit and go down. Wrap every call in a timeout, retries with backoff, a circuit breaker (stop calling a failing service for a while) and a fallback, and decide in advance what the degraded product does.",
+      "takeaway": "Assume the provider fails: timeouts, backoff, a circuit breaker, a second provider and a degraded mode, tested regularly.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "app", "label": "Product", "kind": "client", "note": "status banner if degraded" },
+          { "id": "gw", "label": "Gateway", "kind": "gateway", "note": "timeout, retries with backoff" },
+          { "id": "cb", "label": "Circuit breaker", "kind": "guard", "note": "opens after repeated failures" },
+          { "id": "a", "label": "Primary provider", "kind": "external" },
+          { "id": "b", "label": "Secondary provider", "kind": "external", "note": "prompts evaluated here too" },
+          { "id": "queue", "label": "Request queue", "kind": "data", "note": "non-urgent work waits" },
+          { "id": "degraded", "label": "Degraded mode", "kind": "service", "note": "cached answers, help articles" },
+          { "id": "drill", "label": "Failover drill", "kind": "metric", "note": "run regularly" }
+        ],
+        "edges": [
+          { "from": "app", "to": "gw" },
+          { "from": "gw", "to": "cb" },
+          { "from": "cb", "to": "a", "label": "closed: normal" },
+          { "from": "cb", "to": "b", "label": "open: fail over" },
+          { "from": "cb", "to": "degraded", "label": "both down" },
+          { "from": "gw", "to": "queue", "label": "can wait" },
+          { "from": "drill", "to": "cb", "label": "tests it", "style": "control" }
+        ]
+      },
+      "scenario": {
+        "title": "The provider goes down at dinner time",
+        "setting": "A food-delivery app's support assistant handles 8,000 chats an hour at dinner peak. At 19:10 its primary LLM provider starts returning errors.",
+        "steps": [
+          { "nodes": ["app", "gw"], "text": "The gateway gives each failing call 10 s, then retries twice with exponential backoff and jitter." },
+          { "nodes": ["cb", "a"], "text": "Retries alone make it worse: 8,000 chats an hour, each retrying, keep hammering a provider that is already down.", "mood": "problem" },
+          { "nodes": ["cb", "b"], "text": "After 5 straight failures the breaker opens. Calls skip the primary and go to the secondary; a probe every 30 s checks if it is back.", "mood": "fix" },
+          { "nodes": ["queue"], "text": "Order-summary emails can wait, so they sit in a queue and run when capacity returns." },
+          { "nodes": ["degraded"], "text": "Had the secondary failed too, the app would show help articles and a status banner, not an error page." },
+          { "nodes": ["drill", "cb"], "text": "None of this was new on the night: the team fails over on purpose every month." }
+        ],
+        "outcome": "During the 45-minute outage 97% of chats were still answered, with p95 up from 3 s to 5 s."
+      }
+    },
+    {
+      "id": "module-07-t10",
+      "title": "Release management",
+      "covers": ["Release management"],
+      "explanation": "A release is a bundle of prompt, model version and retrieval config, because changing any one changes behaviour. Ship it in stages: offline eval gate, shadow traffic, a 1-5% canary or A/B split, then everyone, with rollback in minutes.",
+      "takeaway": "Prompt, model and retrieval config are versioned and released together, behind an eval gate, with rollback in minutes.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "bundle", "label": "Release bundle", "kind": "data", "note": "prompt + model + retrieval" },
+          { "id": "gate", "label": "Offline eval gate", "kind": "metric", "note": "golden set thresholds" },
+          { "id": "shadow", "label": "Shadow traffic", "kind": "service", "note": "real requests, answers hidden" },
+          { "id": "canary", "label": "Canary or A/B", "kind": "gateway", "note": "1-5% of users first" },
+          { "id": "online", "label": "Online metrics", "kind": "metric", "note": "errors, latency, feedback" },
+          { "id": "full", "label": "Full rollout", "kind": "service", "note": "100% of users" },
+          { "id": "rollback", "label": "Auto rollback", "kind": "guard", "note": "previous version, in minutes" }
+        ],
+        "edges": [
+          { "from": "bundle", "to": "gate" },
+          { "from": "gate", "to": "shadow", "label": "pass" },
+          { "from": "shadow", "to": "canary", "label": "no regression" },
+          { "from": "canary", "to": "full", "label": "metrics hold" },
+          { "from": "canary", "to": "online", "label": "watched", "style": "control" },
+          { "from": "online", "to": "rollback", "label": "threshold broken", "style": "control" },
+          { "from": "rollback", "to": "bundle", "label": "last good version", "style": "control" }
+        ]
+      },
+      "scenario": {
+        "title": "The upgrade that shoppers disliked",
+        "setting": "A fashion retailer's product-question assistant serves 300,000 requests a day. The team wants to move to a new model version and adjust the prompt.",
+        "steps": [
+          { "nodes": ["bundle"], "text": "Release v42 pins three things together: prompt v18, the new model version and the retrieval config (top-k 6)." },
+          { "nodes": ["gate"], "text": "The offline gate runs the 400-case golden set: v42 scores 91% against 89% for v41, so it passes." },
+          { "nodes": ["shadow"], "text": "For two days v42 answers a copy of live traffic in shadow, at double the model cost. Shoppers still see only v41." },
+          { "nodes": ["canary", "online"], "text": "At a 5% canary, thumbs-down doubles from 2% to 4%: the new model writes long paragraphs that shoppers do not read.", "mood": "problem" },
+          { "nodes": ["rollback", "bundle"], "text": "The alert trips automatic rollback. Within 3 minutes all traffic is back on pinned v41.", "mood": "fix" },
+          { "nodes": ["canary", "full"], "text": "A week later v43, with a shorter answer format, passes the gate and shadow. Its canary holds thumbs-down at 2%, so it goes to 100% of users." }
+        ],
+        "outcome": "Only about 600 requests saw v42 during its hour at 5%. v43 passed the same four stages a week later and now serves all 300,000 requests a day."
+      }
+    },
+    {
+      "id": "module-07-t11",
+      "title": "FinOps and cost attribution",
+      "covers": ["FinOps"],
+      "explanation": "FinOps means knowing who spends what on AI and acting on it. Tag every call with tenant and feature at the gateway, set budgets and alerts, and move work that can wait onto batch APIs, which are often about 50% cheaper.",
+      "takeaway": "Tag every call with tenant and feature at the gateway, set budgets and alerts, and send offline work to batch APIs.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "apps", "label": "Product features", "kind": "client", "note": "chat, search, nightly summaries" },
+          { "id": "gw", "label": "AI gateway", "kind": "gateway", "note": "tags: tenant + feature" },
+          { "id": "rt", "label": "Real-time API", "kind": "model", "note": "answers in seconds" },
+          { "id": "batch", "label": "Batch API", "kind": "model", "note": "often ~50% cheaper, in hours" },
+          { "id": "ledger", "label": "Usage ledger", "kind": "data", "note": "tokens x price per tag" },
+          { "id": "dash", "label": "Cost dashboard", "kind": "metric", "note": "showback by tenant, feature" },
+          { "id": "budget", "label": "Budgets + alerts", "kind": "guard", "note": "alert at 80%, cap at 100%" }
+        ],
+        "edges": [
+          { "from": "apps", "to": "gw" },
+          { "from": "gw", "to": "rt", "label": "interactive" },
+          { "from": "gw", "to": "batch", "label": "can wait" },
+          { "from": "gw", "to": "ledger", "label": "usage record", "style": "control" },
+          { "from": "ledger", "to": "dash" },
+          { "from": "dash", "to": "budget" },
+          { "from": "budget", "to": "gw", "label": "throttle", "style": "control" }
+        ]
+      },
+      "scenario": {
+        "title": "Who spent the extra $30,000?",
+        "setting": "A B2B software company runs AI features for 400 customer tenants. The LLM bill jumped from $40,000 to $70,000 in one month and nobody knows why.",
+        "steps": [
+          { "nodes": ["apps", "gw", "rt"], "text": "Calls carry no tags, so the invoice is one number: $70,000, with no way to see which tenant or feature caused the jump.", "mood": "problem" },
+          { "nodes": ["gw", "ledger"], "text": "The gateway now stamps every call with tenant and feature and writes its tokens and cost to a usage ledger.", "mood": "fix" },
+          { "nodes": ["dash"], "text": "The dashboard shows two culprits: nightly account summaries, up from $9,000 to $30,000, and one tenant's looping integration at $9,000." },
+          { "nodes": ["batch"], "text": "Summaries can wait until morning, so they move to the batch API at about half price: $30,000 becomes $15,000.", "mood": "fix" },
+          { "nodes": ["budget"], "text": "Every tenant gets a budget with an alert at 80% and a throttle at 100%. The looping tenant now stops at $1,000." }
+        ],
+        "outcome": "The bill falls from $70,000 to about $47,000 a month: $15,000 saved by batch, $8,000 by the cap, and every dollar has an owner."
+      }
+    }
+  ]
+}

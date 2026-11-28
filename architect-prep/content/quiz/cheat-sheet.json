@@ -1,0 +1,145 @@
+{
+  "sectionId": "cheat-sheet",
+  "questions": [
+    {
+      "id": "cheat-sheet-q01",
+      "sectionId": "cheat-sheet",
+      "topic": "Eval before model",
+      "type": "scenario",
+      "difficulty": 1,
+      "stem": "Two engineers are arguing over which of two frontier models to adopt for a new assistant. What should you propose before the choice is made?",
+      "options": [
+        "Run both in production for a week and keep whichever one users prefer",
+        "Pick the one with the higher public benchmark score, then move on",
+        "Start with the cheaper one and upgrade only if complaints come in",
+        "Agree on the eval set and the success metric, then compare the two"
+      ],
+      "answerIndex": 3,
+      "explanation": "The winning sentence is to agree on the eval set and the success metric before choosing a model, so the comparison is made against your own task. A public benchmark score says little about how either model performs on your data and success criteria.",
+      "source": {
+        "page": 32,
+        "quote": "Before choosing a model, I'd agree on the eval set and the success metric."
+      }
+    },
+    {
+      "id": "cheat-sheet-q02",
+      "sectionId": "cheat-sheet",
+      "topic": "Release discipline",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "A prompt tweak was hot-patched in production while retrieval settings changed in a separate deploy. Answer quality dropped, and nobody can tell which change caused it. Which release practice prevents this?",
+      "options": [
+        "Version prompt, model and retrieval config together, behind an eval gate",
+        "Freeze the prompt after launch and allow changes to retrieval settings only",
+        "Let each team release its own component independently to keep deploys small",
+        "Roll back to the previous model version whenever a quality metric moves"
+      ],
+      "answerIndex": 0,
+      "explanation": "Prompt, model and retrieval config are versioned and released together behind an eval gate, so a quality change can be traced to one release and blocked before it ships. Independent releases of each piece are exactly what made the regression untraceable.",
+      "source": {
+        "page": 33,
+        "quote": "Prompt, model and retrieval config are versioned and released together, behind an eval gate."
+      }
+    },
+    {
+      "id": "cheat-sheet-q03",
+      "sectionId": "cheat-sheet",
+      "topic": "Token estimate",
+      "type": "application",
+      "difficulty": 2,
+      "stem": "A prompt template contains about 3,000 English words. Using the usual rule of thumb, roughly how many tokens will it consume?",
+      "options": [
+        "About 750 tokens",
+        "About 2,250 tokens",
+        "About 4,000 tokens",
+        "About 12,000 tokens"
+      ],
+      "answerIndex": 2,
+      "explanation": "One token is roughly 0.75 English words, so 3,000 words come to about 3,000 / 0.75 = 4,000 tokens. Multiplying by 0.75 instead of dividing gives 2,250, which understates the count; the 4 in the rule is characters per token, not tokens per word.",
+      "source": {
+        "page": 33,
+        "quote": "~4 English characters, ~0.75 words; Indic scripts cost more"
+      }
+    },
+    {
+      "id": "cheat-sheet-q04",
+      "sectionId": "cheat-sheet",
+      "topic": "Chunk size start",
+      "type": "recall",
+      "difficulty": 1,
+      "stem": "A team is about to build its first RAG index and wants a sensible chunking configuration to start from, before it runs any experiments. Which starting point matches the usual rule of thumb?",
+      "options": [
+        "50-100 tokens with no overlap",
+        "300-800 tokens with 10-20% overlap",
+        "300-800 tokens with 50-60% overlap",
+        "2,000-4,000 tokens with 10-20% overlap"
+      ],
+      "answerIndex": 1,
+      "explanation": "The rule of thumb is to start at 300-800 tokens per chunk with 10-20% overlap and tune from there. The other figures each keep one half of the rule and distort the other: far heavier overlap, or chunks several times larger than the starting range.",
+      "source": {
+        "page": 33,
+        "quote": "300-800 tokens, 10-20% overlap"
+      }
+    },
+    {
+      "id": "cheat-sheet-q05",
+      "sectionId": "cheat-sheet",
+      "topic": "Model memory",
+      "type": "application",
+      "difficulty": 3,
+      "stem": "Using the model-memory rule of thumb, roughly how much memory do the weights of an 8-billion-parameter model need at FP16 and at INT4, before any KV cache?",
+      "options": [
+        "About 8 GB at FP16 and 4 GB at INT4",
+        "About 32 GB at FP16 and 8 GB at INT4",
+        "About 16 GB at FP16 and 8 GB at INT4",
+        "About 16 GB at FP16 and 4 GB at INT4"
+      ],
+      "answerIndex": 3,
+      "explanation": "Memory is parameters times bytes per parameter, plus KV cache: FP16 uses 2 bytes and INT4 uses 0.5, giving 16 GB and 4 GB for 8 billion parameters. The 8 GB figure is the INT8 footprint at 1 byte per parameter.",
+      "source": {
+        "page": 33,
+        "quote": "Parameters × bytes (FP16 = 2, INT8 = 1, INT4 = 0.5) + KV cache"
+      }
+    },
+    {
+      "id": "cheat-sheet-q06",
+      "sectionId": "cheat-sheet",
+      "topic": "Golden set size",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "A team says it cannot begin evaluating its assistant until it has labelled 10,000 test cases. Which rule of thumb should you offer for a golden eval set?",
+      "options": [
+        "Start with 50-500 cases and grow the set from production failures",
+        "Start with 5-10 cases and grow the set from stakeholder demo feedback",
+        "Start with 50-500 cases and freeze the set to keep scores comparable",
+        "Start with 1,000-2,000 cases and grow the set from synthetic variants"
+      ],
+      "answerIndex": 0,
+      "explanation": "The rule of thumb is 50-500 cases to start, growing from production failures, so evaluation can begin now and sharpen as real failures arrive. Freezing a set of the right size is tempting because scores stay comparable, but it stops the set from tracking the failures that production reveals.",
+      "source": {
+        "page": 33,
+        "quote": "50-500 cases to start, growing from production failures"
+      }
+    },
+    {
+      "id": "cheat-sheet-q07",
+      "sectionId": "cheat-sheet",
+      "topic": "Governance vocabulary",
+      "type": "recall",
+      "difficulty": 1,
+      "stem": "Before a round with a compliance leader, you want the standard vocabulary for discussing AI governance. Which resource supplies that vocabulary?",
+      "options": [
+        "OWASP GenAI Security Project",
+        "Model Context Protocol specification",
+        "NIST AI Risk Management Framework",
+        "Designing Data-Intensive Applications"
+      ],
+      "answerIndex": 2,
+      "explanation": "The NIST AI Risk Management Framework is listed for governance vocabulary. The OWASP GenAI Security Project covers the LLM Top 10 and Agentic Top 10, which are security risk lists, not a governance framework.",
+      "source": {
+        "page": 33,
+        "quote": "NIST AI Risk Management Framework for governance vocabulary."
+      }
+    }
+  ]
+}

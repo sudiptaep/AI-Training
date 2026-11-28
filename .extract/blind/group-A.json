@@ -1,0 +1,409 @@
+[
+ {
+  "id": "intro-q01",
+  "sectionId": "intro",
+  "stem": "A candidate plans to spend most preparation time re-deriving backpropagation and practising model training from scratch. Why is this a poor fit for an AI Architect interview loop?",
+  "options": [
+   "Model training is tested only in the coding round, which some loops leave out",
+   "ML knowledge is assumed from the CV, so no interview round asks about fundamentals",
+   "Interviewers rarely test model training; they test designing and de-risking systems",
+   "ML fundamentals carry no weight in these loops, so the time cannot improve the result"
+  ]
+ },
+ {
+  "id": "intro-q02",
+  "sectionId": "intro",
+  "stem": "Interviewers for AI Architect roles typically weight judgment as highly as system design. Which behaviour is the clearest evidence of judgment?",
+  "options": [
+   "Quoting latency and cost per request alongside a rollback plan",
+   "Drawing a layered architecture and naming its failure modes",
+   "Arguing that a use case needs no LLM, or only a better prompt",
+   "Explaining RAG and agent internals beyond the level of API calls"
+  ]
+ },
+ {
+  "id": "intro-q03",
+  "sectionId": "intro",
+  "stem": "The next round in an AI Architect loop is the AI fundamentals deep-dive. Which preparation best matches its usual format?",
+  "options": [
+   "Rehearsing a 45-60 minute whiteboard design of a knowledge assistant",
+   "Preparing a critique of an existing design or of a past project",
+   "Practising quick answers on LLM internals, RAG, agents and evaluation",
+   "Building a small RAG pipeline or tool-calling loop against the clock"
+  ]
+ },
+ {
+  "id": "intro-q04",
+  "sectionId": "intro",
+  "stem": "A candidate studies each topic by reading the key concepts and then writing a detailed one-page answer to every interview question. Which change best prepares the candidate to deliver those answers in a live interview?",
+  "options": [
+   "Memorise each answer pointer word for word before moving on to the next",
+   "Postpone the questions until all ten modules have been read through once",
+   "Answer aloud in under two minutes, naming each pattern and one trade-off",
+   "Expand the written answers until every pattern lists all of its trade-offs"
+  ]
+ },
+ {
+  "id": "intro-q05",
+  "sectionId": "intro",
+  "stem": "In a 12-week preparation path, the phases in weeks 3-9 each end in a hands-on build such as a RAG pipeline, an agent, or tracing with an eval gate. Beyond learning the material, what is the main interview payoff of those builds?",
+  "options": [
+   "Each build mirrors the coding round that every loop includes",
+   "Each build removes the need for timed system design practice",
+   "Each build doubles as a fresh story to tell in interviews",
+   "Each build replaces the need to rehearse answers out loud"
+  ]
+ },
+ {
+  "id": "intro-q06",
+  "sectionId": "intro",
+  "stem": "An experienced software architect is halfway through a 12-week plan (foundations, then retrieval, agent and production builds, then timed system design practice in weeks 10-11 and mock interviews in week 12) when the interview moves to three weeks away. Which adjustment fits best?",
+  "options": [
+   "Shorten all remaining phases equally, so that each topic keeps its share of time",
+   "Finish every remaining build first, because builds supply the interview stories",
+   "Move to timed design practice and mock interviews, cutting the builds short",
+   "Drop the mock interviews, because design practice already covers speaking aloud"
+  ]
+ },
+ {
+  "id": "module-01-q01",
+  "sectionId": "module-01",
+  "stem": "A lender must score loan applications from structured fields within 50 ms and explain every decline to a regulator. Labelled history is plentiful. Which choice and caveat fit best?",
+  "options": [
+   "A few-shot LLM classifier; fast to ship, but less consistent at scale",
+   "An LLM feature extractor; adds signal, but adds latency and cost to each row",
+   "Gradient-boosted trees; cheap and explainable, but need feature engineering",
+   "An embedding + classifier; cheap at inference, but it needs a labelled set"
+  ]
+ },
+ {
+  "id": "module-01-q02",
+  "sectionId": "module-01",
+  "stem": "A few-shot LLM classifier was shipped quickly for ticket triage when volume was low and no labels existed. A year later it handles two million tickets a day, the categories are stable, and reviewed decisions have been logged. Which next step fits best?",
+  "options": [
+   "Train an embedding + classifier on the logged labels and serve it",
+   "Move to a larger LLM so that its labels become more consistent",
+   "Send every ticket to human labellers until the LLM cost comes down",
+   "Keep the LLM classifier and add more few-shot examples to its prompt"
+  ]
+ },
+ {
+  "id": "module-01-q03",
+  "sectionId": "module-01",
+  "stem": "A churn model improves when an LLM turns free-text call-centre notes into features for the gradient-boosted model. Which cost of this pattern should the architect state up front?",
+  "options": [
+   "A traffic split between two models is now required",
+   "Every scored row now carries added latency and LLM cost",
+   "The tabular model can no longer be explained to stakeholders",
+   "A labelled set of notes is needed before any feature is usable"
+  ]
+ },
+ {
+  "id": "module-01-q04",
+  "sectionId": "module-01",
+  "stem": "A new fraud model beats the production model offline. The team wants to replace the old model without betting the business on offline numbers. Which approach fits?",
+  "options": [
+   "Send low-confidence cases to reviewers until more labels exist",
+   "Switch all traffic at once and roll back if complaints arrive",
+   "Run it as a challenger on a traffic split and compare metrics",
+   "Average the scores of both models so that neither can fail alone"
+  ]
+ },
+ {
+  "id": "module-01-q05",
+  "sectionId": "module-01",
+  "stem": "Which pairing correctly places learning paradigms in a GenAI stack?",
+  "options": [
+   "Pre-training is supervised; RLHF is unsupervised learning",
+   "Pre-training is unsupervised; RLHF is supervised learning",
+   "Pre-training is reinforcement learning; RLHF is self-supervised",
+   "Pre-training is self-supervised; RLHF is reinforcement learning"
+  ]
+ },
+ {
+  "id": "module-01-q06",
+  "sectionId": "module-01",
+  "stem": "A defect detector reports 98% accuracy, yet the plant manager calls it useless: only 2% of parts are defective and the model catches almost none of them. Which evaluation exposes the problem best?",
+  "options": [
+   "PR-AUC with a confusion matrix and cost-weighted metrics",
+   "ROC-AUC and accuracy reported at the default threshold",
+   "MAE and RMSE of the predicted labels against the actuals",
+   "Accuracy re-measured on a much larger held-out test set"
+  ]
+ },
+ {
+  "id": "module-01-q07",
+  "sectionId": "module-01",
+  "stem": "A demand forecaster is trained and validated on a random split of three years of daily sales. Validation error is excellent, but error in the first live month is far worse. What flaw in the evaluation best explains the gap?",
+  "options": [
+   "Underfitting: regularisation was too strong for daily sales",
+   "Drift: live inputs moved away from the training distribution",
+   "Class imbalance: accuracy hid poor recall on rare peak-demand days",
+   "Leakage: the random split let the model train on future data"
+  ]
+ },
+ {
+  "id": "module-01-q08",
+  "sectionId": "module-01",
+  "stem": "A fraud detector sends every alert to a human review team. Which framing of the precision-recall trade-off is strongest for a business stakeholder?",
+  "options": [
+   "Favour accuracy, since it weighs both kinds of error equally",
+   "Favour precision, since false alarms are costly, within fraud-loss limits",
+   "Favour recall at any alert volume, since reviewers absorb false alarms",
+   "Favour recall, since missed fraud is costly, within reviewer capacity"
+  ]
+ },
+ {
+  "id": "module-01-q09",
+  "sectionId": "module-01",
+  "stem": "A team needs a model that produces embeddings for semantic search and classifies user intent; no text is generated. Which architecture family fits?",
+  "options": [
+   "Encoder-only, such as BERT",
+   "Decoder-only, such as GPT-style models",
+   "Encoder-decoder, such as T5",
+   "Recurrent, such as an LSTM"
+  ]
+ },
+ {
+  "id": "module-01-q10",
+  "sectionId": "module-01",
+  "stem": "A vector index uses cosine similarity over embeddings that are already unit-normalised. An engineer proposes switching to dot product to cut query cost. What should you expect?",
+  "options": [
+   "The same rankings at higher cost, because dot product must renormalise",
+   "Different rankings, unless the model is retrained for dot product",
+   "Different rankings, because dot product favours longer vectors",
+   "The same rankings at lower cost, because the two are equivalent here"
+  ]
+ },
+ {
+  "id": "module-01-q11",
+  "sectionId": "module-01",
+  "stem": "The true outcomes of a credit model (defaults) are only known months after each prediction. Which monitoring gives the earliest warning that the model is drifting?",
+  "options": [
+   "Input drift measured by PSI or KL divergence, plus prediction shifts",
+   "Recall and PR-AUC recomputed as each batch of defaults is confirmed",
+   "Training and validation loss curves kept from the original training run",
+   "SHAP explanations sampled from a handful of individual decisions"
+  ]
+ },
+ {
+  "id": "module-01-q12",
+  "sectionId": "module-01",
+  "stem": "A regulator asks why one specific applicant was declined by a gradient-boosted credit model. Which artefact answers that question most directly?",
+  "options": [
+   "A global feature-importance ranking across all applicants",
+   "A model card covering intended use and training data",
+   "A local explanation of that decision, such as SHAP values",
+   "A confusion matrix from the latest held-out evaluation"
+  ]
+ },
+ {
+  "id": "module-01-q13",
+  "sectionId": "module-01",
+  "stem": "A new document-triage classifier goes live with no labelled history. It is confident on common document types and unsure on rare ones. Which pattern handles the unsure cases while improving the model over time, and what does it cost?",
+  "options": [
+   "Champion / challenger; a traffic split and metrics to compare",
+   "Human-in-the-loop labelling; the cost of the human reviewers",
+   "Embedding + classifier; a labelled set before it can be trained",
+   "LLM as feature extractor; added latency and cost on every row"
+  ]
+ },
+ {
+  "id": "module-01-q14",
+  "sectionId": "module-01",
+  "stem": "A churn model scores 99% on its training data but only 71% on the validation set. Which diagnosis and remedy fit?",
+  "options": [
+   "Data leakage; replace the random split with a temporal one",
+   "Class imbalance; report PR-AUC in place of plain accuracy",
+   "Overfitting; add regularisation or stop training earlier",
+   "Underfitting; add model capacity and train for more epochs"
+  ]
+ },
+ {
+  "id": "module-01-q15",
+  "sectionId": "module-01",
+  "stem": "A team is setting the blocking threshold of a content moderation filter for a discussion forum. Which consideration should decide whether the filter leans toward recall or toward precision?",
+  "options": [
+   "The accuracy on a balanced test set against the accuracy on last month's posts",
+   "The share of posts that violate policy against the share that are harmless",
+   "The harm of a missed violation against the friction of wrongly blocked posts",
+   "The cost of the model per post against the cost of the human reviewers"
+  ]
+ },
+ {
+  "id": "module-02-q01",
+  "sectionId": "module-02",
+  "stem": "A RAG assistant performs well in English, but for Hindi users answers are worse and cost per conversation is higher. Which first step is soundest?",
+  "options": [
+   "Check prompt wording, few-shot example order and sampling settings",
+   "Check token costs, Hindi eval coverage and multilingual embeddings",
+   "Move to a longer-context model so Hindi answers are not truncated",
+   "Fine-tune the model on Hindi text before measuring anything else"
+  ]
+ },
+ {
+  "id": "module-02-q02",
+  "sectionId": "module-02",
+  "stem": "A team doubles the number of documents stuffed into each prompt and sees attention compute rise far more than twofold. What explains this?",
+  "options": [
+   "Each output token rebuilds the KV cache, so cost grows cubically",
+   "Each prompt token is decoded one at a time, so cost grows with step count",
+   "Each token attends to every other token, so cost grows quadratically",
+   "Each layer re-tokenises its input, so cost grows exponentially"
+  ]
+ },
+ {
+  "id": "module-02-q03",
+  "sectionId": "module-02",
+  "stem": "Two requests share a 6,000-token system prompt and differ only in the user's question at the end. The provider bills the shared prefix of the second request at a fraction of the normal input price. What is being reused to make that possible?",
+  "options": [
+   "The compressed form of the prefix, which holds fewer tokens",
+   "The full response that was generated for the first request",
+   "The embedding of the prefix, looked up in a vector index",
+   "The keys and values already computed for the prefix tokens"
+  ]
+ },
+ {
+  "id": "module-02-q04",
+  "sectionId": "module-02",
+  "stem": "Users of a live chat assistant say it feels slow: after sending a message they look at an empty reply for several seconds, and then the whole answer appears at once. Which optimisation target fits this workload?",
+  "options": [
+   "Highest tokens per second, with larger serving batches",
+   "Time to first token, with streaming responses enabled",
+   "Throughput and total cost per reply, using a batch API",
+   "Lowest cost per conversation, with a smaller model tier"
+  ]
+ },
+ {
+  "id": "module-02-q05",
+  "sectionId": "module-02",
+  "stem": "A startup spends a few hundred dollars a month on LLM API calls, with spiky traffic, no data-residency constraints and a two-person platform team. A founder wants to self-host an open-weight model to save money. Which assessment is strongest?",
+  "options": [
+   "Self-host now: open weights cost nothing, so unit cost is always lower",
+   "Self-host now: it is the only reliable way to avoid vendor lock-in",
+   "Stay on an API: open-weight licences rule out commercial deployment",
+   "Stay on an API: volume is below break-even and ops capacity is thin"
+  ]
+ },
+ {
+  "id": "module-02-q06",
+  "sectionId": "module-02",
+  "stem": "A regression suite compares LLM outputs at temperature 0 with stored strings and fails intermittently, although the prompts and model version are unchanged. Which response is soundest?",
+  "options": [
+   "Expect variation, and validate without requiring identical outputs",
+   "Report a provider defect, as temperature 0 guarantees repeatable output",
+   "Pin a random seed, which makes outputs identical on any hardware",
+   "Set top-k to 1, which removes the last source of output variation"
+  ]
+ },
+ {
+  "id": "module-02-q07",
+  "sectionId": "module-02",
+  "stem": "An agent drafts a plan and then runs about forty simple tool calls. A reasoning model on every step is slow and expensive; a fast model on every step produces weak plans. Which design fits?",
+  "options": [
+   "Fast model throughout, with temperature lowered to zero",
+   "Fast model for the plan, reasoning model for the execution steps",
+   "Reasoning model throughout, with the thinking budget at maximum",
+   "Reasoning model for the plan, fast model for the execution steps"
+  ]
+ },
+ {
+  "id": "module-02-q08",
+  "sectionId": "module-02",
+  "stem": "An extraction service has no retrieval layer and sometimes invents values for fields that are absent from the input document. Which change reduces this most directly?",
+  "options": [
+   "Allow a 'not found' answer and require citations to the input text",
+   "Raise the temperature so the model considers more candidate answers",
+   "Remove the output schema so the model can explain itself freely",
+   "Move to a longer-context model so more of the document is visible"
+  ]
+ },
+ {
+  "id": "module-02-q09",
+  "sectionId": "module-02",
+  "stem": "An internal assistant answers from 900K tokens of policy documents, and staff have different clearance levels. An engineer proposes dropping retrieval and placing every document in each prompt of a 1M-token model. Which consequence follows?",
+  "options": [
+   "Recall evens out, since a long-context model reads every position equally",
+   "Each call pays for the whole corpus and loses per-document access control",
+   "Grounding is lost, since answers no longer draw on the source documents",
+   "Latency falls, since skipping retrieval removes a step from each call"
+  ]
+ },
+ {
+  "id": "module-02-q10",
+  "sectionId": "module-02",
+  "stem": "One candidate model leads public leaderboards; another scores higher on the team's own evaluation set for the target task, at similar latency and cost. Which should the selection favour?",
+  "options": [
+   "The own-eval winner, since task quality on your eval set is what counts",
+   "The leaderboard leader, since public benchmarks are the most objective",
+   "The leaderboard leader, since top-ranked models carry less vendor risk",
+   "Whichever is newer, since recent models make older evaluations obsolete"
+  ]
+ },
+ {
+  "id": "module-02-q11",
+  "sectionId": "module-02",
+  "stem": "Most requests to an assistant are easy, so the team answers with a small model first and escalates to a large model only when needed. What does this design depend on to protect quality?",
+  "options": [
+   "A gateway that exposes only features shared by every vendor",
+   "A confidence signal that shows when a request must escalate",
+   "A GPU fleet that the team itself operates and upgrades",
+   "A schema that constrains every response to valid JSON"
+  ]
+ },
+ {
+  "id": "module-02-q12",
+  "sectionId": "module-02",
+  "stem": "A model abstraction layer hides three LLM vendors behind one interface. A product team now wants a caching feature that only one of those vendors offers. Which trade-off of the pattern has surfaced?",
+  "options": [
+   "The gateway offers lowest-common-denominator features",
+   "The gateway makes the team own GPUs, ops and upgrades",
+   "The gateway lowers creativity by constraining outputs",
+   "The gateway can misroute hard requests to a weaker model"
+  ]
+ },
+ {
+  "id": "module-02-q13",
+  "sectionId": "module-02",
+  "stem": "A platform team wants a strict structured output contract on every LLM call. One call drafts free-form campaign slogans that copywriters read and edit by hand. Why is that call a poor fit for the contract?",
+  "options": [
+   "Its output varies, and contracts require a temperature setting of zero",
+   "Its output feeds people, not code, and the contract costs creativity",
+   "Its output is short, and contracts only pay off on long responses",
+   "Its output is prose, and contracts can only describe numeric fields"
+  ]
+ },
+ {
+  "id": "module-02-q14",
+  "sectionId": "module-02",
+  "stem": "A team can switch on a reasoning (thinking) model for any one of four workloads. Which workload justifies the extra latency and cost?",
+  "options": [
+   "Planning a multi-step refactoring across several services",
+   "Extracting invoice numbers and dates from scanned receipts",
+   "Answering greetings and FAQs in a latency-critical chat widget",
+   "Sorting short support tickets into five fixed categories"
+  ]
+ },
+ {
+  "id": "module-02-q15",
+  "sectionId": "module-02",
+  "stem": "A contract-review tool sends whole 300-page agreements to a long-context model. Reviewers find that clauses near the start and the end are picked up, while clauses deep inside the document are often missed. What does this show, and what should the team do?",
+  "options": [
+   "Effective context is shorter than the window; test recall at real document lengths",
+   "The window is too small for the agreements; move to a model with a larger limit",
+   "Temperature is too high for long inputs; set it to zero so every clause is read",
+   "Tokenisation is splitting the clauses apart; switch to a model with a larger vocabulary"
+  ]
+ },
+ {
+  "id": "module-02-q16",
+  "sectionId": "module-02",
+  "stem": "A model that has only been pre-trained completes text fluently, but when it is given an instruction it tends to continue the text instead of carrying the instruction out. Which training stage addresses this?",
+  "options": [
+   "Continued pre-training",
+   "Preference tuning",
+   "Distillation",
+   "Supervised fine-tuning"
+  ]
+ }
+]

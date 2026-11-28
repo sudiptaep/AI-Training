@@ -1,0 +1,26 @@
+AI Architect Interview Handbook
+
+Pattern AI gateway
+Model cascade / routing Semantic cache
+Streaming responses
+Async / queue-based processing Batch API for offline jobs Multi-provider failover
+Speculative decoding
+Multi-LoRA serving
+
+Use when More than one team or model Traffic mix of easy and hard Repetitive queries (FAQ, support) User-facing chat
+Long tasks, batch, agent runs Summaries, classification at volume High availability SLO
+Self-hosted, latencysensitive Many fine-tunes on one base
+
+Trade-off Central control and visibility; extra hop, platform to run Large savings; quality risk on misroutes Cuts cost and latency; stale/incorrect hits Better perceived latency; harder validation Resilient, scalable; no instant answer Cheaper; hours of latency
+Resilience; behaviour differences between models Faster decode; needs a draft model
+High GPU utilisation; adapter management
+
+Interview questions
+1. Estimate monthly cost for 50,000 users, 10 chats/day each, 2K input + 500 output tokens per chat. Show the arithmetic, then name 3 levers: caching, routing to smaller models, shorter outputs, RAG context trimming.
+2. p95 latency is 9 s and the SLO is 3 s. Where do you look? Break down by stage with traces; output length, sequential tool calls, retrieval, cold starts, queueing; stream, parallelise, smaller model, cache.
+3. How much GPU memory do you need to serve a 70B model? Weights by precision plus KV cache per concurrent request; explain tensor parallelism across GPUs.
+4. What does an AI gateway do and would you build or buy? Auth, routing, quotas, fallback, caching, logging, cost; buy/open-source first, build only for unique policy needs.
+
+Page 18 of 34
+
+

@@ -1,0 +1,265 @@
+{
+  "sectionId": "module-07",
+  "questions": [
+    {
+      "id": "module-07-q01",
+      "sectionId": "module-07",
+      "topic": "Token cost and latency",
+      "type": "application",
+      "difficulty": 1,
+      "stem": "A team can remove about 300 tokens per call from either the prompt or the generated answer. Which choice usually lowers cost and latency more, and why?",
+      "options": [
+        "The prompt, because input tokens usually cost 3-5x more and set the decode time",
+        "The answer, because output tokens usually cost 3-5x more and set the decode time",
+        "The prompt, because shorter prefill cuts time to first token and most of the bill",
+        "Either, because tokens are priced alike and latency is mostly network and queueing"
+      ],
+      "answerIndex": 1,
+      "explanation": "Output tokens usually cost 3-5x input tokens, and decode time is output tokens divided by tokens per second, so output length is usually the biggest lever on both numbers. Trimming the prompt helps prefill and input cost, but token for token it moves less.",
+      "source": {
+        "page": 17,
+        "quote": "Output tokens usually cost 3-5x input tokens."
+      }
+    },
+    {
+      "id": "module-07-q02",
+      "sectionId": "module-07",
+      "topic": "Cost estimation",
+      "type": "application",
+      "difficulty": 3,
+      "stem": "An assistant has 50,000 users who each hold 10 chats a day, at 2K input and 500 output tokens per chat. At a hypothetical $1 per million input tokens and $4 per million output tokens, what is the approximate cost for a 30-day month?",
+      "options": [
+        "About $2,000",
+        "About $37,500",
+        "About $60,000",
+        "About $150,000"
+      ],
+      "answerIndex": 2,
+      "explanation": "500,000 chats a day means 1 billion input and 250 million output tokens daily, or 30 billion and 7.5 billion a month: $30,000 + $30,000 = $60,000. Pricing all 37.5 billion tokens at the input rate gives $37,500, which ignores that output tokens carry the higher price; $2,000 is one day's cost.",
+      "source": {
+        "page": 17,
+        "quote": "Cost model: (input tokens × input price) + (output tokens × output price) per call × calls per task × tasks per day."
+      }
+    },
+    {
+      "id": "module-07-q03",
+      "sectionId": "module-07",
+      "topic": "Latency diagnosis",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "A RAG assistant's p95 latency is 9 s against a 3 s SLO. Which first move gives the most defensible plan?",
+      "options": [
+        "Switch to a smaller model, since model size is usually the main cause of slow responses",
+        "Turn on streaming, since showing tokens early brings the measured p95 inside the SLO",
+        "Add GPU replicas, since queueing under load is usually what pushes p95 past the SLO",
+        "Break latency down by stage with traces, since the slow stage is not yet identified"
+      ],
+      "answerIndex": 3,
+      "explanation": "A defensible plan starts by breaking latency down by stage with traces, because the cause could be output length, sequential tool calls, retrieval, cold starts or queueing. A smaller model, streaming or more capacity are fixes to choose once the trace shows which stage dominates; streaming in particular improves perceived latency, not the measured total.",
+      "source": {
+        "page": 18,
+        "quote": "Break down by stage with traces; output length, sequential tool calls, retrieval, cold starts, queueing; stream, parallelise, smaller model, cache."
+      }
+    },
+    {
+      "id": "module-07-q04",
+      "sectionId": "module-07",
+      "topic": "GPU sizing",
+      "type": "scenario",
+      "difficulty": 3,
+      "stem": "A team quantises a 70B model to INT4, sees weights of roughly 35-40 GB, and plans to serve 30 concurrent long-context requests on a single 48 GB GPU. What does this sizing overlook?",
+      "options": [
+        "INT4 weights expand back to FP16 size once they are loaded for inference",
+        "The KV cache grows with batch size and context length on top of the weights",
+        "Tensor parallelism needs a second full copy of the weights on every GPU",
+        "Continuous batching reserves a fixed half of GPU memory for its scheduler"
+      ],
+      "answerIndex": 1,
+      "explanation": "GPU memory is weights by precision plus a KV cache that grows with batch size and context length, so 30 concurrent long-context requests need far more than the headroom left above 35-40 GB of weights. The weights do not grow at load time; the missing term is the per-request cache.",
+      "source": {
+        "page": 17,
+        "quote": "plus KV cache that grows with batch size and context length"
+      }
+    },
+    {
+      "id": "module-07-q05",
+      "sectionId": "module-07",
+      "topic": "Quantisation",
+      "type": "scenario",
+      "difficulty": 1,
+      "stem": "To cut serving cost, a team moves a self-hosted model from FP16 to an INT4 quantised build, and memory use drops as expected. What should the team do next?",
+      "options": [
+        "Re-run the full eval suite, because quantisation costs a small amount of output quality",
+        "Run load tests only, because quantisation changes memory and speed but not the outputs",
+        "Spot-check a few prompts by hand, because any quality loss from quantisation is easy to see",
+        "Roll out and watch user feedback, because a small quality loss shows best on live traffic"
+      ],
+      "answerIndex": 0,
+      "explanation": "Quantisation lowers memory and cost at the price of a small quality loss, so the rule is to always re-evaluate before shipping. Load tests measure speed and memory, not answer quality, and a small loss is the kind that a few hand-picked prompts will not reveal.",
+      "source": {
+        "page": 17,
+        "quote": "memory and cost drop, small quality loss; always re-evaluate"
+      }
+    },
+    {
+      "id": "module-07-q06",
+      "sectionId": "module-07",
+      "topic": "AI gateway",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "Four product teams call three model providers, each with its own keys, retry logic and logging. Leadership wants central quotas, fallback and cost visibility. Which plan fits best?",
+      "options": [
+        "Build a bespoke gateway in-house first, so that every policy stays under the platform team's control",
+        "Keep per-team SDK integrations, and add shared coding guidelines for retries, logging and quotas",
+        "Adopt an existing or open-source AI gateway, and build custom parts only for unique policy needs",
+        "Standardise on one provider's SDK, and rely on that provider's console for quotas and cost reports"
+      ],
+      "answerIndex": 2,
+      "explanation": "More than one team or model is the cue for an AI gateway as the single entry point for auth, routing, quotas, fallback, caching, logging and cost. The guidance is to buy or use open source first and build only for unique policy needs, so starting with a bespoke build spends effort on commodity features.",
+      "source": {
+        "page": 18,
+        "quote": "buy/open-source first, build only for unique policy needs"
+      }
+    },
+    {
+      "id": "module-07-q07",
+      "sectionId": "module-07",
+      "topic": "Cost attribution",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "Finance asks which customers and features drive the monthly LLM bill, but provider invoices show only one total per API key. Which design answers the question reliably?",
+      "options": [
+        "Tag every call with tenant and feature at the gateway, then feed cost dashboards and budgets",
+        "Split each invoice across teams by headcount, then adjust the shares at quarterly reviews",
+        "Issue one provider API key per team, then read each team's spend from the monthly provider invoice",
+        "Sample application logs for prompt sizes, then extrapolate spend per customer each month"
+      ],
+      "answerIndex": 0,
+      "explanation": "Tagging every call with tenant and feature at the gateway gives per-customer and per-feature cost, which feeds dashboards, budgets and chargeback or showback. One API key per team is tempting, but it splits spend only by team, not by customer or feature.",
+      "source": {
+        "page": 19,
+        "quote": "Tag every call with tenant/feature at the gateway, cost dashboards, budgets, chargeback/showback."
+      }
+    },
+    {
+      "id": "module-07-q08",
+      "sectionId": "module-07",
+      "topic": "Model routing",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "An assistant on a hosted API sends every request to the largest model. About 80% are simple one-step questions that rarely repeat; 20% need multi-step reasoning. The bill is the problem. Which pattern fits, and what is its trade-off?",
+      "options": [
+        "Semantic cache; some hits will be stale or incorrect",
+        "Batch API for offline jobs; answers take hours to arrive",
+        "Speculative decoding; a draft model has to be maintained",
+        "Model cascade / routing; misrouted requests lose quality"
+      ],
+      "answerIndex": 3,
+      "explanation": "A traffic mix of easy and hard requests is the cue for a model cascade or router: large savings, with a quality risk when a hard request is misrouted to the smaller model. A semantic cache suits repetitive queries, and these rarely repeat.",
+      "source": {
+        "page": 18,
+        "quote": "Large savings; quality risk on misroutes"
+      }
+    },
+    {
+      "id": "module-07-q09",
+      "sectionId": "module-07",
+      "topic": "Semantic cache",
+      "type": "application",
+      "difficulty": 1,
+      "stem": "A support bot gets the same few hundred FAQ questions in many different wordings, so the team puts a semantic cache in front of the model. Which outcome should they plan for?",
+      "options": [
+        "Lower cost and latency on repeats, and hits as reliable as fresh model calls",
+        "Lower latency on repeats, but no cost saving because hits are billed in full",
+        "Little benefit on repeats, because only word-for-word matches produce a hit",
+        "Lower cost and latency on repeats, but some hits will be stale or incorrect"
+      ],
+      "answerIndex": 3,
+      "explanation": "A semantic cache suits repetitive FAQ and support queries: it cuts both cost and latency, and the price is stale or incorrect hits when a similar-looking question is served an old or mismatched answer. Treating a hit as being as reliable as a fresh call ignores exactly that trade-off.",
+      "source": {
+        "page": 18,
+        "quote": "Cuts cost and latency; stale/incorrect hits"
+      }
+    },
+    {
+      "id": "module-07-q10",
+      "sectionId": "module-07",
+      "topic": "Batch API",
+      "type": "scenario",
+      "difficulty": 1,
+      "stem": "A nightly job summarises 2 million support tickets. Results are needed by the next morning, and the goal is the lowest price per token. Which pattern fits best?",
+      "options": [
+        "Streaming responses, accepting harder validation of the output",
+        "Batch API for offline jobs, accepting hours of latency per job",
+        "Multi-provider failover, accepting behaviour differences",
+        "Async / queue-based processing, accepting no instant answer"
+      ],
+      "answerIndex": 1,
+      "explanation": "Summaries and classification at volume are the cue for a batch API: it is cheaper, often around 50%, in exchange for hours of latency, which a next-morning deadline tolerates. Queue-based processing adds resilience and scale but brings no batch discount.",
+      "source": {
+        "page": 17,
+        "quote": "batch APIs (often ~50% cheaper) for offline work"
+      }
+    },
+    {
+      "id": "module-07-q11",
+      "sectionId": "module-07",
+      "topic": "Provider failover",
+      "type": "scenario",
+      "difficulty": 3,
+      "stem": "During a provider outage, traffic fails over to a second provider as designed. The product stays up, but structured outputs start failing schema checks and the tone shifts. What does this show about the failover design?",
+      "options": [
+        "Failover brings behaviour differences between models, so the secondary path needs regular tests",
+        "Failover should be replaced by retries with backoff, so requests wait for the primary to return",
+        "Failover works only between identical model versions, so the secondary must be the same provider",
+        "Failover belongs inside each application, so every team can tune its own prompts per provider"
+      ],
+      "answerIndex": 0,
+      "explanation": "Multi-provider failover buys resilience at the cost of behaviour differences between models, which is why the outage plan has to be tested regularly instead of being discovered during an incident. Retries with backoff alone do not keep the product running while the primary provider stays down.",
+      "source": {
+        "page": 18,
+        "quote": "Resilience; behaviour differences between models"
+      }
+    },
+    {
+      "id": "module-07-q12",
+      "sectionId": "module-07",
+      "topic": "Continuous batching",
+      "type": "recall",
+      "difficulty": 2,
+      "stem": "Why does an engine such as vLLM, using continuous batching, serve more requests per GPU than naive serving?",
+      "options": [
+        "A small draft model proposes tokens that the large model then verifies in bulk",
+        "Many LoRA adapters share one base model, so idle fine-tunes cost no extra GPUs",
+        "Requests join and leave the batch at each decode step, keeping the GPU busy",
+        "Weights are stored at lower precision, so more model replicas fit on each GPU"
+      ],
+      "answerIndex": 2,
+      "explanation": "With continuous batching, requests join and leave the batch per decode step, and PagedAttention avoids KV-cache fragmentation, so GPU utilisation is higher than with naive serving. A draft model proposing tokens describes speculative decoding, a different throughput technique.",
+      "source": {
+        "page": 19,
+        "quote": "Requests join and leave the batch per decode step; PagedAttention avoids KV-cache fragmentation; higher GPU utilisation."
+      }
+    },
+    {
+      "id": "module-07-q13",
+      "sectionId": "module-07",
+      "topic": "Safe model release",
+      "type": "application",
+      "difficulty": 2,
+      "stem": "A new model version is ready to roll out to a customer-facing assistant. Which rollout sequence is safest?",
+      "options": [
+        "Canary at 1-5%, then the offline eval gate, then shadow traffic, then the full rollout",
+        "Offline eval gate, then a 50/50 A/B split, then manual rollback if complaints arrive",
+        "Shadow traffic, then full rollout, then the offline eval gate as a regression check",
+        "Offline eval gate, then shadow traffic, then a 1-5% canary with automated rollback"
+      ],
+      "answerIndex": 3,
+      "explanation": "The safe order moves from no user exposure to small exposure: an offline eval gate, shadow traffic, then a 1-5% canary watched with online metrics and automated rollback, with versions pinned. A 50/50 split exposes half the users before any real-traffic evidence exists, and manual rollback is slower than automated rollback.",
+      "source": {
+        "page": 19,
+        "quote": "Offline eval gate, shadow traffic, canary 1-5%, online metrics, automated rollback, version pinning."
+      }
+    }
+  ]
+}

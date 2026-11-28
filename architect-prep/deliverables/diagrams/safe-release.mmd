@@ -1,0 +1,19 @@
+flowchart TD
+  new_version["New version<br/>prompt + model<br/>+ retrieval<br/>config"]
+  eval_gate{"Passes offline<br/>eval gate?"}
+  no_release["No release<br/>fix and re-run<br/>the evals"]
+  shadow["Shadow traffic<br/>no user impact"]
+  shadow_check{"As good as the<br/>current one?"}
+  canary["Canary<br/>1-5% of traffic"]
+  metrics_check{"Online metrics<br/>hold up?"}
+  rollback["Automated<br/>rollback"]
+  pin_version["Pin the version"]
+  new_version --> eval_gate
+  eval_gate -- "no" --> no_release
+  eval_gate -- "yes" --> shadow
+  shadow --> shadow_check
+  shadow_check -- "no" --> no_release
+  shadow_check -- "yes" --> canary
+  canary --> metrics_check
+  metrics_check -- "no" --> rollback
+  metrics_check -- "yes" --> pin_version

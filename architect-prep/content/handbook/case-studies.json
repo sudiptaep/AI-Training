@@ -1,0 +1,102 @@
+{
+  "id": "case-studies",
+  "kind": "cases",
+  "title": "System design case studies",
+  "pages": [27, 29],
+  "summary": "Use the same 8-step framework for every design question, and spend the first 5-8 minutes on requirements. Interviewers mark you down for jumping to a vector database in minute one.",
+  "blocks": [
+    {
+      "type": "heading",
+      "text": "The 8-step answer framework (45-60 minutes)"
+    },
+    {
+      "type": "list",
+      "ordered": true,
+      "items": [
+        "**Clarify** (5-8 min): users, use cases, success metric, scale (users, QPS, corpus size), latency SLO, budget, data sensitivity, regions.",
+        "**Decide if AI is needed** and which kind: rules, classical ML, LLM workflow, or agent.",
+        "**High-level architecture**: draw the layers (client → gateway → orchestration → retrieval/tools → models → data → observability).",
+        "**Deep-dive the hardest component** (usually retrieval, agent control or serving).",
+        "**Evaluation plan**: offline golden set, online metrics, business KPI.",
+        "**Security and governance**: access control, injection defence, PII, audit.",
+        "**Scale, cost and latency**: back-of-envelope numbers, caching, routing, failure modes.",
+        "**Roll-out and evolution**: MVP → v2, what you would build first, what you deliberately skip."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Case 1 — Enterprise knowledge assistant (\"ChatGPT for our company\")"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "**Requirements**: 20K employees, SharePoint + Confluence + Jira, permissions must be respected, cited answers, <5 s p95.",
+        "**Design**: connectors with ACL sync → parsing and chunking → hybrid index with ACL metadata → query rewrite → permission pre-filter → rerank → generate with citations → feedback.",
+        "**Key trade-offs**: per-user filtering vs per-group indexes; freshness (CDC) vs cost; one large model vs router.",
+        "**Watch-outs**: stale ACLs, duplicate documents, tables in PDFs, \"I don't know\" behaviour."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Case 2 — Customer support agent with actions (refunds, order changes)"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "**Requirements**: 1M conversations/month, resolve 40% without humans, never issue unauthorised refunds.",
+        "**Design**: intent router → RAG for policy answers → tool-calling agent for order lookups → policy engine (code) decides refund eligibility → human approval above a threshold → handoff with summary.",
+        "**Key trade-offs**: autonomy vs risk; workflow for refunds (deterministic) vs agent for open questions.",
+        "**Watch-outs**: prompt injection via customer messages, tone, multilingual support, cost per resolved ticket."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Case 3 — Natural-language-to-PR coding platform (your Agentic SDLC story)"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "**Requirements**: developer describes a change in plain language; system produces a tested pull request against the right repos.",
+        "**Design**: requirement agent → planner → code-context retrieval (repo map, embeddings, symbol search) → coder agents in sandboxes → test runner → reviewer agent → PR with human review; MCP for tools (Git, Jira, CI).",
+        "**Key trade-offs**: one agent vs specialised agents; how much context per agent; when to stop and ask a human.",
+        "**Watch-outs**: compounding errors, flaky tests, secrets in code, cost per PR, measuring acceptance rate and rework."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Case 4 — Multi-tenant AI SaaS (e.g. embeddable chat widget for colleges or hotels)"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "**Requirements**: 500 tenants, each with own documents and branding, strict isolation, per-tenant billing.",
+        "**Design**: tenant-aware gateway → namespace-per-tenant vector index or shared index with tenant filter → per-tenant config (prompt, model tier) → usage metering → noisy-neighbour rate limits.",
+        "**Key trade-offs**: shared vs isolated index (cost vs isolation), model tier per plan, BYO-key options.",
+        "**Watch-outs**: cross-tenant leakage tests, onboarding pipeline, regional data residency."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Case 5 — Document processing pipeline (invoices, claims, KYC)"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "**Requirements**: 200K documents/day, extract 30 fields, 99% field accuracy, audit trail.",
+        "**Design**: queue-based ingestion → classifier → vision-LLM or OCR + LLM extraction to schema → validation rules → confidence scoring → human review queue for low confidence → write to system of record.",
+        "**Key trade-offs**: batch API cost savings vs latency; distil to a small model once volume is stable.",
+        "**Watch-outs**: handwriting, multi-page tables, PII retention, reprocessing after model upgrades."
+      ]
+    },
+    {
+      "type": "callout",
+      "label": "More practice prompts:",
+      "text": "AI code reviewer for a 500-engineer org; voice agent for hotel bookings; AI analyst over a data warehouse; personalised learning tutor for medical students; fraud triage copilot for analysts; meeting-notes summariser with action items pushed to Jira."
+    }
+  ]
+}

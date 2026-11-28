@@ -1,0 +1,354 @@
+[
+ {
+  "id": "case-studies-q01",
+  "sectionId": "case-studies",
+  "stem": "An interviewer opens a 45-60 minute design round with: \"Design a ChatGPT for our company.\" What is the best use of the first 5-8 minutes?",
+  "options": [
+   "Draw the layered architecture from the client through to observability",
+   "Outline a fine-tuning plan so the model learns the company's vocabulary",
+   "Clarify users, success metric, scale, latency SLO and data sensitivity",
+   "Compare vector databases and pick an embedding model that suits the corpus"
+  ]
+ },
+ {
+  "id": "case-studies-q02",
+  "sectionId": "case-studies",
+  "stem": "After clarifying requirements for an expense-approval assistant, you learn that every decision follows a short list of fixed thresholds. What does the second step of the design framework ask you to settle before drawing any architecture?",
+  "options": [
+   "Whether the golden set should start at fifty cases or nearer five hundred",
+   "Whether a hybrid index or a pure vector index suits the policy documents",
+   "Whether one large model or a router over several models keeps cost down",
+   "Whether rules, classical ML, an LLM workflow or an agent fits the problem"
+  ]
+ },
+ {
+  "id": "case-studies-q03",
+  "sectionId": "case-studies",
+  "stem": "A candidate's evaluation plan covers an offline golden set and online metrics such as thumbs-up rate. Which third element completes the evaluation step of the design framework?",
+  "options": [
+   "A red-team exercise against prompt injection",
+   "A business KPI that the system should move",
+   "A load test at the expected peak request rate",
+   "A public leaderboard score for the chosen model"
+  ]
+ },
+ {
+  "id": "case-studies-q04",
+  "sectionId": "case-studies",
+  "stem": "With five minutes left in a system design round, you have covered architecture, evaluation, security and cost. Which close matches the final step of the 8-step framework?",
+  "options": [
+   "Recap each layer of the architecture once more so that nothing is forgotten",
+   "Say what the MVP builds first, what it deliberately skips and what v2 adds",
+   "Recommend a fully autonomous agent as the long-term target for the system",
+   "List every feature the finished product could offer, to show your ambition"
+  ]
+ },
+ {
+  "id": "case-studies-q05",
+  "sectionId": "case-studies",
+  "stem": "In a 500-tenant embeddable chat SaaS, one tenant's marketing campaign triples its traffic, and response times degrade for every other tenant. Which element of the design is meant to contain this?",
+  "options": [
+   "Usage metering that records each tenant's calls",
+   "Per-tenant configuration of prompt and model tier",
+   "A namespace-per-tenant vector index for isolation",
+   "Noisy-neighbour rate limits applied per tenant"
+  ]
+ },
+ {
+  "id": "case-studies-q06",
+  "sectionId": "case-studies",
+  "stem": "An employee who left a project last week still receives cited answers drawn from that project's restricted wiki. The assistant already applies a permission pre-filter at query time. Which watch-out has materialised, and where is the fix?",
+  "options": [
+   "Tables in PDFs; improve the parser that handles the restricted pages",
+   "Duplicate documents; deduplicate the corpus during parsing and chunking",
+   "Weak \"I don't know\" behaviour; tighten the refusal wording in the prompt",
+   "Stale ACLs; make the connectors' ACL sync keep pace with the sources"
+  ]
+ },
+ {
+  "id": "case-studies-q07",
+  "sectionId": "case-studies",
+  "stem": "A support platform must answer open-ended product questions and also process refunds, under the rule that no unauthorised refund is ever issued. How should autonomy be divided between the two kinds of work?",
+  "options": [
+   "A deterministic workflow for refunds; an agent for open questions",
+   "An agent for refunds; a deterministic workflow for open questions",
+   "An agent for both, with the refund policy written into its prompt",
+   "A deterministic workflow for both, with one script per question"
+  ]
+ },
+ {
+  "id": "case-studies-q08",
+  "sectionId": "case-studies",
+  "stem": "A support-agent team reports that cost per conversation fell after a move to a smaller model, yet fewer issues are now solved without a human. Which measure should the team watch instead?",
+  "options": [
+   "Cost per thousand tokens",
+   "Cost per resolved ticket",
+   "Cost per active customer",
+   "Cost per agent tool call"
+  ]
+ },
+ {
+  "id": "case-studies-q09",
+  "sectionId": "case-studies",
+  "stem": "A natural-language-to-PR platform lets coder agents run the code they generate and reach Git, Jira and CI. Which combination of controls matches a sound design for it?",
+  "options": [
+   "Developer laptops for the agents, MCP for tools, sign-off by the reviewer agent alone",
+   "Sandboxes for the coder agents, MCP for tools, human review of the final pull request",
+   "Shared CI runners for the agents, vendor SDK calls for tools, auto-merge on green tests",
+   "Sandboxes for the coder agents, vendor SDK calls for tools, auto-merge on green tests"
+  ]
+ },
+ {
+  "id": "case-studies-q10",
+  "sectionId": "case-studies",
+  "stem": "For a 500-tenant AI SaaS, a team picks one shared vector index with a tenant filter instead of a namespace per tenant. What does this choice trade away, and which check compensates for it?",
+  "options": [
+   "It trades freshness for cost, so CDC index refresh becomes essential",
+   "It trades isolation for cost, so cross-tenant leakage tests become essential",
+   "It trades latency for cost, so per-tenant semantic caching becomes essential",
+   "It trades accuracy for cost, so per-tenant reranker tuning becomes essential"
+  ]
+ },
+ {
+  "id": "case-studies-q11",
+  "sectionId": "case-studies",
+  "stem": "A claims pipeline must extract 30 fields at 99% field accuracy from 200K documents a day. After schema extraction and validation rules, how should it decide which documents a person reviews?",
+  "options": [
+   "A random sample of each day's documents goes to reviewers as a spot check",
+   "Confidence scoring sends low-confidence documents to a human review queue",
+   "Only documents that fail schema validation outright go to the reviewers",
+   "Every document is reviewed until accuracy has held steady for a quarter"
+  ]
+ },
+ {
+  "id": "case-studies-q12",
+  "sectionId": "case-studies",
+  "stem": "A document pipeline went live a month ago. New document types are still added every week, volume doubles each month, and results are needed by the next morning. The large-model bill is already a concern. Which cost plan fits these conditions?",
+  "options": [
+   "Distil to a small model now, and retrain it weekly as new types arrive",
+   "Keep real-time calls for now; revisit cost only when growth has stopped",
+   "Use the batch API now; distil to a small model once volume is stable",
+   "Distil to a small model now; add the batch API once volume is stable"
+  ]
+ },
+ {
+  "id": "patterns-catalog-q01",
+  "sectionId": "patterns-catalog",
+  "stem": "Eight agent teams have each hand-written their own connector to the same ticketing system, and a partner's agent can only be reached through a custom webhook. Which design rule should you cite when proposing a clean-up?",
+  "options": [
+   "Standard protocols over bespoke glue",
+   "Pay for intelligence only where the task needs it",
+   "AI systems are distributed systems",
+   "Use the least autonomy that solves the problem"
+  ]
+ },
+ {
+  "id": "patterns-catalog-q02",
+  "sectionId": "patterns-catalog",
+  "stem": "A design review finds this line in a RAG assistant's system prompt: \"Never show confidential documents to users outside Finance.\" No other access control exists. Which rule does this break, and what fix follows?",
+  "options": [
+   "Fix retrieval before blaming the model; add a reranker over the results",
+   "Context is a budget; shorten the prompt and remove the instruction",
+   "No eval, no release; add test cases that probe for confidential leaks",
+   "The model is not a security boundary; enforce access outside the model"
+  ]
+ },
+ {
+  "id": "patterns-catalog-q03",
+  "sectionId": "patterns-catalog",
+  "stem": "A booking agent completes a trip through three tool calls: reserve a flight, reserve a hotel, charge the card. When the charge fails, the two reservations are left dangling. Which classic pattern fits, and which design rule does it sit under?",
+  "options": [
+   "Saga for multi-step actions; AI systems are distributed systems",
+   "Saga for multi-step actions; the model is not a security boundary",
+   "Circuit breaker for failing calls; standard protocols over bespoke glue",
+   "Strangler fig for gradual migration; AI systems are distributed systems"
+  ]
+ },
+ {
+  "id": "patterns-catalog-q04",
+  "sectionId": "patterns-catalog",
+  "stem": "A customer disputes an answer from a RAG assistant, and an auditor asks which document it came from. The team cannot say, because chunks carry no link back to their source documents. Which design rule has the team ignored?",
+  "options": [
+   "No eval, no release",
+   "Measure cost and latency per request, always",
+   "Fix retrieval before blaming the model",
+   "Every answer traceable to a source"
+  ]
+ },
+ {
+  "id": "patterns-catalog-q05",
+  "sectionId": "patterns-catalog",
+  "stem": "A design review lists four practices from an agent platform. Which one is a common anti-pattern worth calling out to an interviewer?",
+  "options": [
+   "Agents loop until the goal is met, with no ceiling on steps or cost",
+   "Easy requests go to a small model, with a large model as the fallback",
+   "Prompt changes must pass an eval gate in CI before they are released",
+   "Agents need human approval before any action that moves real money"
+  ]
+ },
+ {
+  "id": "patterns-catalog-q06",
+  "sectionId": "patterns-catalog",
+  "stem": "Six product teams each call one model vendor's SDK directly from their services. When that vendor has an outage, every AI feature fails and nobody can reroute traffic. Which anti-pattern is this, and what replaces it?",
+  "options": [
+   "Hard-wired vendor SDK; put a gateway or abstraction in front of models",
+   "Unbounded agent loops; give every agent a step budget and a kill switch",
+   "Bespoke tool glue; expose the internal tools through shared MCP servers",
+   "Missing eval set; block each release until a golden set passes in CI"
+  ]
+ },
+ {
+  "id": "patterns-catalog-q07",
+  "sectionId": "patterns-catalog",
+  "stem": "An interviewer asks how you would keep an agent in check when it runs generated code and can issue payments. Which set of patterns answers that question?",
+  "options": [
+   "Workflow, router, orchestrator-workers, plan-and-execute and sub-agents",
+   "Eval gate in CI, LLM-as-judge, shadow deploy and end-to-end tracing",
+   "MCP servers, tool gateway, A2A delegation and an async job queue",
+   "Human approval gate, least-privilege tools, sandbox and kill switch"
+  ]
+ },
+ {
+  "id": "patterns-catalog-q08",
+  "sectionId": "patterns-catalog",
+  "stem": "Asked how to replace a legacy rules engine with an LLM-based flow, which reply both picks a fitting pattern and has the three-part shape that signals architect-level thinking?",
+  "options": [
+   "Circuit breaker: I'd use it to migrate the legacy flow to AI gradually; the trade-off is that some requests are slower for a while.",
+   "Strangler fig: I'd use it to migrate the legacy flow to AI gradually; the trade-off is running both the old and new paths side by side.",
+   "Strangler fig, anti-corruption layer, CQRS, saga, circuit breaker and bulkhead are the patterns I would bring to a migration like this one.",
+   "Strangler fig: it is the standard best practice for migrations, and in a system like this one I see no real downside to adopting it."
+  ]
+ },
+ {
+  "id": "patterns-catalog-q09",
+  "sectionId": "patterns-catalog",
+  "stem": "Which group of patterns belongs under the rule \"Pay for intelligence only where the task needs it\"?",
+  "options": [
+   "Compaction, chaining and cache-friendly layout",
+   "Router, cascade and small-first with large fallback",
+   "Semantic cache, prompt caching and batch API",
+   "Workflow, orchestrator-workers and plan-and-execute"
+  ]
+ },
+ {
+  "id": "behavioral-q01",
+  "sectionId": "behavioral",
+  "stem": "A rehearsed STAR story ends: \"The platform was well received by the teams.\" Which revision most improves it?",
+  "options": [
+   "Add more background to the Situation so that the stakes are fully clear",
+   "Stretch the story to five minutes so each Action gets full coverage",
+   "Swap the Result for the lessons that the team would apply next time",
+   "Add a number to the Result, such as a measured change in cycle time"
+  ]
+ },
+ {
+  "id": "behavioral-q02",
+  "sectionId": "behavioral",
+  "stem": "An interviewer asks: \"Tell me about a production incident in an AI system and what you changed.\" Which prepared story type is the best fit?",
+  "options": [
+   "Selling an AI initiative to a sceptical stakeholder",
+   "A design that failed or had to change",
+   "Designing a multi-agent platform from zero",
+   "Leading multiple teams through change"
+  ]
+ },
+ {
+  "id": "behavioral-q03",
+  "sectionId": "behavioral",
+  "stem": "A candidate's first-90-days plan is: interview teams and map use cases, then spend the rest of the quarter building a gateway, an eval harness and a governance process. Measured against a strong answer, what is missing?",
+  "options": [
+   "A flagship multi-agent product that shows the team's technical depth",
+   "One visible win shipped early and a published reference architecture",
+   "A commitment to one model vendor and a company-wide migration deadline",
+   "A freeze on all pilot projects until the governance process is ready"
+  ]
+ },
+ {
+  "id": "behavioral-q04",
+  "sectionId": "behavioral",
+  "stem": "An interviewer asks how you document and communicate architecture decisions. Which set of practices is worth naming in the answer?",
+  "options": [
+   "Slide decks, demo recordings and all-hands announcements",
+   "Code comments, commit messages and pull-request threads",
+   "Decision records (ADRs), C4 diagrams and review boards",
+   "Model cards, eval dashboards and incident post-mortems"
+  ]
+ },
+ {
+  "id": "cheat-sheet-q01",
+  "sectionId": "cheat-sheet",
+  "stem": "Two engineers are arguing over which of two frontier models to adopt for a new assistant. What should you propose before the choice is made?",
+  "options": [
+   "Start with the cheaper one and upgrade only if complaints come in",
+   "Run both in production for a week and keep whichever one users prefer",
+   "Pick the one with the higher public benchmark score, then move on",
+   "Agree on the eval set and the success metric, then compare the two"
+  ]
+ },
+ {
+  "id": "cheat-sheet-q02",
+  "sectionId": "cheat-sheet",
+  "stem": "A prompt tweak was hot-patched in production while retrieval settings changed in a separate deploy. Answer quality dropped, and nobody can tell which change caused it. Which release practice prevents this?",
+  "options": [
+   "Version prompt, model and retrieval config together, behind an eval gate",
+   "Freeze the prompt after launch and allow changes to retrieval settings only",
+   "Let each team release its own component independently to keep deploys small",
+   "Roll back to the previous model version whenever a quality metric moves"
+  ]
+ },
+ {
+  "id": "cheat-sheet-q03",
+  "sectionId": "cheat-sheet",
+  "stem": "A prompt template contains about 3,000 English words. Using the usual rule of thumb, roughly how many tokens will it consume?",
+  "options": [
+   "About 750 tokens",
+   "About 4,000 tokens",
+   "About 12,000 tokens",
+   "About 2,250 tokens"
+  ]
+ },
+ {
+  "id": "cheat-sheet-q04",
+  "sectionId": "cheat-sheet",
+  "stem": "A team is about to build its first RAG index and wants a sensible chunking configuration to start from, before it runs any experiments. Which starting point matches the usual rule of thumb?",
+  "options": [
+   "300-800 tokens with 50-60% overlap",
+   "2,000-4,000 tokens with 10-20% overlap",
+   "50-100 tokens with no overlap",
+   "300-800 tokens with 10-20% overlap"
+  ]
+ },
+ {
+  "id": "cheat-sheet-q05",
+  "sectionId": "cheat-sheet",
+  "stem": "Using the model-memory rule of thumb, roughly how much memory do the weights of an 8-billion-parameter model need at FP16 and at INT4, before any KV cache?",
+  "options": [
+   "About 16 GB at FP16 and 8 GB at INT4",
+   "About 8 GB at FP16 and 4 GB at INT4",
+   "About 32 GB at FP16 and 8 GB at INT4",
+   "About 16 GB at FP16 and 4 GB at INT4"
+  ]
+ },
+ {
+  "id": "cheat-sheet-q06",
+  "sectionId": "cheat-sheet",
+  "stem": "A team says it cannot begin evaluating its assistant until it has labelled 10,000 test cases. Which rule of thumb should you offer for a golden eval set?",
+  "options": [
+   "Start with 50-500 cases and grow the set from production failures",
+   "Start with 5-10 cases and grow the set from stakeholder demo feedback",
+   "Start with 50-500 cases and freeze the set to keep scores comparable",
+   "Start with 1,000-2,000 cases and grow the set from synthetic variants"
+  ]
+ },
+ {
+  "id": "cheat-sheet-q07",
+  "sectionId": "cheat-sheet",
+  "stem": "Before a round with a risk and compliance leader, you want the standard vocabulary for discussing AI governance. Which resource supplies that vocabulary?",
+  "options": [
+   "OWASP GenAI Security Project",
+   "NIST AI Risk Management Framework",
+   "Designing Data-Intensive Applications",
+   "Model Context Protocol specification"
+  ]
+ }
+]

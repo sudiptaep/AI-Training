@@ -1,0 +1,376 @@
+[
+ {
+  "id": "module-09-q01",
+  "sectionId": "module-09",
+  "stem": "A support agent issues refunds through a tool. The team enforces the refund cap only by stating it firmly in the system prompt. Which correction fits a sound security pass?",
+  "options": [
+   "Repeat the cap in every user turn so the model cannot lose track of it",
+   "Check the cap in the refund tool's own code, outside the model",
+   "Fine-tune the model on refusals so that the cap becomes ingrained",
+   "Add a jailbreak classifier so that users cannot argue the cap away"
+  ]
+ },
+ {
+  "id": "module-09-q02",
+  "sectionId": "module-09",
+  "stem": "A vendor claims its input classifier fully solves prompt injection for your production assistant. Which position should the architect take?",
+  "options": [
+   "Accept it, provided the classifier is tuned on your own traffic",
+   "Reject it; no complete fix exists, so layer several controls",
+   "Reject it; only a fine-tuned model can close the injection gap",
+   "Accept it for typed input; only content-borne injection stays open"
+  ]
+ },
+ {
+  "id": "module-09-q03",
+  "sectionId": "module-09",
+  "stem": "An assistant reads a user's private mailbox, processes messages sent by anyone, and has a tool that can post to any URL. Which change breaks the lethal trifecta?",
+  "options": [
+   "Encrypting the mailbox contents at rest with customer-held keys",
+   "Upgrading to a larger model that follows instructions closely",
+   "Removing the tool's ability to send data to external destinations",
+   "Warning the model in the system prompt about hidden instructions"
+  ]
+ },
+ {
+  "id": "module-09-q04",
+  "sectionId": "module-09",
+  "stem": "An enterprise agent calls internal APIs for thousands of employees. Which identity design should it use for those calls?",
+  "options": [
+   "Long-lived per-agent API keys with read access to all systems",
+   "One service account with broad rights, narrowed by prompt rules",
+   "A shared admin key held in a vault and rotated every quarter",
+   "Delegated OAuth for each user with scoped, short-lived tokens"
+  ]
+ },
+ {
+  "id": "module-09-q05",
+  "sectionId": "module-09",
+  "stem": "An email-triage agent reads inbound mail and can call tools that send messages and update a CRM. Which design choice most directly stops instructions hidden in an email from steering those tool calls?",
+  "options": [
+   "Running a jailbreak classifier over the prompts that the user types",
+   "Telling the model to disregard any commands it finds inside emails",
+   "Separating a privileged planner from the model that reads emails",
+   "Giving the agent one broad token so that tool calls rarely fail"
+  ]
+ },
+ {
+  "id": "module-09-q06",
+  "sectionId": "module-09",
+  "stem": "A finance agent looks up invoices, drafts reports, issues supplier payments and emails suppliers. A reviewer objects that approving every step would make it useless. Where do human approval gates belong?",
+  "options": [
+   "On invoice look-ups, because they touch the most records",
+   "On report drafts, because they contain generated content",
+   "On no steps, because output filters already catch errors",
+   "On payments and outbound emails, accepting a slower flow"
+  ]
+ },
+ {
+  "id": "module-09-q07",
+  "sectionId": "module-09",
+  "stem": "A team has checked its multi-agent system against the OWASP Top 10 for LLM Applications (2025). Which group of risks would a further check against the OWASP Top 10 for Agentic Applications (2026) add?",
+  "options": [
+   "Data residency, tenant isolation and training opt-out",
+   "Goal hijacking, memory poisoning and cascading failures",
+   "Supply chain, misinformation and unbounded consumption",
+   "Prompt injection, excessive agency and system prompt leakage"
+  ]
+ },
+ {
+  "id": "module-09-q08",
+  "sectionId": "module-09",
+  "stem": "A health insurer must keep patient identifiers away from a hosted model, so it redacts PII at the AI gateway. Soon afterwards, answers to questions such as \"When is my next follow-up due?\" turn vague. What is the most likely cause?",
+  "options": [
+   "The output filter raised false positives and blocked parts of answers",
+   "The redaction removed context that the model needed for the answer",
+   "The gateway hop added latency, so answers are cut off before the end",
+   "The scoped tool tokens stopped the model from reading patient records"
+  ]
+ },
+ {
+  "id": "module-09-q09",
+  "sectionId": "module-09",
+  "stem": "A bank already uses a hosted model under no-training and retention terms, through a regional endpoint over private networking, with redaction. For one workload holding its most sensitive data, the CISO still objects to anything leaving the bank. What is the design answer?",
+  "options": [
+   "Move that workload to the vendor's largest model tier",
+   "Self-host a model for that workload inside the bank",
+   "Add a prompt instruction forbidding data retention",
+   "Switch off application logging for that workload"
+  ]
+ },
+ {
+  "id": "module-09-q10",
+  "sectionId": "module-09",
+  "stem": "A company plans an AI tool that screens CVs for hiring in the EU. How does the EU AI Act treat it?",
+  "options": [
+   "As minimal-risk, since recruiters still make the final decision",
+   "As high-risk, bringing logging and human oversight obligations",
+   "As a prohibited practice that cannot be placed on the EU market",
+   "As limited-risk, needing only a notice that AI is being used"
+  ]
+ },
+ {
+  "id": "module-09-q11",
+  "sectionId": "module-09",
+  "stem": "Under the Digital Omnibus provisional agreement of May 2026, from which date do the EU AI Act's high-risk obligations apply to AI embedded in regulated products?",
+  "options": [
+   "2 August 2028",
+   "2 August 2026",
+   "2 December 2027",
+   "2 February 2027"
+  ]
+ },
+ {
+  "id": "module-09-q12",
+  "sectionId": "module-09",
+  "stem": "A company with no AI policy discovers that teams have launched AI projects nobody recorded, from an internal FAQ bot to a tool that ranks job applicants, all with the same light sign-off. Which governance element closes this gap?",
+  "options": [
+   "An approved model list for all teams",
+   "Use-case intake with risk tiering",
+   "Model cards for each deployed model",
+   "An incident process for AI failures"
+  ]
+ },
+ {
+  "id": "module-09-q13",
+  "sectionId": "module-09",
+  "stem": "Overnight, scripts hit a public chatbot endpoint with very long prompts and the monthly model bill triples. Which OWASP LLM risk is this, and which controls target it?",
+  "options": [
+   "Unbounded consumption; rate limits, per-tenant quotas and cost budgets",
+   "Prompt injection; input filters and jailbreak classifiers at the edge",
+   "System prompt leakage; output filters and topic restrictions",
+   "Excessive agency; least-privilege tools and human approval gates"
+  ]
+ },
+ {
+  "id": "module-09-q14",
+  "sectionId": "module-09",
+  "stem": "A calendar assistant only needs to read events, but its tool token also allows sending mail and deleting files across the workspace. An instruction hidden in a meeting invite makes it delete a shared folder. Which pattern would have limited the damage, and what does it cost?",
+  "options": [
+   "Least-privilege tools; more configuration to set up and maintain",
+   "A jailbreak classifier on user input; added latency and false positives",
+   "Red-team programme; ongoing investment in adversarial testing",
+   "PII redaction at the gateway; some useful context is removed"
+  ]
+ },
+ {
+  "id": "module-09-q15",
+  "sectionId": "module-09",
+  "stem": "A team ran one red-team exercise two weeks before launching its agent, fixed the findings and closed the item. Since then it has added tools, changed prompts and moved to a new model version. What does the red-team pattern call for?",
+  "options": [
+   "Red-teaming by the model vendor alone, since it knows the weak points",
+   "Red-teaming once per product, since findings that are fixed stay fixed",
+   "Red-teaming only after an incident, since tests cannot predict attacks",
+   "Red-teaming before launch and continuously, as an ongoing investment"
+  ]
+ },
+ {
+  "id": "module-09-q16",
+  "sectionId": "module-09",
+  "stem": "An assistant for customers in India keeps chat prompts in its logs and embeds support tickets into a vector store. Which statement about India's Digital Personal Data Protection (DPDP) Act holds for this system?",
+  "options": [
+   "Its duties cover Indian users' data in prompts, logs and vector stores alike",
+   "Its duties cover the source database only, as embeddings are not personal data",
+   "Its duties begin only once a model vendor trains on the stored conversations",
+   "Its duties cover high-risk systems only, following the EU AI Act's risk tiers"
+  ]
+ },
+ {
+  "id": "module-10-q01",
+  "sectionId": "module-10",
+  "stem": "A RAG assistant gives weak answers. Its corpus is full of duplicates, outdated versions and badly parsed scans, and the team proposes moving to a stronger model. What should the architect point out?",
+  "options": [
+   "A larger context window will let the model sort out the versions",
+   "Answer quality depends mainly on prompt wording, so tune that first",
+   "A stronger model will compensate for most of the corpus defects",
+   "Answer quality is capped by data quality, so fix the corpus first"
+  ]
+ },
+ {
+  "id": "module-10-q02",
+  "sectionId": "module-10",
+  "stem": "A RAG assistant answers from a product catalogue whose prices and stock levels change many times a day, but its index is rebuilt weekly and answers are stale. Which pattern fits, and at what cost?",
+  "options": [
+   "Data mesh products; scaled ownership for more coordination",
+   "Medallion layering; a cleaner corpus for more pipeline cost",
+   "Dual-index re-embedding; zero downtime for briefly doubled storage",
+   "CDC-driven index refresh; fresh answers for more complexity"
+  ]
+ },
+ {
+  "id": "module-10-q03",
+  "sectionId": "module-10",
+  "stem": "A backfill of ten years of mixed PDFs, emails and spreadsheets crashes at 60%. The rerun creates duplicate chunks, and files that failed to parse simply vanish from the corpus. Which missing pipeline properties explain both symptoms?",
+  "options": [
+   "Streaming ingestion and larger embedding batches",
+   "Parsing by file type and OCR for scanned pages",
+   "Idempotent jobs and an error queue for failures",
+   "Lineage records and PII tags on every chunk"
+  ]
+ },
+ {
+  "id": "module-10-q04",
+  "sectionId": "module-10",
+  "stem": "A classical fraud-scoring model scores well offline but worse in production, because its input values are computed one way in the batch training pipeline and another way at serving time. Which data component targets this problem?",
+  "options": [
+   "A feature store",
+   "A vector database",
+   "A lakehouse",
+   "A semantic layer"
+  ]
+ },
+ {
+  "id": "module-10-q05",
+  "sectionId": "module-10",
+  "stem": "A prototype lets business users ask questions in natural language; the LLM writes SQL directly against raw warehouse tables, and its revenue figures disagree with finance reports. What is the missing foundation?",
+  "options": [
+   "A higher row limit so that queries scan complete tables",
+   "A semantic layer that holds the agreed business definitions",
+   "A vector index built over all rows exported from the warehouse",
+   "A fine-tuned model trained on the raw table definitions"
+  ]
+ },
+ {
+  "id": "module-10-q06",
+  "sectionId": "module-10",
+  "stem": "A text-to-SQL assistant for business users runs generated queries under the ETL service account, which has write access, and hides the SQL from users. Which change set fits a sound design?",
+  "options": [
+   "Keep the account, and review the query log once every month",
+   "Keep the account, and add a prompt rule that forbids any writes",
+   "Use a read-only role, validate queries, and show the SQL",
+   "Use a read-only role, and keep the SQL hidden to avoid confusion"
+  ]
+ },
+ {
+  "id": "module-10-q07",
+  "sectionId": "module-10",
+  "stem": "An upstream team renames a column and starts delivering its feed a day late. The RAG ingestion job keeps running and silently indexes incomplete, stale records. Which mechanism should have set these expectations between the two teams?",
+  "options": [
+   "A feature store that keeps online and offline values consistent",
+   "A lineage graph that traces each answer to its source document",
+   "A data contract that covers schema, freshness and quality SLAs",
+   "A semantic layer that holds business definitions of each metric"
+  ]
+ },
+ {
+  "id": "module-10-q08",
+  "sectionId": "module-10",
+  "stem": "You must move a 50M-chunk production index to a new embedding model without downtime. Which plan is sound?",
+  "options": [
+   "Backfill a second index in batches, compare retrieval metrics, then switch traffic",
+   "Switch queries to the new model at once, then re-embed chunks in the background",
+   "Backfill a second index in batches, then switch traffic as soon as it completes",
+   "Re-embed chunks in place, batch by batch, while queries continue against the index"
+  ]
+ },
+ {
+  "id": "module-10-q09",
+  "sectionId": "module-10",
+  "stem": "A user files a deletion request under the DPDP Act. The team deletes that person's source documents from the document store and closes the ticket. What does a complete answer for a RAG system still require?",
+  "options": [
+   "Re-embedding the corpus with a new model so that old vectors are replaced",
+   "Following lineage to delete chunks, vectors, caches and logs, then verifying",
+   "Waiting for the next scheduled index rebuild to drop the orphaned vectors",
+   "Adding a retrieval filter that hides that person's chunks from all results"
+  ]
+ },
+ {
+  "id": "module-10-q10",
+  "sectionId": "module-10",
+  "stem": "A pipeline uses an LLM to produce contract summaries and extracted fields that other teams will reuse in reports. Where should this output live?",
+  "options": [
+   "In governed stores, versioned and flagged as machine-generated",
+   "In the vector index only, since it is derived from source text",
+   "In the source tables, written over the original field values",
+   "In an application cache, kept apart from the governed estate"
+  ]
+ },
+ {
+  "id": "module-10-q11",
+  "sectionId": "module-10",
+  "stem": "A RAG corpus is fed by a dozen raw sources: wiki exports, scanned PDFs, ticket dumps and shared drives. Each time the team improves its parsing or cleaning logic, it has to pull everything from the source systems again. Which pattern fits, and what does it cost?",
+  "options": [
+   "CDC-driven index refresh; more complexity in the pipeline",
+   "Data mesh with AI-ready data products; governance coordination",
+   "Dual-index (blue/green) re-embedding; double storage for a while",
+   "Medallion layers for the corpus; more storage and pipeline cost"
+  ]
+ },
+ {
+  "id": "module-10-q12",
+  "sectionId": "module-10",
+  "stem": "Claims documents must be classified and summarised within a minute of upload, so the team replaces its hourly batch job with a pipeline that processes each upload as an event. Which new concern must the design handle?",
+  "options": [
+   "Governance coordination between domain teams",
+   "A semantic layer that has to exist beforehand",
+   "Ordering of events and retries of failed ones",
+   "Double storage while two indexes run side by side"
+  ]
+ },
+ {
+  "id": "module-10-q13",
+  "sectionId": "module-10",
+  "stem": "In a large group, the central AI team has become a bottleneck: it cleans and documents every dataset itself, and domain teams wait months for their data to reach the assistants. Which pattern addresses this, and what does it demand?",
+  "options": [
+   "Data mesh with AI-ready data products; governance coordination",
+   "Medallion layers for the corpus; more storage and pipeline cost",
+   "A feature store for every team; online and offline consistency",
+   "Event-driven AI pipelines; handling of ordering and retries"
+  ]
+ },
+ {
+  "id": "reference-architecture-q01",
+  "sectionId": "reference-architecture",
+  "stem": "A system design round has just begun and the prompt is broad. How should the candidate use the enterprise GenAI platform reference architecture?",
+  "options": [
+   "Sketch only the layer you know best, then defend it in full detail",
+   "Sketch the whole picture early, then go deep on the layer under test",
+   "Sketch the whole picture, then cover every layer in the same depth",
+   "Hold the picture back until the interviewer asks for an architecture"
+  ]
+ },
+ {
+  "id": "reference-architecture-q02",
+  "sectionId": "reference-architecture",
+  "stem": "While sketching an enterprise GenAI platform, a candidate has to place model routing, per-team quotas, guardrails and cost tagging so that every product team gets them without building its own. Where do they belong in the reference architecture?",
+  "options": [
+   "In the governance function, next to the model registry",
+   "In the AI gateway and policy layer, which every request passes",
+   "In the orchestration layer, next to the step and cost budgets",
+   "In the observability stack, next to the cost and latency traces"
+  ]
+ },
+ {
+  "id": "reference-architecture-q03",
+  "sectionId": "reference-architecture",
+  "stem": "For a small single-team internal tool, a candidate decides to leave the AI gateway out of the design. What is the sound way to handle that choice in the interview?",
+  "options": [
+   "Move quotas and guardrails into the system prompt of the tool instead",
+   "Say nothing, since a gateway only matters once several teams share models",
+   "Raise the omission and justify it, since interviewers will ask why",
+   "Drop the cost tagging as well, since one team needs no attribution"
+  ]
+ },
+ {
+  "id": "reference-architecture-q04",
+  "sectionId": "reference-architecture",
+  "stem": "With five minutes left, a candidate has covered channels, gateway, orchestration, retrieval, models and data pipelines for a case study. Mapping the design onto the reference architecture's layers is meant to catch which omission?",
+  "options": [
+   "Evaluation, observability and governance",
+   "Model routing, failover and caching",
+   "Chunking, embedding and reranking",
+   "Prompt registry, memory and checkpoints"
+  ]
+ },
+ {
+  "id": "reference-architecture-q05",
+  "sectionId": "reference-architecture",
+  "stem": "How is the enterprise GenAI platform reference architecture organised?",
+  "options": [
+   "Three tiers: presentation, business logic and data",
+   "Five layers plus a set of cross-cutting concerns",
+   "Four layers plus a separate security perimeter",
+   "Six layers, with governance as the bottom layer"
+  ]
+ }
+]

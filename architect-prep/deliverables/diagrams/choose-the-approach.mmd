@@ -1,0 +1,24 @@
+flowchart TD
+  problem["Decide if AI<br/>is needed and<br/>which kind"]
+  rules_check{"Deterministic<br/>rules solve it?"}
+  rules["Rules<br/>no model"]
+  tabular_check{"Tabular<br/>prediction with<br/>labelled data?"}
+  constraints_check{"Strict latency,<br/>explainability<br/>or high volume?"}
+  classical_ml["Classical ML"]
+  flowchart_check{"Can you draw<br/>the flowchart?"}
+  workflow["LLM workflow<br/>fixed code path"]
+  agent["Agent<br/>model chooses<br/>the next action"]
+  least_autonomy["Least autonomy<br/>that solves<br/>the problem"]
+  problem --> rules_check
+  rules_check -- "yes" --> rules
+  rules_check -- "no" --> tabular_check
+  tabular_check -- "yes" --> classical_ml
+  tabular_check -- "no" --> constraints_check
+  constraints_check -- "yes" --> classical_ml
+  constraints_check -- "no" --> flowchart_check
+  flowchart_check -- "yes" --> workflow
+  flowchart_check -- "no" --> agent
+  rules --> least_autonomy
+  classical_ml --> least_autonomy
+  workflow --> least_autonomy
+  agent --> least_autonomy

@@ -1,0 +1,321 @@
+{
+  "sectionId": "module-06",
+  "topics": [
+    {
+      "id": "module-06-t01",
+      "title": "RAG vs fine-tuning",
+      "covers": ["RAG adds knowledge"],
+      "explanation": "RAG hands the model documents at question time; fine-tuning changes its weights to shape behaviour, format, style or a narrow skill. Changing facts belong in RAG, which stays fresh, cites sources and respects access rights.",
+      "takeaway": "RAG adds knowledge, fine-tuning changes behaviour; fine-tuning is a poor way to inject facts that change.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "user", "label": "Question", "kind": "user" },
+          { "id": "retriever", "label": "Retriever", "kind": "service", "note": "filters by user access" },
+          { "id": "docs", "label": "Document index", "kind": "data", "note": "knowledge: updated daily" },
+          { "id": "model", "label": "Generator", "kind": "model", "note": "base or fine-tuned" },
+          { "id": "answer", "label": "Answer", "kind": "client", "note": "current, with citations" },
+          { "id": "examples", "label": "Example pairs", "kind": "data", "note": "format, style, tone" },
+          { "id": "train", "label": "Fine-tuning", "kind": "service", "note": "behaviour: set in advance" }
+        ],
+        "edges": [
+          { "from": "user", "to": "retriever", "label": "question" },
+          { "from": "retriever", "to": "docs", "label": "search" },
+          { "from": "retriever", "to": "model", "label": "question + chunks" },
+          { "from": "model", "to": "answer" },
+          { "from": "examples", "to": "train" },
+          { "from": "train", "to": "model", "label": "changes weights", "style": "control" }
+        ]
+      },
+      "scenario": {
+        "title": "\"Fine-tune it so it knows our policies\"",
+        "setting": "A retailer wants a staff assistant over 3,000 policy and pricing documents. A director asks the team to fine-tune a model so it \"knows\" them.",
+        "steps": [
+          { "nodes": ["train", "model"], "text": "Plan A fine-tunes the model on all 3,000 documents. Two weeks later the returns window changes from 30 to 45 days, and the model still says 30.", "mood": "problem" },
+          { "nodes": ["retriever", "docs"], "text": "Plan B leaves the weights alone and indexes the documents. The policy team edits one page and the index picks it up that night.", "mood": "fix" },
+          { "nodes": ["user", "retriever", "model"], "text": "A store manager asks about shoe returns. The retriever passes the current policy page, filtered by her access rights, to the base model." },
+          { "nodes": ["model", "answer"], "text": "The model answers \"45 days\" and cites the page, so she can check it herself." },
+          { "nodes": ["examples", "train", "model"], "text": "Fine-tuning returns later for what it is good at: 800 example answers teach the model the company's short, bulleted reply format." }
+        ],
+        "outcome": "A policy change shows up in answers within 24 hours with no retraining, and 96% of answers on a 150-question test set cite the right page."
+      }
+    },
+    {
+      "id": "module-06-t02",
+      "title": "Supervised fine-tuning (SFT)",
+      "covers": ["Supervised fine-tuning (SFT)"],
+      "explanation": "SFT shows the model input-output pairs for one task and adjusts its weights until it reproduces the outputs. Hundreds to a few thousand high-quality examples are usually enough, so measure before collecting more.",
+      "takeaway": "SFT often needs only 500 to 5,000 quality examples; I plot the learning curve and stop when it flattens.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "pairs", "label": "Input-output pairs", "kind": "data", "note": "500-5,000, high quality" },
+          { "id": "base", "label": "Base model", "kind": "model" },
+          { "id": "train", "label": "Fine-tuning job", "kind": "service", "note": "learns to copy the outputs" },
+          { "id": "tuned", "label": "Tuned model", "kind": "model" },
+          { "id": "holdout", "label": "Hold-out test set", "kind": "data", "note": "never trained on" },
+          { "id": "curve", "label": "Learning curve", "kind": "metric", "note": "score vs examples used" },
+          { "id": "more", "label": "Label more data?", "kind": "decision", "note": "only if still climbing" }
+        ],
+        "edges": [
+          { "from": "pairs", "to": "train", "label": "training set" },
+          { "from": "base", "to": "train", "label": "starting weights" },
+          { "from": "train", "to": "tuned" },
+          { "from": "pairs", "to": "holdout", "label": "set aside" },
+          { "from": "tuned", "to": "curve", "label": "scored" },
+          { "from": "holdout", "to": "curve" },
+          { "from": "curve", "to": "more" }
+        ]
+      },
+      "scenario": {
+        "title": "Do we really need 20,000 more examples?",
+        "setting": "An online marketplace turns 40,000 seller listings a day into a 12-field product record. Prompting alone gets 88% of records fully correct.",
+        "steps": [
+          { "nodes": ["pairs"], "text": "Reviewers correct 2,400 model outputs by hand. That gives 2,400 pairs: raw listing in, perfect record out." },
+          { "nodes": ["pairs", "holdout"], "text": "400 of the pairs are set aside as a hold-out test set that training never sees." },
+          { "nodes": ["base", "train", "tuned"], "text": "The job fine-tunes the base model three times: on 500 of the pairs, then 1,000, then all 2,000." },
+          { "nodes": ["tuned", "holdout", "curve"], "text": "Scored on the hold-out set: 93% with 500 pairs, 96% with 1,000 and 96.5% with 2,000." },
+          { "nodes": ["more"], "text": "The product lead asks for 20,000 more labelled pairs, about three months of reviewer time.", "mood": "problem" },
+          { "nodes": ["curve", "more"], "text": "The learning curve says no: it flattened near 1,000. The team ships the 2,000-pair model and labels only the listing types that still fail.", "mood": "fix" }
+        ],
+        "outcome": "Fully correct records rise from 88% to 96.5% on 2,000 training examples, and three months of labelling is avoided."
+      }
+    },
+    {
+      "id": "module-06-t03",
+      "title": "LoRA and PEFT",
+      "covers": ["Parameter-efficient fine-tuning (PEFT)"],
+      "explanation": "PEFT freezes the base model and trains a small add-on. LoRA's add-on is a set of small low-rank matrices (often under 1% of the weights), QLoRA does the same on a 4-bit quantised base, and adapters can be swapped per tenant or task.",
+      "takeaway": "LoRA freezes the base and trains tiny adapters, so one base serves many tenants; a base upgrade means retraining them.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "data", "label": "Tenant examples", "kind": "data", "note": "about 1,000 per tenant" },
+          { "id": "train", "label": "LoRA training", "kind": "service", "note": "base frozen; 4-bit with QLoRA" },
+          { "id": "registry", "label": "Adapter registry", "kind": "data", "note": "one small file per tenant" },
+          { "id": "req", "label": "Tenant request", "kind": "client" },
+          { "id": "router", "label": "Adapter router", "kind": "gateway", "note": "picks adapter by tenant" },
+          { "id": "base", "label": "Frozen base model", "kind": "model", "note": "one copy, shared by all" }
+        ],
+        "edges": [
+          { "from": "data", "to": "train" },
+          { "from": "train", "to": "registry", "label": "new adapter" },
+          { "from": "req", "to": "router" },
+          { "from": "router", "to": "registry", "label": "looks up", "style": "control" },
+          { "from": "router", "to": "base", "label": "prompt" },
+          { "from": "registry", "to": "base", "label": "adapter applied" }
+        ]
+      },
+      "scenario": {
+        "title": "Sixty clients, one base model",
+        "setting": "A support-software vendor serves 60 client companies from one open-weight model. Each client wants replies in its own tone and format.",
+        "steps": [
+          { "nodes": ["data"], "text": "Plan A is a full fine-tune per client: 60 complete 15 GB copies of the model, each needing its own GPU. The hosting bill kills it.", "mood": "problem" },
+          { "nodes": ["train", "registry"], "text": "Plan B freezes the base, loaded in 4-bit (QLoRA) to fit one GPU, and trains one LoRA adapter per client from about 1,000 examples: 40 MB, not 15 GB.", "mood": "fix" },
+          { "nodes": ["req", "router", "registry"], "text": "A request arrives tagged with its client. The router looks up that client's adapter in the registry." },
+          { "nodes": ["router", "base"], "text": "The adapter is applied on top of the one shared base model for this request. The next request may use a different adapter." },
+          { "nodes": ["data", "train", "registry"], "text": "A style-guide change retrains only that client's adapter, in about an hour. A base-model upgrade is the costly case: all 60 adapters are retrained against it." }
+        ],
+        "outcome": "60 clients run on 2 GPUs instead of 60, and onboarding a new client is one training run of about an hour."
+      }
+    },
+    {
+      "id": "module-06-t04",
+      "title": "Preference tuning: DPO vs RLHF",
+      "covers": ["Preference and reinforcement tuning"],
+      "explanation": "Preference tuning steers a model towards the answers people prefer when there is no single right output. RLHF trains a reward model then runs RL (PPO), DPO learns straight from the pairs, and reasoning tasks use RL such as GRPO on rewards a program can verify.",
+      "takeaway": "DPO trains directly on preference pairs with no reward model or RL loop: simpler and more stable; RLHF is more flexible.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "raters", "label": "Human raters", "kind": "human", "note": "pick the better answer" },
+          { "id": "pairs", "label": "Preference pairs", "kind": "data", "note": "prompt, chosen, rejected" },
+          { "id": "dpo", "label": "DPO training", "kind": "service", "note": "direct: no reward model" },
+          { "id": "reward", "label": "Reward model", "kind": "model", "note": "RLHF: learns to score" },
+          { "id": "checker", "label": "Program checker", "kind": "guard", "note": "verifiable reward" },
+          { "id": "rl", "label": "RL loop", "kind": "service", "note": "PPO (RLHF), GRPO (verifiable)" },
+          { "id": "tuned", "label": "Tuned model", "kind": "model" }
+        ],
+        "edges": [
+          { "from": "raters", "to": "pairs" },
+          { "from": "pairs", "to": "dpo" },
+          { "from": "pairs", "to": "reward", "label": "trains" },
+          { "from": "reward", "to": "rl", "label": "learned score" },
+          { "from": "checker", "to": "rl", "label": "checked score" },
+          { "from": "dpo", "to": "tuned" },
+          { "from": "rl", "to": "tuned" }
+        ]
+      },
+      "scenario": {
+        "title": "Correct answers that sound cold",
+        "setting": "A streaming service's help assistant handles 30,000 chats a week. Its answers are correct, but customers call them cold; there is no one right reply to copy.",
+        "steps": [
+          { "nodes": ["raters", "pairs"], "text": "Support leads compare two drafts for the same question and pick the better one, 6,000 times. That gives 6,000 preference pairs." },
+          { "nodes": ["reward", "rl"], "text": "Plan A is RLHF: train a reward model on the pairs, then run PPO against it. The model learns to game the scorer by stacking apologies.", "mood": "problem" },
+          { "nodes": ["pairs", "dpo"], "text": "Plan B is DPO: one training run directly on the pairs, pulling the model towards chosen answers and away from rejected ones.", "mood": "fix" },
+          { "nodes": ["dpo", "tuned"], "text": "With no reward model and no RL loop there are fewer moving parts, and training is stable on the first run." },
+          { "nodes": ["checker", "rl"], "text": "Their refund-calculation model is a different case: a program can check every answer, so RL on that verifiable reward, for example with GRPO, fits there." }
+        ],
+        "outcome": "In a blind test on 500 chats, raters prefer the DPO-tuned replies 68% of the time, from one training run instead of two stages."
+      }
+    },
+    {
+      "id": "module-06-t05",
+      "title": "Model distillation",
+      "covers": ["Distillation"],
+      "explanation": "Distillation has a large teacher model label real inputs, then trains a small student on those labels for one narrow task. It pays when the task is stable and high-volume and the large model already does it well.",
+      "takeaway": "Distil a stable, high-volume narrow task: 5-20x cheaper inference in return for upfront data and eval work.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "inputs", "label": "Real inputs", "kind": "data", "note": "unlabelled, from production" },
+          { "id": "teacher", "label": "Teacher", "kind": "model", "note": "large model, already works" },
+          { "id": "labels", "label": "Teacher-labelled set", "kind": "data" },
+          { "id": "student", "label": "Student", "kind": "model", "note": "small, 5-20x cheaper" },
+          { "id": "evals", "label": "Eval vs teacher", "kind": "metric", "note": "human-checked test set" },
+          { "id": "prod", "label": "Production traffic", "kind": "client", "note": "high volume, narrow task" }
+        ],
+        "edges": [
+          { "from": "inputs", "to": "teacher" },
+          { "from": "teacher", "to": "labels", "label": "labels them" },
+          { "from": "labels", "to": "student", "label": "trains" },
+          { "from": "student", "to": "evals" },
+          { "from": "teacher", "to": "evals", "label": "baseline", "style": "control" },
+          { "from": "prod", "to": "student", "label": "live traffic" }
+        ]
+      },
+      "scenario": {
+        "title": "Three million calls a day to a large model",
+        "setting": "A payments company sorts 3 million transaction descriptions a day into 60 merchant categories. A large model does it at 96% accuracy.",
+        "steps": [
+          { "nodes": ["teacher"], "text": "The large model is accurate, but 3 million calls a day cost too much and take 900 ms each.", "mood": "problem" },
+          { "nodes": ["inputs", "teacher", "labels"], "text": "The team has the teacher label 200,000 real transaction descriptions. The large model writes the training set." },
+          { "nodes": ["labels", "student"], "text": "A small student model is trained on those labels for this one task and nothing else.", "mood": "fix" },
+          { "nodes": ["student", "evals"], "text": "On a 5,000-item human-checked test set the student scores 94% overall, but only 81% on rare categories the teacher labelled few of.", "mood": "problem" },
+          { "nodes": ["teacher", "labels", "student"], "text": "They pull more rare-category inputs, have the teacher label them and retrain. Rare-category accuracy rises to 92%.", "mood": "fix" },
+          { "nodes": ["prod", "student"], "text": "The student takes the production traffic. The teacher stays as the baseline in the monthly eval." }
+        ],
+        "outcome": "The student reaches 95% against the teacher's 96%, at one-twelfth of the inference cost and 60 ms instead of 900 ms."
+      }
+    },
+    {
+      "id": "module-06-t06",
+      "title": "Catastrophic forgetting",
+      "covers": ["Catastrophic forgetting"],
+      "explanation": "Fine-tuning hard on one narrow task can quietly damage what the model could already do, such as reasoning, other languages or refusing unsafe requests. The task metric will not show it, so every tuned model also runs a general eval suite.",
+      "takeaway": "A fine-tune ships only if the task eval beats the baseline and the general and safety evals do not regress.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "train", "label": "Fine-tuning", "kind": "service", "note": "narrow task data" },
+          { "id": "tuned", "label": "Tuned model", "kind": "model" },
+          { "id": "base", "label": "Base model", "kind": "model" },
+          { "id": "task_eval", "label": "Task eval", "kind": "metric", "note": "the new skill" },
+          { "id": "general_eval", "label": "General eval suite", "kind": "metric", "note": "reasoning, languages, safety" },
+          { "id": "gate", "label": "Release gate", "kind": "decision", "note": "general: within 1 point of base" },
+          { "id": "prod", "label": "Production", "kind": "service", "note": "after shadow traffic" },
+          { "id": "retune", "label": "Retune, lighter", "kind": "service", "note": "fewer epochs, mixed data" }
+        ],
+        "edges": [
+          { "from": "train", "to": "tuned" },
+          { "from": "tuned", "to": "task_eval" },
+          { "from": "tuned", "to": "general_eval" },
+          { "from": "base", "to": "general_eval", "label": "baseline", "style": "control" },
+          { "from": "task_eval", "to": "gate" },
+          { "from": "general_eval", "to": "gate" },
+          { "from": "gate", "to": "prod", "label": "pass" },
+          { "from": "gate", "to": "retune", "label": "regressed" }
+        ]
+      },
+      "scenario": {
+        "title": "Better summaries, worse Spanish",
+        "setting": "A hospital group fine-tunes a model on 3,000 discharge summaries to learn its house format. The same model also answers staff questions in two languages.",
+        "steps": [
+          { "nodes": ["train", "tuned"], "text": "The team trains for 5 epochs on the 3,000 summaries." },
+          { "nodes": ["tuned", "task_eval"], "text": "The task eval looks excellent: summaries in the correct format rise from 72% to 95%." },
+          { "nodes": ["base", "general_eval"], "text": "The general suite disagrees. Against the base model, Spanish answers fall from 90% to 68% and dose-calculation questions from 88% to 74%.", "mood": "problem" },
+          { "nodes": ["gate", "retune"], "text": "The release gate blocks it. The team retunes with 2 epochs instead of 5, a lower learning rate and some general examples mixed in.", "mood": "fix" },
+          { "nodes": ["task_eval", "general_eval", "gate"], "text": "Second try: format 93%, Spanish 89%, dose questions 88%. Both evals clear the gate." },
+          { "nodes": ["gate", "prod"], "text": "The model runs on shadow traffic for a week and then goes to production." }
+        ],
+        "outcome": "The shipped model gives up 2 points of format score (93% against 95%) and keeps every general score within 1 point of the base model."
+      }
+    },
+    {
+      "id": "module-06-t07",
+      "title": "Training data quality",
+      "covers": ["Data quality beats quantity"],
+      "explanation": "A fine-tuned model copies its training set, flaws included: duplicates are over-weighted, rare classes ignored, inconsistent labels learned as noise and personal data memorised. A small clean set beats a big dirty one.",
+      "takeaway": "Data quality beats quantity: dedupe, balance, remove PII, make labels consistent and hold out a test set.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "raw", "label": "Raw examples", "kind": "data", "note": "tickets, logs, exports" },
+          { "id": "dedupe", "label": "Dedupe", "kind": "service", "note": "exact and near copies" },
+          { "id": "pii", "label": "PII scrub", "kind": "guard", "note": "names, addresses, phones" },
+          { "id": "review", "label": "Label review", "kind": "human", "note": "one written guideline" },
+          { "id": "train", "label": "Training set", "kind": "data", "note": "balanced across classes" },
+          { "id": "test", "label": "Hold-out test set", "kind": "data", "note": "never trained on" }
+        ],
+        "edges": [
+          { "from": "raw", "to": "dedupe" },
+          { "from": "dedupe", "to": "pii" },
+          { "from": "pii", "to": "review" },
+          { "from": "review", "to": "train" },
+          { "from": "review", "to": "test", "label": "held out" }
+        ]
+      },
+      "scenario": {
+        "title": "97% in testing, 78% in production",
+        "setting": "A city council fine-tunes a complaint classifier on 50,000 past tickets. It scores 97% in testing and 78% in its first week live.",
+        "steps": [
+          { "nodes": ["raw", "dedupe"], "text": "40% of the tickets are near-copies of a few templates, and copies sit on both sides of the train/test split, so the 97% was inflated.", "mood": "problem" },
+          { "nodes": ["dedupe", "pii"], "text": "Deduping leaves 30,000 tickets. The PII scrub then masks names, addresses and phone numbers so the model cannot memorise them.", "mood": "fix" },
+          { "nodes": ["review"], "text": "Two labelling teams used \"missed collection\" and \"bin not emptied\" for the same complaint, teaching the model a difference that does not exist.", "mood": "problem" },
+          { "nodes": ["review", "test"], "text": "Reviewers relabel against one written guideline. Then 1,500 tickets are held out before any training starts.", "mood": "fix" },
+          { "nodes": ["train"], "text": "Parking made up 70% of what was left, so the training set is cut to 6,000 tickets balanced across the 12 classes." }
+        ],
+        "outcome": "Trained on 6,000 clean tickets instead of 50,000 raw ones, the classifier scores 92% on the hold-out set and 91% live: the test now predicts production."
+      }
+    },
+    {
+      "id": "module-06-t08",
+      "title": "Operating fine-tuned models",
+      "covers": ["Ops"],
+      "explanation": "A fine-tune is tied to the exact base model it was trained on. When that base is upgraded or retired, every adapter must be retrained and re-evaluated, so pin versions, keep an adapter registry and check open-weight licence terms.",
+      "takeaway": "A new base model means re-running training and evals for every fine-tune; pin versions and budget for the migration.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "release", "label": "New base model", "kind": "external", "note": "v2 out, v1 retires" },
+          { "id": "licence", "label": "Licence check", "kind": "guard", "note": "open-weight terms" },
+          { "id": "registry", "label": "Adapter registry", "kind": "data", "note": "adapter, base ID, data, scores" },
+          { "id": "retrain", "label": "Re-tuning pipeline", "kind": "service", "note": "same data, new base" },
+          { "id": "evals", "label": "Eval suite", "kind": "metric", "note": "task + general, vs old" },
+          { "id": "prod", "label": "Production", "kind": "service", "note": "pinned base + adapter" }
+        ],
+        "edges": [
+          { "from": "release", "to": "licence", "label": "new base" },
+          { "from": "licence", "to": "retrain", "label": "allowed" },
+          { "from": "registry", "to": "retrain", "label": "what to retrain" },
+          { "from": "retrain", "to": "evals", "label": "new adapters" },
+          { "from": "evals", "to": "prod", "label": "pass: promote" },
+          { "from": "registry", "to": "prod", "label": "pinned versions", "style": "control" }
+        ]
+      },
+      "scenario": {
+        "title": "Base model v1 retires in 90 days",
+        "setting": "A recruitment platform runs 14 LoRA adapters, one per regional job market, on an open-weight base model served by a hosting provider.",
+        "steps": [
+          { "nodes": ["release"], "text": "The provider announces that base v1 will be switched off in 90 days. Adapters trained on v1 do not work on v2.", "mood": "problem" },
+          { "nodes": ["registry", "prod"], "text": "Nothing breaks today: production is pinned to the exact v1 ID, and the registry lists each adapter with its base, dataset and scores." },
+          { "nodes": ["release", "licence"], "text": "Before adopting v2, the team checks its licence. The open-weight terms still allow their commercial use." },
+          { "nodes": ["registry", "retrain"], "text": "Because the registry holds every dataset and training config, the pipeline retrains all 14 adapters on v2 in two days.", "mood": "fix" },
+          { "nodes": ["retrain", "evals"], "text": "12 adapters match or beat their old scores. Two fall by more than 3 points and need new settings before they pass.", "mood": "problem" },
+          { "nodes": ["evals", "prod"], "text": "Adapters are promoted one at a time as they pass, each pinned to the v2 base ID." }
+        ],
+        "outcome": "All 14 adapters reach v2 in 3 weeks, well inside the 90 days. The team now budgets about 3 engineer-weeks for every base model release."
+      }
+    }
+  ]
+}

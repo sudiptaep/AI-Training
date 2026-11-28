@@ -1,0 +1,9 @@
+AI Architect Interview Handbook
+12-week preparation path · 6 phases
+Every build in weeks 3-9 doubles as a fresh interview story. If your interview is sooner, compress weeks 1-2 into a weekend (you know most of it) and protect weeks 10-12.
+Module 1 — ML and deep learning foundations
+You need enough fundamentals to choose between classical ML and an LLM, read an evaluation report critically, and talk credibly with data scientists. Depth expected: concepts and trade-offs, not derivations. Key concepts
+Supervised, unsupervised, self-supervised and reinforcement learning; where each shows up in a GenAI stack (pre-training is self-supervised, RLHF is RL). Bias-variance trade-off, overfitting, regularisation (L1/L2, dropout, early stopping).
+Page 3 of 34
+
+

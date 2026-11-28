@@ -1,0 +1,11 @@
+AI Architect Interview Handbook
+5. How do you release a new model version safely? Offline eval gate, shadow traffic, canary 1-5%, online metrics, automated rollback, version pinning.
+6. Explain continuous batching and why vLLM is faster than naive serving. Requests join and leave the batch per decode step; PagedAttention avoids KV-cache fragmentation; higher GPU utilisation.
+7. Your provider has an outage. What happens to your product? Failover to secondary provider or self-hosted model, degraded mode, queued requests, status messaging; tested regularly.
+8. How do you attribute LLM cost to teams and customers? Tag every call with tenant/feature at the gateway, cost dashboards, budgets, chargeback/showback.
+Module 8 — Evaluation and observability
+"How do you know it works?" is the question that ends weak interviews. A strong answer describes an evaluation system that runs offline before release and online after, with metrics tied to business outcomes. Key concepts
+Eval-driven development: build the eval set before (or with) the feature; every change is measured against it. Golden datasets: 50-500 representative cases with expected answers or rubrics, including edge cases and adversarial inputs; grown from production failures. Metric types: exact/structural (JSON valid, fields correct), reference-based (similarity to gold), reference-free (LLM-as-judge with rubric), human ratings, business KPIs. RAG metrics: context precision/recall, faithfulness (groundedness), answer relevance, citation correctness. Agent metrics: task success rate, steps per task, tool-call accuracy, cost and time per task, trajectory quality, escalation rate. LLM-as-judge: pairwise comparison is more reliable than absolute scores; calibrate against human labels; watch position and verbosity bias; use a different model family if possible. Online signals: thumbs up/down, edits, copy rate, retries, abandonment, escalation to human, resolution rate.
+Page 19 of 34
+
+

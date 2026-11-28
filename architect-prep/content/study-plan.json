@@ -1,0 +1,64 @@
+{
+  "title": "12-week preparation path",
+  "headline": "Twelve weeks: foundations and builds first, timed system design last",
+  "guidance": [
+    "Plan for 8-10 hours a week: about 60% reading and building, 40% answering questions out loud. The system design phase is highlighted because it carries the most weight in AI Architect loops.",
+    "Every build in weeks 3-9 doubles as a fresh interview story. If your interview is sooner, compress weeks 1-2 into a weekend (you know most of it) and protect weeks 10-12."
+  ],
+  "phases": [
+    {
+      "phase": 1,
+      "weeks": "Weeks 1-2",
+      "title": "Foundations: Modules 1-2",
+      "topics": "ML basics, transformers, tokens, KV cache, sampling, reasoning models, model selection",
+      "output": { "kind": "Milestone", "text": "explain a transformer and choose a model with a cost estimate" },
+      "sectionIds": ["module-01", "module-02"],
+      "highlighted": false
+    },
+    {
+      "phase": 2,
+      "weeks": "Weeks 3-4",
+      "title": "Retrieval and context: Modules 3-4",
+      "topics": "Context engineering, chunking, embeddings, hybrid search, reranking, RAG evals",
+      "output": { "kind": "Build", "text": "hybrid RAG + reranker on your own docs, scored on a 50-question golden set" },
+      "sectionIds": ["module-03", "module-04"],
+      "highlighted": false
+    },
+    {
+      "phase": 3,
+      "weeks": "Weeks 5-7",
+      "title": "Agents and customisation: Modules 5-6",
+      "topics": "Agent patterns, tool design, memory, multi-agent, MCP, A2A, LoRA, distillation",
+      "output": { "kind": "Build", "text": "an MCP server plus an agent with budgets and a human approval gate" },
+      "sectionIds": ["module-05", "module-06"],
+      "highlighted": false
+    },
+    {
+      "phase": 4,
+      "weeks": "Weeks 8-9",
+      "title": "Production: Modules 7-10",
+      "topics": "Serving, gateway, caching, cost math, evals, tracing, security, regulation, data",
+      "output": { "kind": "Build", "text": "tracing and an eval gate on your RAG; threat-model your agent against OWASP" },
+      "sectionIds": ["module-07", "module-08", "module-09", "module-10"],
+      "highlighted": false
+    },
+    {
+      "phase": 5,
+      "weeks": "Weeks 10-11",
+      "title": "System design practice: 5 case studies + patterns catalog",
+      "topics": "Two timed 45-minute designs a week with the 8-step framework, out loud",
+      "output": { "kind": "Milestone", "text": "name a pattern, its use and one trade-off for every row of the catalog" },
+      "sectionIds": ["reference-architecture", "case-studies", "patterns-catalog"],
+      "highlighted": true
+    },
+    {
+      "phase": 6,
+      "weeks": "Week 12",
+      "title": "Mock interviews and polish",
+      "topics": "Three full mock loops, six STAR stories with numbers, re-read the cheat sheet",
+      "output": { "kind": "Milestone", "text": "30-second narrative and Agentic SDLC deep-dive rehearsed until smooth" },
+      "sectionIds": ["behavioral", "cheat-sheet"],
+      "highlighted": false
+    }
+  ]
+}

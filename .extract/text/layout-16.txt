@@ -1,0 +1,47 @@
+AI Architect Interview Handbook
+
+Pattern                          Use when                        Trade-off
+LoRA adapter per                 Many narrow tasks on one base
+task/tenant                                                      Cheap to train and serve (multi-
+                                 High-volume narrow task, cost   LoRA); base upgrades need
+Distil to small model            or latency pressure             retraining
+                                 Domain format plus changing
+RAG + fine-tuned                 knowledge                       5-20x cheaper inference;
+generator                        Little labelled data            upfront data and eval work
+Synthetic data
+generation                       Domain vocabulary retrieval is  Best of both; two things to
+Embedding model                  weak (medical, legal)           maintain
+fine-tuning
+                                                                 Fast data; risk of bias and model
+                                                                 collapse
+
+                                                                 Big retrieval gains; re-embed
+                                                                 corpus
+
+Interview questions
+
+  1. The business wants to fine-tune a model on company documents so it "knows" them.
+     What do you advise? RAG for knowledge; fine-tuning for style/format; explain
+     freshness, citations, access control and cost.
+
+  2. Explain LoRA in simple terms and why it is cheap. Freeze base weights, train small low-
+     rank matrices; tiny files, fast training, many adapters on one base.
+
+  3. When does distillation make sense? Stable narrow task, high volume, large model
+     already works; compute break-even on inference savings vs training cost.
+
+  4. DPO vs RLHF? DPO trains directly on preference pairs without a separate reward
+     model or RL loop; simpler and more stable; RLHF more flexible.
+
+  5. How much data do you need to fine-tune? Depends on task; often 500-5,000 quality
+     examples for SFT with LoRA; measure learning curve.
+
+  6. How do you evaluate a fine-tuned model before deploying? Task eval vs baseline,
+     general capability regression, safety tests, latency/cost, shadow traffic.
+
+  7. The base model vendor releases a new version. What happens to your fine-tunes? Re-
+     run training and evals; version pinning; plan the migration budget; this is a hidden
+     ongoing cost.
+
+                                                                 Page 16 of 34
+

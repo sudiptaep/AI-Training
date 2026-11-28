@@ -1,0 +1,89 @@
+{
+  "id": "patterns-catalog",
+  "kind": "catalog",
+  "title": "Design patterns catalog",
+  "pages": [29, 30],
+  "summary": "Forty-plus patterns on one page. In an interview, name the pattern, say when you would use it, and give one trade-off. That three-part answer signals architect-level thinking.",
+  "blocks": [
+    {
+      "type": "table",
+      "columns": ["Category", "Patterns to name", "The one-line rule"],
+      "rows": [
+        [
+          "Model usage",
+          "Router, cascade, small-first with large fallback, reasoning-planner + fast-executor, ensemble/voting",
+          "Pay for intelligence only where the task needs it"
+        ],
+        [
+          "Prompt / context",
+          "Template registry, dynamic few-shot, chaining, generator-critic, cache-friendly layout, compaction, structured output + repair",
+          "Context is a budget; spend it deliberately"
+        ],
+        [
+          "Retrieval",
+          "Naive RAG, hybrid + rerank, parent-child, metadata pre-filter, multi-index router, agentic RAG, GraphRAG, corrective RAG, HyDE, multi-query, text-to-SQL",
+          "Fix retrieval before blaming the model"
+        ],
+        [
+          "Agent control",
+          "Workflow, router, parallelisation, orchestrator-workers, evaluator-optimizer, plan-and-execute, ReAct, sub-agents, blackboard",
+          "Use the least autonomy that solves the problem"
+        ],
+        [
+          "Agent safety",
+          "Human approval gate, least-privilege tools, sandbox, budgets and kill switch, dual-LLM quarantine",
+          "The model is not a security boundary"
+        ],
+        [
+          "Integration",
+          "MCP servers, MCP/tool gateway, A2A delegation, event-driven agents, async job queue",
+          "Standard protocols over bespoke glue"
+        ],
+        [
+          "Serving / ops",
+          "AI gateway, semantic cache, prompt caching, streaming, batch API, multi-provider failover, multi-LoRA, speculative decoding, quantisation",
+          "Measure cost and latency per request, always"
+        ],
+        [
+          "Customisation",
+          "RAG-first, LoRA per task, distillation, embedding fine-tune, synthetic data",
+          "Knowledge → RAG; behaviour → fine-tune"
+        ],
+        [
+          "Quality",
+          "Eval gate in CI, LLM-as-judge, pairwise A/B, shadow deploy, failure flywheel, end-to-end tracing",
+          "No eval, no release"
+        ],
+        [
+          "Data",
+          "Medallion corpus, CDC index refresh, dual-index migration, semantic layer, lineage",
+          "Every answer traceable to a source"
+        ],
+        [
+          "Classic architecture still applies",
+          "Strangler fig (migrate legacy to AI gradually), anti-corruption layer, CQRS, saga for multi-step actions, circuit breaker, bulkhead",
+          "AI systems are distributed systems"
+        ]
+      ]
+    },
+    {
+      "type": "callout",
+      "label": "Common anti-patterns to call out",
+      "text": "(interviewers love these):"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Agent for a problem a 5-step workflow solves.",
+        "Asking the model to enforce permissions (\"don't show confidential docs\").",
+        "Fine-tuning to add facts that change weekly.",
+        "No eval set, judging quality by \"looks good in the demo\".",
+        "One giant prompt with 40 tools attached.",
+        "Unbounded agent loops with no cost ceiling.",
+        "Logging full prompts with customer PII and no retention policy.",
+        "Hard-wiring one vendor's SDK everywhere instead of a gateway or abstraction."
+      ]
+    }
+  ]
+}

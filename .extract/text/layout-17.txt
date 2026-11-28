@@ -1,0 +1,37 @@
+AI Architect Interview Handbook
+
+ Module 7 — LLMOps, serving, cost and latency
+
+  Senior interviewers separate architects from prototype-builders here. Bring numbers:
+  cost per request, p95 latency, GPU memory, cache hit rate, and how each design choice
+  moves them.
+  Key concepts
+
+       Cost model: (input tokens × input price) + (output tokens × output price) per call ×
+       calls per task × tasks per day. Output tokens usually cost 3-5x input tokens.
+       Latency anatomy: network + queue + prefill (TTFT) + decode (output tokens ÷
+       tokens/sec) + tool calls + retrieval. Output length is usually the biggest lever.
+       Serving engines: vLLM (PagedAttention, continuous batching), SGLang, TensorRT-
+       LLM, TGI, Ollama/llama.cpp for local; managed: Bedrock, Azure AI Foundry, Vertex AI.
+       Throughput techniques: continuous batching, KV-cache paging, prefix caching,
+       speculative decoding, tensor/pipeline parallelism.
+       Quantisation: FP16 → FP8 / INT8 / INT4 (AWQ, GPTQ); memory and cost drop, small
+       quality loss; always re-evaluate.
+       GPU sizing rule of thumb: model weights ≈ parameters × bytes per parameter (70B at
+       FP16 ≈ 140 GB, at INT4 ≈ 35-40 GB), plus KV cache that grows with batch size and
+       context length.
+       AI gateway: one entry point for auth, routing, rate limits, quotas, retries, fallbacks,
+       caching, PII redaction, logging and cost attribution (LiteLLM, Portkey, Kong, cloud
+       gateways).
+       Caching layers: provider prompt caching, exact-match response cache, semantic
+       cache.
+       Reliability: timeouts, retries with backoff, circuit breakers, multi-provider failover,
+       graceful degradation.
+       Release management: prompt + model + retrieval config versioned together; canary,
+       shadow, A/B; rollback in minutes.
+       FinOps: cost per tenant / feature, budgets and alerts, batch APIs (often ~50%
+       cheaper) for offline work.
+  Design patterns
+
+                                                                                                                                                                                                                                                  Page 17 of 34
+

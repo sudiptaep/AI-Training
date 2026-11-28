@@ -1,0 +1,145 @@
+{
+  "sectionId": "cheat-sheet",
+  "questions": [
+    {
+      "id": "cheat-sheet-q01",
+      "sectionId": "cheat-sheet",
+      "topic": "Eval before model",
+      "type": "scenario",
+      "difficulty": 1,
+      "stem": "Two engineers are arguing over which of two frontier models to adopt for a new assistant. What should you propose before the choice is made?",
+      "options": [
+        "Run both in production for a week and keep whichever one users prefer",
+        "Pick the one with the higher public benchmark score, then move on",
+        "Start with the cheaper one and upgrade only if complaints come in",
+        "Agree on the eval set and the success metric, then compare the two"
+      ],
+      "answerIndex": 3,
+      "explanation": "The winning sentence is to agree on the eval set and the success metric before choosing a model, so the comparison is made against your own task. A public benchmark score says little about how either model performs on your data and success criteria.",
+      "source": {
+        "page": 32,
+        "quote": "Before choosing a model, I'd agree on the eval set and the success metric."
+      }
+    },
+    {
+      "id": "cheat-sheet-q02",
+      "sectionId": "cheat-sheet",
+      "topic": "Release discipline",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "A prompt tweak was hot-patched in production while retrieval settings changed in a separate deploy. Answer quality dropped, and nobody can tell which change caused it. Which release practice prevents this?",
+      "options": [
+        "Version prompt, model and retrieval config together, behind an eval gate",
+        "Freeze the prompt after launch and allow changes to retrieval settings only",
+        "Let each team release its own component independently to keep deploys small",
+        "Roll back to the previous model version whenever a quality metric moves"
+      ],
+      "answerIndex": 0,
+      "explanation": "Prompt, model and retrieval config are versioned and released together behind an eval gate, so a quality change can be traced to one release and blocked before it ships. Independent releases of each piece are exactly what made the regression untraceable.",
+      "source": {
+        "page": 33,
+        "quote": "Prompt, model and retrieval config are versioned and released together, behind an eval gate."
+      }
+    },
+    {
+      "id": "cheat-sheet-q03",
+      "sectionId": "cheat-sheet",
+      "topic": "Output token cost",
+      "type": "application",
+      "difficulty": 2,
+      "stem": "A request uses 2,000 input tokens and 1,000 output tokens. Given the usual ratio of output price to input price, which statement about its cost holds?",
+      "options": [
+        "Input dominates, because it has twice as many tokens as the output",
+        "The two are about equal, because an output token costs twice an input token",
+        "Output dominates, because each output token costs 3-5x an input token",
+        "Input dominates, because each input token costs 3-5x an output token"
+      ],
+      "answerIndex": 2,
+      "explanation": "Output is usually priced at 3-5x input per token, so 1,000 output tokens cost as much as 3,000-5,000 input tokens and outweigh the 2,000 actually sent. Counting tokens without weighting them by price, or reversing the ratio, gets the answer backwards.",
+      "source": {
+        "page": 33,
+        "quote": "Output usually 3-5x input per token"
+      }
+    },
+    {
+      "id": "cheat-sheet-q04",
+      "sectionId": "cheat-sheet",
+      "topic": "Compounding reliability",
+      "type": "application",
+      "difficulty": 2,
+      "stem": "A proposed agent needs about ten sequential steps, each roughly 95% reliable, and stakeholders expect the whole run to succeed nine times in ten. What does the arithmetic say?",
+      "options": [
+        "The target is met: a chain is as reliable as one step, about 95%",
+        "The target is missed by far: compounding leaves about 60% success",
+        "The target is missed narrowly: averaging leaves about 85% success",
+        "The target is met: later steps correct earlier ones, so about 99%"
+      ],
+      "answerIndex": 1,
+      "explanation": "0.95^10 is about 0.60, so ten 95%-reliable steps succeed only around 60% of the time. Per-step reliability multiplies along the chain, so the run is far less reliable than any single step.",
+      "source": {
+        "page": 33,
+        "quote": "0.95^10 ≈ 0.60: ten 95%-reliable steps succeed ~60% of the time"
+      }
+    },
+    {
+      "id": "cheat-sheet-q05",
+      "sectionId": "cheat-sheet",
+      "topic": "Model memory",
+      "type": "application",
+      "difficulty": 3,
+      "stem": "Using the model-memory rule of thumb, roughly how much memory do the weights of an 8-billion-parameter model need at FP16 and at INT4, before any KV cache?",
+      "options": [
+        "About 8 GB at FP16 and 4 GB at INT4",
+        "About 32 GB at FP16 and 8 GB at INT4",
+        "About 16 GB at FP16 and 8 GB at INT4",
+        "About 16 GB at FP16 and 4 GB at INT4"
+      ],
+      "answerIndex": 3,
+      "explanation": "Memory is parameters times bytes per parameter, plus KV cache: FP16 uses 2 bytes and INT4 uses 0.5, giving 16 GB and 4 GB for 8 billion parameters. The 8 GB figure is the INT8 footprint at 1 byte per parameter.",
+      "source": {
+        "page": 33,
+        "quote": "Parameters × bytes (FP16 = 2, INT8 = 1, INT4 = 0.5) + KV cache"
+      }
+    },
+    {
+      "id": "cheat-sheet-q06",
+      "sectionId": "cheat-sheet",
+      "topic": "Golden set size",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "A team says it cannot begin evaluating its assistant until it has labelled 10,000 test cases. Which rule of thumb should you offer for a golden eval set?",
+      "options": [
+        "Start with 50-500 cases and grow the set from production failures",
+        "Start with 5-10 cases and grow the set from stakeholder demo feedback",
+        "Start with 50-500 cases and freeze the set to keep scores comparable",
+        "Start with 1,000-2,000 cases and grow the set from synthetic variants"
+      ],
+      "answerIndex": 0,
+      "explanation": "The rule of thumb is 50-500 cases to start, growing from production failures, so evaluation can begin now and sharpen as real failures arrive. Freezing a set of the right size is tempting because scores stay comparable, but it stops the set from tracking the failures that production reveals.",
+      "source": {
+        "page": 33,
+        "quote": "50-500 cases to start, growing from production failures"
+      }
+    },
+    {
+      "id": "cheat-sheet-q07",
+      "sectionId": "cheat-sheet",
+      "topic": "Governance vocabulary",
+      "type": "recall",
+      "difficulty": 1,
+      "stem": "Before a round with a risk and compliance leader, you want the standard vocabulary for discussing AI governance. Which resource supplies that vocabulary?",
+      "options": [
+        "OWASP GenAI Security Project",
+        "Model Context Protocol specification",
+        "NIST AI Risk Management Framework",
+        "Designing Data-Intensive Applications"
+      ],
+      "answerIndex": 2,
+      "explanation": "The NIST AI Risk Management Framework is listed for governance vocabulary. The OWASP GenAI Security Project covers the LLM Top 10 and Agentic Top 10, which are security risk lists, not a governance framework.",
+      "source": {
+        "page": 33,
+        "quote": "NIST AI Risk Management Framework for governance vocabulary."
+      }
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+AI Architect Interview Handbook
+
+     Sampling: temperature, top-p, top-k; temperature 0 is not fully deterministic across
+     hardware/batches.
+     Context window vs effective context: long-context models still lose recall in the
+     middle ("lost in the middle"); test retrieval at your real lengths.
+     Reasoning / thinking models: spend extra test-time compute; better on multi-step
+     problems, slower and pricier; control with a thinking budget.
+     Structured output: JSON mode, schema-constrained decoding, function/tool calling.
+     Mixture-of-Experts (MoE): many parameters, few active per token; cheaper inference
+     per quality point.
+     Multimodal: vision, audio, document understanding; OCR-free PDF parsing.
+     Hallucination: causes (training gaps, decoding, missing grounding) and mitigations
+     (RAG, citations, verification, abstain option).
+
+Model selection framework — score candidates on: task quality on YOUR eval set,
+latency (TTFT, p95), cost per 1K requests, context length, tool-use reliability, data
+residency and deployment (API, VPC, on-prem), licence, and vendor risk.
+
+Design patterns
+
+Pattern                          Use when                     Trade-off
+Model router / cascade           Mixed-difficulty traffic
+                                                              Big cost savings (often 40-
+Small model + large fallback Most requests are easy           70%); router itself can
+                                                              misroute
+Model abstraction layer          Multi-vendor or fast-moving
+(gateway)                        market                       Low average cost; needs
+                                                              confidence signal
+Open-weight self-hosting         Data residency, high steady
+Structured output contract       volume, customisation        Avoids lock-in; lowest-
+                                                              common-denominator
+                                 LLM output feeds code        features
+
+Reasoning model for              Agents with plan + many      Control and unit cost; you
+planning, fast model for         steps                        own GPUs, ops, upgrades
+execution
+                                                              Reliable parsing; slightly
+                                                              lower creativity
+
+                                                              Quality where it matters;
+                                                              two models to manage
+
+                                                              Page 6 of 34
+

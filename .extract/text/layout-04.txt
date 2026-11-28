@@ -1,0 +1,44 @@
+AI Architect Interview Handbook
+
+     Train / validation / test splits, cross-validation, data leakage, temporal splits for time-
+     series.
+     Metrics: precision, recall, F1, ROC-AUC, PR-AUC (use PR-AUC for imbalanced data),
+     MAE/RMSE, calibration.
+     Neural network basics: embeddings, backpropagation, gradient descent, Adam,
+     learning-rate schedules, batch size.
+     Architectures: CNNs (vision), RNN/LSTM (legacy sequence), Transformers
+     (everything now), encoder vs decoder vs encoder-decoder.
+     Embeddings and similarity: cosine vs dot product vs Euclidean; why normalised
+     vectors make cosine and dot product equivalent.
+     Classical ML still wins for tabular data: gradient-boosted trees (XGBoost, LightGBM)
+     beat LLMs on cost, latency and explainability for forecasting, churn, fraud.
+
+Design patterns
+
+Pattern                          Use when                          Trade-off
+                                 Structured/tabular prediction
+Classical ML first               with labelled data                Cheap and explainable, but
+                                 Unstructured text feeding a       needs feature engineering
+LLM as feature                   tabular model
+extractor                        High-volume text classification   Adds signal; adds latency and
+                                                                   cost per row
+Embedding +                      Low volume, changing labels, no
+classifier                       training data                     Fast and cheap at inference;
+                                 Replacing an existing model       needs labelled set
+LLM zero/few-shot
+classifier                       Cold start, low-confidence cases  Fast to ship; costly at scale, less
+                                                                   consistent
+Champion /
+challenger                                                         Safe rollout; needs traffic split
+                                                                   and metrics
+Human-in-the-loop
+labelling                                                          Builds training data; human cost
+
+Interview questions
+
+  1. When would you NOT use an LLM? Tabular prediction, strict latency (<50 ms),
+     deterministic rules, regulated decisions needing explainability, very high volume where
+     cost per call dominates. Give a concrete example.
+
+                                                                   Page 4 of 34
+

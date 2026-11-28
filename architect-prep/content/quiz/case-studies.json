@@ -1,0 +1,245 @@
+{
+  "sectionId": "case-studies",
+  "questions": [
+    {
+      "id": "case-studies-q01",
+      "sectionId": "case-studies",
+      "topic": "Requirements first",
+      "type": "scenario",
+      "difficulty": 1,
+      "stem": "An interviewer opens a 45-60 minute design round with: \"Design a ChatGPT for our company.\" What is the best use of the first 5-8 minutes?",
+      "options": [
+        "Clarify users, success metric, scale, latency SLO and data sensitivity",
+        "Compare vector databases and pick an embedding model that suits the corpus",
+        "Draw the layered architecture from the client through to observability",
+        "Outline a fine-tuning plan so the model learns the company's vocabulary"
+      ],
+      "answerIndex": 0,
+      "explanation": "The framework spends the first 5-8 minutes on requirements, and interviewers mark candidates down for jumping to a vector database in minute one. The architecture sketch comes later, once you know what is being built and whether AI is needed at all.",
+      "source": {
+        "page": 27,
+        "quote": "Clarify (5-8 min): users, use cases, success metric, scale (users, QPS, corpus size), latency SLO, budget, data sensitivity, regions."
+      }
+    },
+    {
+      "id": "case-studies-q02",
+      "sectionId": "case-studies",
+      "topic": "Is AI needed",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "After clarifying requirements for an expense-approval assistant, you learn that every decision follows a short list of fixed thresholds. What does the second step of the design framework ask you to settle before drawing any architecture?",
+      "options": [
+        "Whether a hybrid index or a pure vector index suits the policy documents",
+        "Whether one large model or a router over several models keeps cost down",
+        "Whether the golden set should start at fifty cases or nearer five hundred",
+        "Whether rules, classical ML, an LLM workflow or an agent fits the problem"
+      ],
+      "answerIndex": 3,
+      "explanation": "Step 2 is to decide if AI is needed and which kind: rules, classical ML, an LLM workflow or an agent. Fixed thresholds point towards plain rules, whereas choosing an index or a model first assumes an LLM solution the problem may not need.",
+      "source": {
+        "page": 27,
+        "quote": "Decide if AI is needed and which kind: rules, classical ML, LLM workflow, or agent."
+      }
+    },
+    {
+      "id": "case-studies-q03",
+      "sectionId": "case-studies",
+      "topic": "Evaluation plan",
+      "type": "recall",
+      "difficulty": 2,
+      "stem": "A candidate's evaluation plan covers an offline golden set and online metrics such as thumbs-up rate. Which third element completes the evaluation step of the design framework?",
+      "options": [
+        "A red-team exercise against prompt injection",
+        "A business KPI that the system should move",
+        "A load test at the expected peak request rate",
+        "A public leaderboard score for the chosen model"
+      ],
+      "answerIndex": 1,
+      "explanation": "The evaluation step names three things: an offline golden set, online metrics and a business KPI. Red-teaming and load testing are worth doing, but they belong to the security and scale steps rather than the evaluation plan.",
+      "source": {
+        "page": 27,
+        "quote": "Evaluation plan: offline golden set, online metrics, business KPI."
+      }
+    },
+    {
+      "id": "case-studies-q04",
+      "sectionId": "case-studies",
+      "topic": "Roll-out and evolution",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "With five minutes left in a system design round, you have covered architecture, evaluation, security and cost. Which close matches the final step of the 8-step framework?",
+      "options": [
+        "Recap each layer of the architecture once more so that nothing is forgotten",
+        "List every feature the finished product could offer, to show your ambition",
+        "Say what the MVP builds first, what it deliberately skips and what v2 adds",
+        "Recommend a fully autonomous agent as the long-term target for the system"
+      ],
+      "answerIndex": 2,
+      "explanation": "Step 8 is roll-out and evolution: MVP to v2, what you would build first and what you deliberately skip. Listing every possible feature hides exactly the prioritisation judgment this step is meant to show.",
+      "source": {
+        "page": 27,
+        "quote": "Roll-out and evolution: MVP → v2, what you would build first, what you deliberately skip."
+      }
+    },
+    {
+      "id": "case-studies-q05",
+      "sectionId": "case-studies",
+      "topic": "Noisy-neighbour limits",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "In a 500-tenant embeddable chat SaaS, one tenant's marketing campaign triples its traffic, and response times degrade for every other tenant. Which element of the design is meant to contain this?",
+      "options": [
+        "A namespace-per-tenant vector index for isolation",
+        "Noisy-neighbour rate limits applied per tenant",
+        "Usage metering that records each tenant's calls",
+        "Per-tenant configuration of prompt and model tier"
+      ],
+      "answerIndex": 1,
+      "explanation": "Noisy-neighbour rate limits cap what any one tenant can consume, so a spike in one tenant cannot starve the rest. Usage metering only records consumption for billing, and a separate namespace isolates each tenant's data, not its share of capacity.",
+      "source": {
+        "page": 28,
+        "quote": "tenant-aware gateway → namespace-per-tenant vector index or shared index with tenant filter → per-tenant config (prompt, model tier) → usage metering → noisy-neighbour rate limits"
+      }
+    },
+    {
+      "id": "case-studies-q06",
+      "sectionId": "case-studies",
+      "topic": "Stale ACLs",
+      "type": "scenario",
+      "difficulty": 3,
+      "stem": "An employee who left a project last week still receives cited answers drawn from that project's restricted wiki. The assistant already applies a permission pre-filter at query time. Which watch-out has materialised, and where is the fix?",
+      "options": [
+        "Duplicate documents; deduplicate the corpus during parsing and chunking",
+        "Weak \"I don't know\" behaviour; tighten the refusal wording in the prompt",
+        "Tables in PDFs; improve the parser that handles the restricted pages",
+        "Stale ACLs; make the connectors' ACL sync keep pace with the sources"
+      ],
+      "answerIndex": 3,
+      "explanation": "A pre-filter is only as good as the ACL metadata it reads: if the connectors have not re-synced a revoked permission, restricted content still passes the filter. Tightening the prompt would ask the model to enforce access, which the design deliberately avoids.",
+      "source": {
+        "page": 27,
+        "quote": "Watch-outs: stale ACLs, duplicate documents, tables in PDFs, \"I don't know\" behaviour."
+      }
+    },
+    {
+      "id": "case-studies-q07",
+      "sectionId": "case-studies",
+      "topic": "Autonomy vs risk",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "A support platform must answer open-ended product questions and also process refunds, under the rule that no unauthorised refund is ever issued. How should autonomy be divided between the two kinds of work?",
+      "options": [
+        "A deterministic workflow for refunds; an agent for open questions",
+        "An agent for refunds; a deterministic workflow for open questions",
+        "An agent for both, with the refund policy written into its prompt",
+        "A deterministic workflow for both, with one script per question"
+      ],
+      "answerIndex": 0,
+      "explanation": "The trade-off is autonomy against risk: refunds are high-risk and rule-bound, so they run as a deterministic workflow, while open questions have no fixed path and suit an agent. Writing the refund policy into an agent's prompt leaves the decision with the model, which a customer message can talk round.",
+      "source": {
+        "page": 28,
+        "quote": "autonomy vs risk; workflow for refunds (deterministic) vs agent for open questions"
+      }
+    },
+    {
+      "id": "case-studies-q08",
+      "sectionId": "case-studies",
+      "topic": "Unit economics",
+      "type": "application",
+      "difficulty": 1,
+      "stem": "A support-agent team reports that cost per conversation fell after a move to a smaller model, yet fewer issues are now solved without a human. Which measure should the team watch instead?",
+      "options": [
+        "Cost per thousand tokens",
+        "Cost per agent tool call",
+        "Cost per resolved ticket",
+        "Cost per active customer"
+      ],
+      "answerIndex": 2,
+      "explanation": "The case study flags cost per resolved ticket, which ties spend to the outcome the system exists for: resolving issues without a human. Cost per conversation or per token can fall while the system gets worse at its job.",
+      "source": {
+        "page": 28,
+        "quote": "Watch-outs: prompt injection via customer messages, tone, multilingual support, cost per resolved ticket."
+      }
+    },
+    {
+      "id": "case-studies-q09",
+      "sectionId": "case-studies",
+      "topic": "Coding agent controls",
+      "type": "application",
+      "difficulty": 3,
+      "stem": "A natural-language-to-PR platform lets coder agents run the code they generate and reach Git, Jira and CI. Which combination of controls matches a sound design for it?",
+      "options": [
+        "Shared CI runners for the agents, vendor SDK calls for tools, auto-merge on green tests",
+        "Sandboxes for the coder agents, vendor SDK calls for tools, auto-merge on green tests",
+        "Developer laptops for the agents, MCP for tools, sign-off by the reviewer agent alone",
+        "Sandboxes for the coder agents, MCP for tools, human review of the final pull request"
+      ],
+      "answerIndex": 3,
+      "explanation": "The design runs coder agents in sandboxes, reaches Git, Jira and CI through MCP, and ends in a PR with human review after the test runner and reviewer agent. Auto-merging on green tests ignores the flaky-test and compounding-error watch-outs.",
+      "source": {
+        "page": 28,
+        "quote": "coder agents in sandboxes → test runner → reviewer agent → PR with human review; MCP for tools (Git, Jira, CI)"
+      }
+    },
+    {
+      "id": "case-studies-q10",
+      "sectionId": "case-studies",
+      "topic": "Tenant isolation",
+      "type": "application",
+      "difficulty": 2,
+      "stem": "For a 500-tenant AI SaaS, a team picks one shared vector index with a tenant filter instead of a namespace per tenant. What does this choice trade away, and which check compensates for it?",
+      "options": [
+        "It trades freshness for cost, so CDC index refresh becomes essential",
+        "It trades isolation for cost, so cross-tenant leakage tests become essential",
+        "It trades latency for cost, so per-tenant semantic caching becomes essential",
+        "It trades accuracy for cost, so per-tenant reranker tuning becomes essential"
+      ],
+      "answerIndex": 1,
+      "explanation": "The case study frames shared versus isolated index as cost versus isolation and lists cross-tenant leakage tests as a watch-out. A shared index does not inherently cost freshness or accuracy; what it weakens is the separation between tenants.",
+      "source": {
+        "page": 28,
+        "quote": "Key trade-offs: shared vs isolated index (cost vs isolation), model tier per plan, BYO-key options."
+      }
+    },
+    {
+      "id": "case-studies-q11",
+      "sectionId": "case-studies",
+      "topic": "Human review queue",
+      "type": "scenario",
+      "difficulty": 1,
+      "stem": "A claims pipeline must extract 30 fields at 99% field accuracy from 200K documents a day. After schema extraction and validation rules, how should it decide which documents a person reviews?",
+      "options": [
+        "A random sample of each day's documents goes to reviewers as a spot check",
+        "Every document is reviewed until accuracy has held steady for a quarter",
+        "Confidence scoring sends low-confidence documents to a human review queue",
+        "Only documents that fail schema validation outright go to the reviewers"
+      ],
+      "answerIndex": 2,
+      "explanation": "The design scores confidence after validation and routes only low-confidence documents to a human review queue before writing to the system of record. Reviewing everything cannot keep up with 200K documents a day, and a random sample misses the specific documents most likely to be wrong.",
+      "source": {
+        "page": 28,
+        "quote": "validation rules → confidence scoring → human review queue for low confidence → write to system of record"
+      }
+    },
+    {
+      "id": "case-studies-q12",
+      "sectionId": "case-studies",
+      "topic": "Batch and distillation",
+      "type": "scenario",
+      "difficulty": 3,
+      "stem": "A document pipeline went live a month ago. New document types are still added every week, volume doubles each month, and results are needed by the next morning. The large-model bill is already a concern. Which cost plan fits these conditions?",
+      "options": [
+        "Use the batch API now; distil to a small model once volume is stable",
+        "Distil to a small model now; add the batch API once volume is stable",
+        "Distil to a small model now, and retrain it weekly as new types arrive",
+        "Keep real-time calls for now; revisit cost only when growth has stopped"
+      ],
+      "answerIndex": 0,
+      "explanation": "Results are only needed by the next morning, so the batch API's savings are available at once, in exchange for latency the business does not need. Distillation suits a stable narrow task at a stable volume. Here new document types arrive every week and volume doubles each month, so a distilled model would have to be rebuilt and re-evaluated again and again; distil once the document types and the volume have settled.",
+      "source": {
+        "page": 29,
+        "quote": "Key trade-offs: batch API cost savings vs latency; distil to a small model once volume is stable."
+      }
+    }
+  ]
+}

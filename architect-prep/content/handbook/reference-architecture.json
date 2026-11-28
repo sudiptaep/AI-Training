@@ -1,0 +1,24 @@
+{
+  "id": "reference-architecture",
+  "kind": "reference",
+  "title": "Reference architecture: enterprise GenAI platform",
+  "pages": [
+    25,
+    26
+  ],
+  "summary": "Memorise this picture and draw it in the first 10 minutes of any design round, then zoom into the layer the question is really about.",
+  "blocks": [
+    {
+      "type": "figure",
+      "title": "Every request passes the gateway; permissions are enforced outside the model",
+      "caption": "Enterprise GenAI platform · 5 layers + cross-cutting concerns",
+      "description": "The figure is headed \"Every request passes the gateway; permissions are enforced outside the model\". It shows five full-width layer boxes stacked top to bottom, each joined to the next by a downward arrow, and below them a separate cross-cutting panel that no arrow connects to. Box 1 is \"Channels\": Web and mobile apps, embeddable chat widget, IDE plugin, Slack and Teams, partner APIs. An arrow points down to box 2, \"AI gateway and policy layer\", which is the only highlighted box (light blue fill with a blue border); its first line reads: Auth and user identity, quotas and rate limits, model routing and failover, response and semantic cache; its second line reads: Input and output guardrails, PII redaction, prompt-injection filters, cost tagging per tenant. An arrow points down to box 3, \"Orchestration\"; its first line reads: Workflows and agents, prompt registry, context assembly, session and long-term memory; its second line reads: Durable state and checkpoints, step and cost budgets, human approval gates. An arrow points down to box 4, \"Capabilities\", which contains three inner boxes side by side, left to right: \"Retrieval\" (Hybrid index + reranker; ACL pre-filter, citations), \"Tools via MCP\" (Business APIs, SQL, search; Sandboxed code execution) and \"Models\" (Frontier APIs, open-weight on vLLM, LoRA adapters). An arrow points down to box 5, \"Data foundation\"; its first line reads: Lakehouse and document stores, ingestion and CDC pipelines, vector database, embedding versions; its second line reads: Semantic layer and catalogue, lineage from answer to source, retention and deletion. Beneath the stack, a grey panel with a dashed border is labelled \"Cross-cutting, wired into every layer above\" and contains three boxes side by side, left to right: \"Evaluation\" (Golden sets, LLM judges; Eval gate in CI/CD), \"Observability\" (Traces per call and tool; Latency, cost, feedback) and \"Governance\" (Model registry, audit logs; Risk tiers, red-teaming).",
+      "diagramId": "reference-architecture",
+      "highlightNode": "gateway"
+    },
+    {
+      "type": "paragraph",
+      "text": "The gateway is highlighted because it is where routing, quotas, guardrails and cost tagging live for every team; if a design has no gateway, interviewers will ask why. Map any case study onto these layers to make sure you have not skipped evaluation, observability or governance."
+    }
+  ]
+}

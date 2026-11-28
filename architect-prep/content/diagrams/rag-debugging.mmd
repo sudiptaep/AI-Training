@@ -1,0 +1,25 @@
+flowchart TD
+  wrong_answers["RAG answers<br/>are wrong"]
+  separate["Separate<br/>retrieval from<br/>generation"]
+  retrieval_check{"Recall@k and<br/>context<br/>relevance OK?"}
+  inspect_chunks["Inspect parsing<br/>and chunks"]
+  chunk_check{"Answer in a<br/>usable chunk?"}
+  fix_ingestion["Fix parsing<br/>and chunking"]
+  fix_retrieval["Fix retrieval<br/>before blaming<br/>the model"]
+  faithfulness_check{"Faithful to<br/>the context?"}
+  fix_generation["Fix generation:<br/>ground answer<br/>in the context"]
+  answer_check["Check answer<br/>relevance and<br/>citations"]
+  golden_set["Add the case to<br/>the golden set<br/>and re-run"]
+  wrong_answers --> separate
+  separate --> retrieval_check
+  retrieval_check -- "no" --> inspect_chunks
+  inspect_chunks --> chunk_check
+  chunk_check -- "no" --> fix_ingestion
+  chunk_check -- "yes" --> fix_retrieval
+  retrieval_check -- "yes" --> faithfulness_check
+  faithfulness_check -- "no" --> fix_generation
+  faithfulness_check -- "yes" --> answer_check
+  fix_ingestion --> golden_set
+  fix_retrieval --> golden_set
+  fix_generation --> golden_set
+  answer_check --> golden_set

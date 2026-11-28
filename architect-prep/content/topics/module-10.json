@@ -1,0 +1,341 @@
+{
+  "sectionId": "module-10",
+  "topics": [
+    {
+      "id": "module-10-t01",
+      "title": "Lakehouse and medallion layers",
+      "covers": ["Lakehouse (Databricks, Snowflake, BigQuery, Microsoft Fabric)"],
+      "explanation": "A lakehouse keeps structured tables and unstructured files in one governed store, with the tables in an open table format (Delta, Iceberg) that many engines can read. For AI, the RAG corpus and the BI tables then share one catalogue, one permission model and one lineage.",
+      "takeaway": "One governed store with bronze, silver and gold layers: clean and reprocessable, paid for in storage and pipelines.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "sources", "label": "Source systems", "kind": "service", "note": "40 systems, files + tables" },
+          { "id": "silo", "label": "Team's own bucket", "kind": "data", "note": "no ACLs, goes stale" },
+          { "id": "bronze", "label": "Bronze", "kind": "data", "note": "raw copies, never edited" },
+          { "id": "silver", "label": "Silver", "kind": "data", "note": "parsed, deduped, tagged" },
+          { "id": "gold", "label": "Gold", "kind": "data", "note": "AI-ready chunks, metrics" },
+          { "id": "catalog", "label": "Catalogue", "kind": "guard", "note": "permissions, lineage" },
+          { "id": "bi", "label": "SQL and BI", "kind": "client" },
+          { "id": "index", "label": "Vector index", "kind": "data", "note": "built from gold" }
+        ],
+        "edges": [
+          { "from": "sources", "to": "bronze", "label": "land raw" },
+          { "from": "sources", "to": "silo", "label": "side copy", "style": "blocked" },
+          { "from": "bronze", "to": "silver", "label": "clean" },
+          { "from": "silver", "to": "gold", "label": "curate" },
+          { "from": "gold", "to": "bi", "label": "SQL" },
+          { "from": "gold", "to": "index", "label": "embed" },
+          { "from": "catalog", "to": "bronze", "style": "control" },
+          { "from": "catalog", "to": "silver", "label": "governs", "style": "control" },
+          { "from": "catalog", "to": "gold", "style": "control" }
+        ]
+      },
+      "scenario": {
+        "title": "A parser bug fixed without a re-crawl",
+        "setting": "An airline's engineering assistant answers from 3 million maintenance-manual pages and the parts tables, collected from 40 systems.",
+        "steps": [
+          { "nodes": ["sources", "silo"], "text": "The RAG team first copied PDFs into its own bucket. Permissions did not come along, and revised manuals arrived weeks late.", "mood": "problem" },
+          { "nodes": ["sources", "bronze"], "text": "Now everything lands once, raw, in bronze: PDFs as files, parts data as Iceberg tables. Nothing there is ever edited.", "mood": "fix" },
+          { "nodes": ["silver", "gold"], "text": "Silver holds parsed, deduplicated pages. Gold holds what consumers use: chunks with metadata for RAG, clean parts tables for BI." },
+          { "nodes": ["catalog", "gold"], "text": "One catalogue applies the same access rules to files and tables, and records which gold chunk came from which raw file." },
+          { "nodes": ["bronze", "silver"], "text": "A parser bug had garbled the tables on 200,000 pages. Because bronze kept the originals, those pages are re-parsed and re-embedded in 9 hours, with no re-crawl.", "mood": "fix" },
+          { "nodes": ["gold", "index", "bi"], "text": "The vector index and the BI dashboards both pick up the corrected data from the same gold layer." }
+        ],
+        "outcome": "One governed copy with one permission model, and a reprocess in 9 hours instead of a 2-week re-collection. The price: about 40% more storage for the extra layers."
+      }
+    },
+    {
+      "id": "module-10-t02",
+      "title": "Batch vs streaming ingestion",
+      "covers": ["Batch vs streaming ingestion"],
+      "explanation": "Batch jobs reload data on a schedule; streaming moves each change as it happens through a log such as Kafka. Change data capture (CDC) reads the database's own change log, so an index can follow inserts, updates and deletes within seconds.",
+      "takeaway": "Batch is the simple default; use CDC-driven refresh when sources change often and accept the pipeline complexity.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "db", "label": "Product database", "kind": "data", "note": "prices, stock, recalls" },
+          { "id": "batch", "label": "Batch job", "kind": "service", "note": "nightly: up to 24 h stale" },
+          { "id": "cdc", "label": "CDC connector", "kind": "service", "note": "Debezium reads the DB log" },
+          { "id": "topic", "label": "Kafka topic", "kind": "data", "note": "replayable change events" },
+          { "id": "indexer", "label": "Indexer", "kind": "service", "note": "embed, upsert, delete" },
+          { "id": "index", "label": "Search index", "kind": "data", "note": "under 2 min behind" },
+          { "id": "shopper", "label": "Shopper", "kind": "user" },
+          { "id": "assistant", "label": "Shopping assistant", "kind": "service", "note": "RAG over the index" }
+        ],
+        "edges": [
+          { "from": "db", "to": "cdc", "label": "change log" },
+          { "from": "cdc", "to": "topic", "label": "events" },
+          { "from": "topic", "to": "indexer" },
+          { "from": "indexer", "to": "index", "label": "upsert, delete" },
+          { "from": "db", "to": "batch", "label": "full export" },
+          { "from": "batch", "to": "index", "label": "reconcile" },
+          { "from": "shopper", "to": "assistant", "label": "question" },
+          { "from": "assistant", "to": "index", "label": "retrieves" }
+        ]
+      },
+      "scenario": {
+        "title": "The recalled product still on offer",
+        "setting": "An online grocer's assistant answers 50,000 questions a day about 80,000 products whose prices and stock change all day.",
+        "steps": [
+          { "nodes": ["db", "batch", "index"], "text": "The index was rebuilt by a nightly batch. At 10:00 a product is recalled and removed from the database; the index keeps it until 02:00.", "mood": "problem" },
+          { "nodes": ["shopper", "assistant", "index"], "text": "At 15:00 a shopper asks for a snack idea and the assistant recommends the recalled item at yesterday's price.", "mood": "problem" },
+          { "nodes": ["db", "cdc", "topic"], "text": "A CDC connector now reads the database's change log and publishes every insert, update and delete to a Kafka topic within seconds.", "mood": "fix" },
+          { "nodes": ["indexer", "index"], "text": "The indexer re-embeds only the changed rows, upserts by product ID and removes deleted ones. Writes are idempotent, so a replayed event is harmless.", "mood": "fix" },
+          { "nodes": ["batch", "index"], "text": "The batch job stays, now as a weekly reconciliation that catches anything the stream missed." }
+        ],
+        "outcome": "Index lag drops from up to 24 hours to under 2 minutes at p95. Embedding spend falls too: about 3% of rows change per day, not 100% reloaded."
+      }
+    },
+    {
+      "id": "module-10-t03",
+      "title": "Unstructured data pipeline",
+      "covers": ["Unstructured data pipeline"],
+      "explanation": "Before indexing, every document is parsed (with OCR for scans), deduplicated, given metadata, classified and tagged for PII. Skip these steps and RAG answers come out wrong, repeated or leaking personal data.",
+      "takeaway": "Parse, dedupe, classify and tag PII before indexing, in idempotent jobs with an error queue and lineage.",
+      "diagram": {
+        "direction": "TB",
+        "nodes": [
+          { "id": "raw", "label": "Raw files", "kind": "data", "note": "PDFs, emails, spreadsheets" },
+          { "id": "parse", "label": "Parse by type", "kind": "service", "note": "OCR for scans" },
+          { "id": "errors", "label": "Error queue", "kind": "data", "note": "retry, then a person" },
+          { "id": "dedupe", "label": "Dedupe", "kind": "service", "note": "content hash" },
+          { "id": "meta", "label": "Metadata + classify", "kind": "service", "note": "project, date, doc type" },
+          { "id": "pii", "label": "PII tagging", "kind": "guard", "note": "before indexing" },
+          { "id": "index", "label": "Chunk, embed, index", "kind": "data", "note": "chunks keep source file ID" }
+        ],
+        "edges": [
+          { "from": "raw", "to": "parse" },
+          { "from": "parse", "to": "errors", "label": "failed files", "style": "control" },
+          { "from": "parse", "to": "dedupe", "label": "text + layout" },
+          { "from": "dedupe", "to": "meta", "label": "unique docs" },
+          { "from": "meta", "to": "pii" },
+          { "from": "pii", "to": "index", "label": "tagged docs" }
+        ]
+      },
+      "scenario": {
+        "title": "Ten years of project files, one clean index",
+        "setting": "A construction group loads 10 years of project records for a RAG assistant: 4 million PDFs, emails and spreadsheets, a third of them scans.",
+        "steps": [
+          { "nodes": ["raw", "parse"], "text": "Each file goes to the parser for its type. Scanned letters and drawings pass through OCR first." },
+          { "nodes": ["parse"], "text": "The first run crashed on a password-locked PDF at file 310,000 and had to start again from zero.", "mood": "problem" },
+          { "nodes": ["errors"], "text": "Now a failed file goes to the error queue and the job carries on. Jobs are idempotent, so a rerun never indexes a file twice. 60,000 files end up there.", "mood": "fix" },
+          { "nodes": ["dedupe"], "text": "The same contract was emailed 30 times. Content hashing drops 38% of documents as duplicates, so answers stop citing five copies." },
+          { "nodes": ["meta", "pii"], "text": "Each document gets project, date and type. The PII tagger marks 210,000 payroll sheets and ID scans so they are restricted before indexing." },
+          { "nodes": ["index"], "text": "Only clean, unique, tagged documents are chunked and embedded, and every chunk keeps its source file ID for lineage." }
+        ],
+        "outcome": "2.4 million unique documents are indexed in 6 days, 1.5% wait in the error queue for a person, and duplicate citations fall from 22% to under 1%."
+      }
+    },
+    {
+      "id": "module-10-t04",
+      "title": "Feature store consistency",
+      "covers": ["Feature stores (Feast, Databricks Feature Store"],
+      "explanation": "A feature is a model input computed from raw data, such as \"payments in the last 24 hours\". A feature store defines each one once and serves it two ways: offline history for training, and an online store for low-latency live scoring.",
+      "takeaway": "One feature definition feeds both training and serving, so the model sees in production what it learned from.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "events", "label": "Payment events", "kind": "data" },
+          { "id": "defs", "label": "Feature definitions", "kind": "service", "note": "one definition, in code" },
+          { "id": "offline", "label": "Offline store", "kind": "data", "note": "history, point-in-time" },
+          { "id": "online", "label": "Online store", "kind": "data", "note": "latest values, ~5 ms" },
+          { "id": "app", "label": "Payment service", "kind": "service", "note": "asks for a fraud score" },
+          { "id": "model", "label": "Fraud model", "kind": "model", "note": "classical ML" },
+          { "id": "skew", "label": "Skew monitor", "kind": "metric", "note": "online vs offline values" }
+        ],
+        "edges": [
+          { "from": "events", "to": "defs" },
+          { "from": "defs", "to": "offline", "label": "backfill" },
+          { "from": "defs", "to": "online", "label": "materialise" },
+          { "from": "offline", "to": "model", "label": "training set" },
+          { "from": "online", "to": "model", "label": "live features" },
+          { "from": "app", "to": "model", "label": "score request" },
+          { "from": "events", "to": "app", "label": "own feature code", "style": "blocked" },
+          { "from": "offline", "to": "skew", "style": "control" },
+          { "from": "online", "to": "skew", "label": "compare", "style": "control" }
+        ]
+      },
+      "scenario": {
+        "title": "Same feature name, two different numbers",
+        "setting": "A digital wallet scores 1,500 payments a second for fraud. The model was trained in the warehouse and served from the payment service.",
+        "steps": [
+          { "nodes": ["offline", "model"], "text": "Data scientists compute \"payments in the last 24 hours\" in warehouse SQL and train a model that catches 91% of fraud in offline tests." },
+          { "nodes": ["events", "app", "model"], "text": "In production the payment service recomputes that feature in its own code, counting since midnight instead. Live recall drops to 74%.", "mood": "problem" },
+          { "nodes": ["defs"], "text": "The feature is now defined once in the feature store, and that one definition fills both stores.", "mood": "fix" },
+          { "nodes": ["offline", "model"], "text": "Training reads point-in-time values: the feature as it stood at each past payment, so no future data leaks into the training set." },
+          { "nodes": ["online", "app", "model"], "text": "At scoring time the latest value is fetched by wallet ID from the online store in about 5 ms. The payment service computes nothing itself." },
+          { "nodes": ["skew"], "text": "A monitor compares online and offline values every day and alerts if more than 1% of them differ." }
+        ],
+        "outcome": "Live recall returns to 90% at the same false-positive rate, and the next 12 features ship with no serving-side code."
+      }
+    },
+    {
+      "id": "module-10-t05",
+      "title": "Semantic layer for text-to-SQL",
+      "covers": ["Semantic layer and data catalogue"],
+      "explanation": "A semantic layer holds governed business definitions, such as what \"net revenue\" means and how tables join; a data catalogue describes the tables and their owners. Text-to-SQL is reliable only when the model uses these instead of guessing.",
+      "takeaway": "Text-to-SQL over a semantic layer gives correct numbers, but the semantic layer must exist first.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "manager", "label": "Business user", "kind": "user" },
+          { "id": "semantic", "label": "Semantic layer", "kind": "data", "note": "metrics, joins, synonyms" },
+          { "id": "evals", "label": "Eval question set", "kind": "metric", "note": "120 known answers" },
+          { "id": "llm", "label": "Text-to-SQL model", "kind": "model" },
+          { "id": "rawtables", "label": "Raw tables", "kind": "data", "note": "400 tables, cryptic names" },
+          { "id": "validator", "label": "Query validator", "kind": "guard", "note": "read-only, row limit" },
+          { "id": "warehouse", "label": "Warehouse", "kind": "data" },
+          { "id": "answer", "label": "Answer + SQL shown", "kind": "client" }
+        ],
+        "edges": [
+          { "from": "manager", "to": "llm", "label": "question" },
+          { "from": "semantic", "to": "llm", "label": "definitions" },
+          { "from": "evals", "to": "llm", "label": "regression test", "style": "control" },
+          { "from": "llm", "to": "rawtables", "label": "guessed joins", "style": "blocked" },
+          { "from": "llm", "to": "validator", "label": "SQL" },
+          { "from": "validator", "to": "warehouse", "label": "safe query" },
+          { "from": "warehouse", "to": "answer", "label": "rows" }
+        ]
+      },
+      "scenario": {
+        "title": "Net revenue that was 9% too high",
+        "setting": "A pharmacy chain with 600 stores lets 300 managers question a 400-table warehouse in plain English.",
+        "steps": [
+          { "nodes": ["manager", "llm"], "text": "A regional manager asks: \"What was net revenue in the north last quarter?\"" },
+          { "nodes": ["llm", "rawtables"], "text": "Given only raw schemas, the model sums order totals, refunds and tax included. The figure is 9% too high and looks entirely plausible.", "mood": "problem" },
+          { "nodes": ["semantic", "llm"], "text": "Schema retrieval now hands the model the governed metric net_revenue and the region mapping, so it queries the metric, not the raw tables.", "mood": "fix" },
+          { "nodes": ["validator", "warehouse"], "text": "The validator parses the SQL, rejects anything but SELECT, adds a row limit and runs it under a read-only role." },
+          { "nodes": ["answer"], "text": "The manager sees the number, the metric's definition and the SQL, so finance can check how it was computed." },
+          { "nodes": ["evals", "llm"], "text": "A set of 120 questions with known answers runs whenever a prompt or a metric definition changes." }
+        ],
+        "outcome": "Correct answers on the eval set rise from 58% to 93%. What still fails are questions about metrics nobody has defined yet."
+      }
+    },
+    {
+      "id": "module-10-t06",
+      "title": "Data contracts",
+      "covers": ["Data contracts between producers and AI consumers"],
+      "explanation": "A data contract is a tested promise from the team producing a dataset to the teams consuming it: its schema, its freshness and its quality level. AI pipelines fail silently when upstream data changes; a contract makes the break loud.",
+      "takeaway": "A contract on schema, freshness and quality turns a silent upstream change into a failed check, not a wrong answer.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "producer", "label": "Producer team", "kind": "service", "note": "owns the listings feed" },
+          { "id": "ci", "label": "Contract check in CI", "kind": "guard", "note": "schema, breaking changes" },
+          { "id": "product", "label": "Listings table", "kind": "data", "note": "the data product" },
+          { "id": "runtime", "label": "Freshness + quality", "kind": "guard", "note": "<1 h old, <1% nulls" },
+          { "id": "alert", "label": "Alert to owner", "kind": "metric", "note": "bad batch is held" },
+          { "id": "indexer", "label": "RAG indexer", "kind": "service", "note": "AI consumer: embeds text" }
+        ],
+        "edges": [
+          { "from": "producer", "to": "ci", "label": "schema change" },
+          { "from": "ci", "to": "product", "label": "compatible" },
+          { "from": "producer", "to": "product", "label": "unchecked change", "style": "blocked" },
+          { "from": "product", "to": "runtime", "label": "hourly batch" },
+          { "from": "product", "to": "indexer", "label": "unchecked batch", "style": "blocked" },
+          { "from": "runtime", "to": "indexer", "label": "meets SLA" },
+          { "from": "runtime", "to": "alert", "label": "breach", "style": "control" }
+        ]
+      },
+      "scenario": {
+        "title": "The renamed column nobody announced",
+        "setting": "A hotel-booking site's assistant answers from 1.2 million listings, refreshed every hour by another team's feed.",
+        "steps": [
+          { "nodes": ["producer", "product"], "text": "The listings team renames the column \"description\" to \"desc_text\" in a routine refactor. Their own tests pass.", "mood": "problem" },
+          { "nodes": ["product", "indexer"], "text": "The indexer reads the old column, gets nulls and embeds 1.2 million empty descriptions. No error is raised; answers turn vague for 3 days.", "mood": "problem" },
+          { "nodes": ["producer", "ci"], "text": "With a contract the rename is a breaking change: the producer's CI fails and names the consumer. They add the new column and keep the old one for 30 days.", "mood": "fix" },
+          { "nodes": ["product", "runtime", "alert"], "text": "Each hourly batch is also checked: under 1 hour old, under 1% null descriptions. A bad batch is held and the owning team is paged.", "mood": "fix" },
+          { "nodes": ["indexer"], "text": "Only batches that meet the contract are embedded, so the index keeps its last good data in the meantime." }
+        ],
+        "outcome": "The next three schema changes are caught in CI before release, and bad data is detected in under 10 minutes instead of 3 days."
+      }
+    },
+    {
+      "id": "module-10-t07",
+      "title": "Lineage and provenance",
+      "covers": ["Lineage and provenance"],
+      "explanation": "Lineage records the chain from a source document to its chunks, vectors, cached answers and logs. You need it to show which source produced an answer (audit) and to remove every derived copy when something must be deleted.",
+      "takeaway": "Every answer traces to a source, and every source to its chunks, vectors, caches and logs; without that you cannot delete.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "customer", "label": "Former customer", "kind": "user", "note": "deletion request" },
+          { "id": "lineage", "label": "Lineage map", "kind": "data", "note": "person > docs > chunks" },
+          { "id": "deleter", "label": "Deletion job", "kind": "service", "note": "delete, then verify" },
+          { "id": "doc", "label": "Source document", "kind": "data", "note": "stable doc ID" },
+          { "id": "chunks", "label": "Chunks + vectors", "kind": "data", "note": "each carries the doc ID" },
+          { "id": "derived", "label": "Caches + logs", "kind": "data", "note": "answers record chunk IDs" },
+          { "id": "verify", "label": "Verification search", "kind": "metric", "note": "must find nothing" }
+        ],
+        "edges": [
+          { "from": "customer", "to": "doc", "label": "letters, call notes" },
+          { "from": "doc", "to": "chunks", "label": "chunk, embed" },
+          { "from": "chunks", "to": "derived", "label": "answers cite" },
+          { "from": "customer", "to": "deleter", "label": "delete my data" },
+          { "from": "lineage", "to": "deleter", "label": "every derived ID" },
+          { "from": "deleter", "to": "doc", "style": "control" },
+          { "from": "deleter", "to": "chunks", "label": "delete", "style": "control" },
+          { "from": "deleter", "to": "derived", "style": "control" },
+          { "from": "deleter", "to": "verify", "label": "then check" }
+        ]
+      },
+      "scenario": {
+        "title": "Deleted from the store, alive in the index",
+        "setting": "A regional bank's assistant indexes 8 million customer letters and call notes. A former customer asks for all their data to be deleted.",
+        "steps": [
+          { "nodes": ["customer"], "text": "The request arrives. The bank's own policy gives it 30 days to delete the data and to prove it." },
+          { "nodes": ["doc", "chunks"], "text": "First attempt: the team deletes the customer's 14 documents from the document store. The 96 chunks and vectors cut from them stay in the index.", "mood": "problem" },
+          { "nodes": ["chunks", "derived"], "text": "A week later the assistant quotes the customer's old address to a branch employee. Cached answers and logs hold the text too.", "mood": "problem" },
+          { "nodes": ["lineage", "deleter"], "text": "Every chunk, cache entry and log line carries its source doc ID. The lineage map resolves the person to 14 documents, 96 chunks, 5 cached answers and 31 log lines.", "mood": "fix" },
+          { "nodes": ["doc", "chunks", "derived"], "text": "The job deletes each of them and records what was removed and when.", "mood": "fix" },
+          { "nodes": ["verify"], "text": "A verification search for the customer's name and account number comes back empty in all four stores." }
+        ],
+        "outcome": "The request closes in 2 days with proof of deletion. The same map answers the auditor's question: which document produced this answer?"
+      }
+    },
+    {
+      "id": "module-10-t08",
+      "title": "Embedding model migration",
+      "covers": ["Embedding lifecycle"],
+      "explanation": "Vectors from two embedding models cannot be compared, so changing the model means re-embedding every chunk. Version every vector, build the new index beside the old one, and switch traffic only when retrieval metrics hold up.",
+      "takeaway": "Dual-index (blue/green) re-embedding: zero-downtime migration, at the cost of double storage for a while.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "query", "label": "Search query", "kind": "user" },
+          { "id": "alias", "label": "Index alias", "kind": "gateway", "note": "switches index + query model" },
+          { "id": "chunks", "label": "Chunk store", "kind": "data", "note": "50M chunks" },
+          { "id": "backfill", "label": "Backfill job", "kind": "service", "note": "batches, resumable" },
+          { "id": "embed", "label": "New embedding model", "kind": "model", "note": "vectors tagged v2" },
+          { "id": "v1", "label": "Index v1", "kind": "data", "note": "old model, live" },
+          { "id": "v2", "label": "Index v2", "kind": "data", "note": "new model, backfilling" },
+          { "id": "evals", "label": "Retrieval eval", "kind": "metric", "note": "recall@10 on golden set" }
+        ],
+        "edges": [
+          { "from": "query", "to": "alias" },
+          { "from": "alias", "to": "v1", "label": "until cut-over" },
+          { "from": "alias", "to": "v2", "label": "after eval passes" },
+          { "from": "chunks", "to": "backfill" },
+          { "from": "backfill", "to": "embed", "label": "batches" },
+          { "from": "embed", "to": "v2", "label": "new vectors" },
+          { "from": "embed", "to": "v1", "label": "never mix", "style": "blocked" },
+          { "from": "v2", "to": "evals", "label": "compare with v1", "style": "control" },
+          { "from": "evals", "to": "alias", "label": "go / no-go", "style": "control" }
+        ]
+      },
+      "scenario": {
+        "title": "Swapping the embedding model under 50M chunks",
+        "setting": "A scientific publisher's search holds 50 million chunks of about 500 tokens each. A newer embedding model handles formulas better.",
+        "steps": [
+          { "nodes": ["query", "alias", "v1"], "text": "Today each query is embedded with the old model and served from index v1, reached through an alias." },
+          { "nodes": ["embed", "v1"], "text": "In staging someone switches only the query embedder. New-model queries against old-model vectors: recall@10 falls from 82% to near zero.", "mood": "problem" },
+          { "nodes": ["chunks", "backfill", "embed"], "text": "A resumable backfill re-embeds all 50M chunks in batches: 25 billion tokens, about $1,250 at $0.10 per million less a 50% batch discount, in 4 days.", "mood": "fix" },
+          { "nodes": ["v2", "evals"], "text": "Index v2 fills beside v1, and new documents are written to both. On a 400-query golden set recall@10 is 82% on v1 and 88% on v2." },
+          { "nodes": ["alias", "v2"], "text": "The alias moves 10% of traffic to v2 with the new query embedder, then 100%. v1 stays two weeks as the rollback, then is retired." }
+        ],
+        "outcome": "Zero downtime and recall@10 up 6 points, for about $1,250 of embedding and three weeks of double storage."
+      }
+    }
+  ]
+}

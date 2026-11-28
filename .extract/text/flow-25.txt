@@ -1,0 +1,32 @@
+AI Architect Interview Handbook
+
+Pattern CDC-driven index refresh
+Text-to-SQL over semantic layer Dual-index (blue/green) reembedding Data mesh with AI-ready data products Event-driven AI pipelines
+
+Use when
+Source data changes often
+Analytics questions in natural language
+Changing embedding model
+Large org, domain-owned data
+Process documents or events as they arrive
+
+Trade-off
+Fresh answers; pipeline complexity
+Correct numbers; semantic layer must exist
+Zero-downtime migration; double storage briefly
+Scales ownership; governance coordination
+Near real-time; ordering and retries to handle
+
+Interview questions
+1. Design the ingestion pipeline for 10 years of mixed PDFs, emails and spreadsheets. Parsing by type, OCR, dedupe, metadata, PII tagging, chunking, embedding, idempotent jobs, error queue, lineage.
+2. How do you let business users ask questions over the data warehouse in natural language? Text-to-SQL grounded in semantic layer, schema retrieval, query validation, read-only roles, row limits, show the SQL, eval set of questions.
+3. You need to change embedding models on a 50M-chunk index. How? Dual index, backfill in batches, compare retrieval metrics, switch traffic, retire old index; estimate cost and time.
+4. How do you handle a DPDP/GDPR deletion request across a RAG system? Lineage from person → documents → chunks → vectors → caches → logs; delete and verify; avoid PII in fine-tuning data.
+5. Where should AI-generated data (summaries, extracted fields) live? Back in governed stores with provenance flags, versioned, so downstream users know it is machinegenerated.
+
+Reference architecture: enterprise GenAI platform
+Memorise this picture and draw it in the first 10 minutes of any design round, then zoom into the layer the question is really about.
+
+Page 25 of 34
+
+

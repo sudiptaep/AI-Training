@@ -1,0 +1,141 @@
+{
+  "id": "module-04",
+  "kind": "module",
+  "number": 4,
+  "title": "RAG architecture",
+  "pages": [9, 12],
+  "summary": "RAG is the most-asked topic in AI Architect interviews. Expect to design one end to end and then defend every choice: chunking, embeddings, index, retrieval, reranking, generation, evaluation and access control.",
+  "blocks": [
+    { "type": "heading", "text": "Key concepts" },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Two pipelines: **ingestion** (load → parse → clean → chunk → enrich metadata → embed → index) and **query** (rewrite → retrieve with permission and metadata pre-filters → rerank → assemble context → generate → cite → validate).",
+        "Parsing: PDFs, tables, scanned docs (OCR or vision models), slides; layout-aware parsing is often the biggest quality lever.",
+        "Chunking: fixed-size with overlap, recursive by structure, semantic chunking, parent-child (small chunks for retrieval, larger parent for context), late chunking. Typical start: 300-800 tokens, 10-20% overlap.",
+        "Embeddings: dimension vs cost, multilingual models, domain fit, Matryoshka (truncatable) embeddings; re-embedding cost when you change models.",
+        "Vector indexes: HNSW (fast, memory-heavy), IVF (partitioned), PQ/quantisation (compressed); recall vs latency vs memory.",
+        "Vector stores: pgvector, OpenSearch/Elasticsearch, Pinecone, Weaviate, Qdrant, Milvus, Foundry IQ (formerly Azure AI Search), Vector Search on Gemini Enterprise Agent Platform (formerly Vertex AI Vector Search). Choose on scale, filtering, hybrid support, ops model.",
+        "Hybrid search: BM25 (keywords, IDs, codes) + dense vectors (meaning), fused with Reciprocal Rank Fusion.",
+        "Reranking: cross-encoders or LLM rerankers over top 20-100 → keep top 3-8. Usually the cheapest big quality gain.",
+        "Query transformation: rewriting, multi-query, HyDE (hypothetical answer embedding), decomposition for multi-hop questions.",
+        "Access control: document-level ACLs carried as metadata and enforced at retrieval time (pre-filter), never by asking the model to hide things.",
+        "Freshness: incremental ingestion, change-data-capture, deletes and tombstones, re-index strategy.",
+        "GraphRAG / knowledge graphs: entities and relations for multi-hop and \"global\" questions; costly to build and maintain."
+      ]
+    },
+    { "type": "heading", "text": "Design patterns" },
+    {
+      "type": "patterns",
+      "rows": [
+        {
+          "pattern": "Naive RAG (retrieve top-k → generate)",
+          "useWhen": "Prototype, small clean corpus",
+          "tradeOff": "Simple; weak on multi-hop and noisy docs"
+        },
+        {
+          "pattern": "Hybrid search + reranker",
+          "useWhen": "Most production systems",
+          "tradeOff": "Best quality per rupee; extra 50-200 ms"
+        },
+        {
+          "pattern": "Parent-child / small-to-big retrieval",
+          "useWhen": "Precise match, but needs surrounding context",
+          "tradeOff": "Better answers; more storage"
+        },
+        {
+          "pattern": "Metadata pre-filtering",
+          "useWhen": "Multi-tenant, ACLs, time ranges",
+          "tradeOff": "Secure, precise; filter design matters"
+        },
+        {
+          "pattern": "Query router (multi-index)",
+          "useWhen": "Different sources: docs, SQL, APIs",
+          "tradeOff": "Right tool per question; routing errors"
+        },
+        {
+          "pattern": "Agentic RAG",
+          "useWhen": "Multi-hop, research-style questions",
+          "tradeOff": "Handles complex queries; slower, harder to bound"
+        },
+        {
+          "pattern": "GraphRAG",
+          "useWhen": "Relationship-heavy or corpus-wide questions",
+          "tradeOff": "Strong on global queries; expensive indexing"
+        },
+        {
+          "pattern": "Corrective RAG (CRAG) / self-RAG",
+          "useWhen": "Retrieval quality varies",
+          "tradeOff": "Model checks relevance, retries or falls back; more calls"
+        },
+        {
+          "pattern": "Semantic cache",
+          "useWhen": "Repeated similar questions",
+          "tradeOff": "Big cost saving; stale or wrong-match risk"
+        },
+        {
+          "pattern": "Text-to-SQL with semantic layer",
+          "useWhen": "Questions over structured data",
+          "tradeOff": "Exact numbers; needs schema docs and guardrails"
+        }
+      ]
+    },
+    { "type": "heading", "text": "Interview questions" },
+    {
+      "type": "questions",
+      "items": [
+        {
+          "id": "module-04-iq01",
+          "question": "Design a RAG system over 5 million enterprise documents with per-user permissions.",
+          "pointer": "Ingestion pipeline, chunking strategy, ACL metadata, hybrid index, pre-filtering, reranker, citations, eval, incremental updates, cost."
+        },
+        {
+          "id": "module-04-iq02",
+          "question": "Your RAG answers are wrong. How do you debug?",
+          "pointer": "Separate retrieval from generation: check recall@k / context relevance first, then faithfulness; inspect parsing and chunks; golden set."
+        },
+        {
+          "id": "module-04-iq03",
+          "question": "How do you choose chunk size?",
+          "pointer": "Depends on document structure and query type; run experiments on retrieval metrics; parent-child to decouple retrieval and context size."
+        },
+        {
+          "id": "module-04-iq04",
+          "question": "Why add BM25 if you have embeddings?",
+          "pointer": "Exact terms, product codes, names, acronyms, rare words; dense models blur them. Fuse with RRF."
+        },
+        {
+          "id": "module-04-iq05",
+          "question": "When would you pick pgvector over a dedicated vector DB?",
+          "pointer": "Under ~10-50M vectors, existing Postgres skills, need for transactional joins and filters; dedicated DB for very large scale or advanced features."
+        },
+        {
+          "id": "module-04-iq06",
+          "question": "How do you handle document updates and deletions?",
+          "pointer": "Stable doc IDs, chunk-to-doc mapping, CDC, upsert, tombstones, periodic reconciliation; GDPR/DPDP deletion requests."
+        },
+        {
+          "id": "module-04-iq07",
+          "question": "How do you evaluate a RAG system?",
+          "pointer": "Retrieval: recall@k, MRR, nDCG. Generation: faithfulness/groundedness, answer relevance, citation accuracy. Tools: RAGAS-style metrics, LLM-as-judge calibrated with humans."
+        },
+        {
+          "id": "module-04-iq08",
+          "question": "How do you prevent one tenant's data leaking to another?",
+          "pointer": "Tenant ID filters enforced in retrieval layer, separate indexes/namespaces for strict isolation, tests that attempt cross-tenant retrieval."
+        },
+        {
+          "id": "module-04-iq09",
+          "question": "When would you choose GraphRAG?",
+          "pointer": "Questions about relationships, multi-hop, \"summarise themes across the corpus\"; not worth it for simple FAQ lookup."
+        },
+        {
+          "id": "module-04-iq10",
+          "question": "Long context vs RAG: when is stuffing the whole document fine?",
+          "pointer": "Small, single-document, low-volume tasks; RAG when corpus is large, permissions vary, or cost matters."
+        }
+      ]
+    }
+  ]
+}

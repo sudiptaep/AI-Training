@@ -1,0 +1,29 @@
+AI Architect Interview Handbook
+
+Pattern Defence in depth (input filter → model → output filter → action policy) Least-privilege tools
+Dual-LLM / quarantine pattern
+Human approval for side effects Sandboxed code execution PII redaction at gateway
+
+Use when Every production system
+Agents with tool access Processing untrusted content Payments, emails, deletes, deploys Agents that run code Regulated data
+
+Retrieval-time ACL enforcement
+Red-team programme
+
+Enterprise RAG
+Before launch and continuously
+
+Trade-off Layered protection; latency and false positives
+Limits blast radius; more config
+Privileged model never sees raw untrusted text; complexity Safety; slower
+Containment; infra cost Compliance; may remove useful context Correct access; index design effort Finds real issues; needs ongoing investment
+
+Interview questions
+1. How do you defend against indirect prompt injection in an email-reading agent? Treat content as data, separate privileged planner from content-processing model, restrict tools, no outbound actions without approval, output checks, monitoring.
+2. Explain the lethal trifecta and how you would break it in a design. Private data + untrusted input + exfiltration channel; remove one: no external send, no untrusted content, or no sensitive data access.
+3. How do you stop the model revealing documents a user is not allowed to see? Filter at retrieval with ACL metadata; never rely on instructions; test with cross-permission queries.
+4. Your CISO asks whether customer data goes to the model vendor. How do you answer and design? Vendor data terms (no training, retention), regional endpoints, private networking, redaction, self-hosting for highest sensitivity.
+
+Page 23 of 34
+
+

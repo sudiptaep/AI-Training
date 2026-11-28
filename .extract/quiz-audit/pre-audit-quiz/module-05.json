@@ -1,0 +1,305 @@
+{
+  "sectionId": "module-05",
+  "questions": [
+    {
+      "id": "module-05-q01",
+      "sectionId": "module-05",
+      "topic": "Workflow vs agent",
+      "type": "scenario",
+      "difficulty": 1,
+      "stem": "An invoice-intake system always runs the same three steps in the same order: extract fields with an LLM, validate them against the purchase order, then post to the ERP. A developer proposes an autonomous agent with tools. Which design fits best?",
+      "options": [
+        "A single autonomous agent with a rich tool set",
+        "An orchestrator that spawns workers per invoice",
+        "A workflow with a fixed code path and LLM steps",
+        "A hierarchy of specialist agents under a supervisor"
+      ],
+      "answerIndex": 2,
+      "explanation": "The path is known in advance and can be drawn as a flowchart, so a fixed workflow is the predictable, testable choice. An autonomous agent is meant for open-ended paths and is the hardest pattern to bound and test.",
+      "source": {
+        "page": 12,
+        "quote": "Prefer workflows unless the path truly cannot be known in advance."
+      }
+    },
+    {
+      "id": "module-05-q02",
+      "sectionId": "module-05",
+      "topic": "Tool design",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "An agent has 40 tools, including three overlapping search tools with vague names, and it often calls the wrong one. Which change addresses the root cause?",
+      "options": [
+        "Consolidate into fewer, narrowly scoped, clearly named tools",
+        "Extend the system prompt with rules for choosing among tools",
+        "Move to a larger model that can weigh more tool descriptions",
+        "Raise the step budget so that wrong tool calls can be retried"
+      ],
+      "answerIndex": 0,
+      "explanation": "Fewer, better tools with clear names and narrow scope beat many overlapping ones, so the fix belongs in the tool set itself. Extra prompt rules leave the overlap in place and only patch the symptom.",
+      "source": {
+        "page": 12,
+        "quote": "fewer, better tools beat many overlapping ones."
+      }
+    },
+    {
+      "id": "module-05-q03",
+      "sectionId": "module-05",
+      "topic": "State and durability",
+      "type": "scenario",
+      "difficulty": 1,
+      "stem": "A multi-hour agent run is lost at step 37 when its container restarts, and it has to start again from step 1. Which capability was missing?",
+      "options": [
+        "A longer context window, so the whole history fits in one request",
+        "A higher step budget, so the repeated run has room to finish",
+        "A human approval gate, so an operator confirms each restart",
+        "Checkpointing on a durable engine, so the run can resume"
+      ],
+      "answerIndex": 3,
+      "explanation": "Checkpointing and durable execution engines make runs resumable, so a restart continues from the last saved step. A longer context window holds more history but does not survive the process dying.",
+      "source": {
+        "page": 12,
+        "quote": "State and durability: checkpointing, resumable runs, durable execution engines"
+      }
+    },
+    {
+      "id": "module-05-q04",
+      "sectionId": "module-05",
+      "topic": "MCP stateless core",
+      "type": "application",
+      "difficulty": 3,
+      "stem": "A platform team runs its MCP servers on a small pool of long-lived hosts and wants to move them to serverless functions in two regions. Why does the stateless protocol core of the 2026-07-28 spec make this easier?",
+      "options": [
+        "Servers hold no credentials, so authorization moves entirely to the client",
+        "Any instance can serve any request, so a plain load balancer is enough",
+        "Tool calls become idempotent, so a retry in another region is always safe",
+        "Agents keep no memory, so every region can answer from a shared cache"
+      ],
+      "answerIndex": 1,
+      "explanation": "A stateless core lets any request go to any server instance behind an ordinary load balancer, which is what enables horizontal scaling, serverless deployment and multi-region operation. A stateless protocol does not make tool calls idempotent; idempotency is a separate tool-design property.",
+      "source": {
+        "page": 14,
+        "quote": "Horizontal scaling behind plain load balancers, serverless/edge deployment, no sticky sessions; simpler ops and multi-region."
+      }
+    },
+    {
+      "id": "module-05-q05",
+      "sectionId": "module-05",
+      "topic": "MCP vs A2A",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "A procurement agent must query the company's own inventory database and also delegate a negotiation task to a supplier's agent built on another vendor's stack. Which protocol fits each link?",
+      "options": [
+        "MCP for the inventory database; A2A for the supplier's agent",
+        "A2A for the inventory database; MCP for the supplier's agent",
+        "MCP for both links, because A2A is limited to a single vendor",
+        "A2A for both links, because A2A has superseded MCP for tools"
+      ],
+      "answerIndex": 0,
+      "explanation": "MCP connects an agent to tools and data, while A2A is for agents owned by different teams or vendors that must collaborate. The two are complementary, so neither one replaces the other.",
+      "source": {
+        "page": 14,
+        "quote": "MCP for tool/data access; A2A when agents owned by different teams or vendors must collaborate."
+      }
+    },
+    {
+      "id": "module-05-q06",
+      "sectionId": "module-05",
+      "topic": "Tool gateway",
+      "type": "application",
+      "difficulty": 2,
+      "stem": "Many teams publish tools that many agents call, and security wants authentication, audit and rate limits enforced in one place. Which pattern fits, and what does it cost?",
+      "options": [
+        "A blackboard shared by the agents; writes can conflict and race",
+        "A router in front of the agents; some requests get misrouted",
+        "A tool gateway in front of the tools; every call takes an extra hop",
+        "An orchestrator that owns the tools; it is a single point of failure"
+      ],
+      "answerIndex": 2,
+      "explanation": "A tool (MCP) gateway centralises auth, audit and rate limits for many tools across teams, at the price of an extra hop. A blackboard is for many agents contributing to one artefact, not for governing tool access.",
+      "source": {
+        "page": 14,
+        "quote": "Central auth, audit, rate limits; extra hop"
+      }
+    },
+    {
+      "id": "module-05-q07",
+      "sectionId": "module-05",
+      "topic": "Orchestrator-workers",
+      "type": "scenario",
+      "difficulty": 2,
+      "stem": "A research assistant receives questions where the number and kind of sub-investigations only become clear once work begins. Which pattern fits, and what is its trade-off?",
+      "options": [
+        "Parallelisation by sectioning; the extra parallel calls cost more money",
+        "Orchestrator-workers; the orchestrator is a single point of failure",
+        "Prompt chaining workflow; the fixed sequence of steps has no flexibility",
+        "Router; a share of the requests is sent to the wrong specialist"
+      ],
+      "answerIndex": 1,
+      "explanation": "Orchestrator-workers is for subtasks not known up front: the orchestrator decides them at run time, which is flexible but makes it a single point of failure. Sectioning suits independent subtasks, but here they cannot be listed before the work starts.",
+      "source": {
+        "page": 13,
+        "quote": "Subtasks not known up front"
+      }
+    },
+    {
+      "id": "module-05-q08",
+      "sectionId": "module-05",
+      "topic": "Plan-and-execute",
+      "type": "scenario",
+      "difficulty": 3,
+      "stem": "An agent on a long data migration uses a strong model to write the plan and a cheaper model to execute it. Midway the target schema changes, and the remaining steps, written for the old schema, start to fail one after another. Which known trade-off of this pattern has appeared, and what should the design do about it?",
+      "options": [
+        "The summary has lost detail; pass the full context to the executor",
+        "The orchestrator has failed; add a standby orchestrator instance",
+        "The request was misrouted; add a confidence threshold to the router",
+        "The plan has gone stale; trigger re-planning when steps fail"
+      ],
+      "answerIndex": 3,
+      "explanation": "Plan-and-execute buys a cheaper executor model at the risk that plans go stale, and steps failing against the new schema are that risk showing up; re-planning on failure is the planning technique that refreshes the plan. Lost summary detail is the trade-off of sub-agents with clean context, which is not what happened here.",
+      "source": {
+        "page": 13,
+        "quote": "Cheaper executor model; plans go stale"
+      }
+    },
+    {
+      "id": "module-05-q09",
+      "sectionId": "module-05",
+      "topic": "Sub-agent context",
+      "type": "application",
+      "difficulty": 2,
+      "stem": "A coding agent exploring a very large codebase loads so many file contents into its prompt that it loses track of the original task. Which pattern helps, and at what cost?",
+      "options": [
+        "Sub-agents with clean context; their summaries lose detail",
+        "Blackboard shared state; concurrent writes can conflict and race",
+        "Evaluator-optimizer; the extra refinement loops cost money",
+        "Parallelisation by voting; the repeated runs add to the cost"
+      ],
+      "answerIndex": 0,
+      "explanation": "Delegating exploration to sub-agents with clean context keeps the main context small, and the price is that the returned summary loses detail. A blackboard is for many agents contributing to one artefact and does nothing to keep one agent's context small.",
+      "source": {
+        "page": 14,
+        "quote": "Keeps main context small; summary loses detail"
+      }
+    },
+    {
+      "id": "module-05-q10",
+      "sectionId": "module-05",
+      "topic": "Error compounding",
+      "type": "application",
+      "difficulty": 2,
+      "stem": "Each step in an agent chain succeeds 95% of the time. Roughly how often does a 10-step chain succeed end to end, and why?",
+      "options": [
+        "About 95%, because a chain is as reliable as its weakest step",
+        "About 50%, because each of the ten steps subtracts 5%",
+        "About 60%, because the per-step success rates multiply",
+        "About 90%, because a retry recovers half of the failed steps"
+      ],
+      "answerIndex": 2,
+      "explanation": "Success rates multiply, so 0.95 to the tenth power is roughly 0.60. The weakest-link intuition gives 95% and ignores that every step is another chance to fail.",
+      "source": {
+        "page": 14,
+        "quote": "with 95% per-step reliability, a 10-step chain succeeds ~60%"
+      }
+    },
+    {
+      "id": "module-05-q11",
+      "sectionId": "module-05",
+      "topic": "Designing for compounding",
+      "type": "scenario",
+      "difficulty": 3,
+      "stem": "A 12-step multi-agent release pipeline completes correctly on barely half of its runs, although every step looks reliable when tested alone. Which redesign best addresses the cause?",
+      "options": [
+        "Split the weakest steps into smaller specialist agents with narrower prompts",
+        "Add one reviewer agent after the final step to reject bad end results",
+        "Raise the step and token budgets so that each run has more room to finish",
+        "Cut the number of steps and verify the output after each one that remains"
+      ],
+      "answerIndex": 3,
+      "explanation": "Errors compound across steps, so the remedies are fewer steps, verification after each step, checkpoints, idempotent retries and deterministic code where possible. Splitting steps into more specialist agents lengthens the chain and makes the compounding worse.",
+      "source": {
+        "page": 14,
+        "quote": "Fewer steps, verification after each step, checkpoints, retries with idempotency, human gates, deterministic code where possible."
+      }
+    },
+    {
+      "id": "module-05-q12",
+      "sectionId": "module-05",
+      "topic": "Agent security",
+      "type": "scenario",
+      "difficulty": 3,
+      "stem": "An agent acts on behalf of individual employees against internal HR and finance APIs, including some write operations. Which access design is the soundest?",
+      "options": [
+        "One shared service account with broad access, and audit logs reviewed weekly",
+        "User-delegated OAuth, credentials scoped per tool, and approval for writes",
+        "An admin token held by the agent, and a system prompt that forbids misuse",
+        "Per-tenant cost quotas with loop detection, and a kill switch for operators"
+      ],
+      "answerIndex": 1,
+      "explanation": "Least-privilege credentials scoped per tool, user-delegated OAuth and approval for writes limit the agent to what that user may do. Audit logs on a broad shared account only record over-privileged actions after the fact; they do not prevent them.",
+      "source": {
+        "page": 14,
+        "quote": "Least-privilege scoped credentials per tool, user-delegated OAuth, allow-lists, approval for writes, sandboxing, audit logs, rate limits."
+      }
+    },
+    {
+      "id": "module-05-q13",
+      "sectionId": "module-05",
+      "topic": "Budgets and stop conditions",
+      "type": "scenario",
+      "difficulty": 1,
+      "stem": "An agent got stuck calling the same failing tool all night and ran up a large model bill before anyone noticed. Which set of controls targets this failure?",
+      "options": [
+        "Step and cost budgets, loop detection, and a kill switch",
+        "Checkpointing and resumable runs on a durable execution engine",
+        "Scoped credentials, allow-lists, and sandboxing",
+        "Scenario evals, tool-call mocks, and regression suites"
+      ],
+      "answerIndex": 0,
+      "explanation": "Budgets on steps, tokens and cost, with loop detection, timeouts, a kill switch and alerting, are the stop conditions that bound a runaway agent. Checkpointing makes a run resumable but places no limit on how long or how expensively it runs.",
+      "source": {
+        "page": 14,
+        "quote": "Step/token/cost budgets, loop detection, timeouts, kill switch, per-tenant quotas, alerting."
+      }
+    },
+    {
+      "id": "module-05-q14",
+      "sectionId": "module-05",
+      "topic": "Long-term memory",
+      "type": "application",
+      "difficulty": 2,
+      "stem": "An assistant is to remember facts about each user across sessions. Which design gives it long-term memory without leaking data between users?",
+      "options": [
+        "One shared store, with a prompt rule to ignore other users' data",
+        "One shared store, with PII removed before each write",
+        "Per-user scoped stores, with retrieval filtered by user",
+        "The context window only, with history cleared between sessions"
+      ],
+      "answerIndex": 2,
+      "explanation": "Scoping the store per user and filtering retrieval by user keeps one user's memories out of another user's results. PII filtering is a useful extra, but in a shared store the non-PII facts of one user can still surface for another.",
+      "source": {
+        "page": 15,
+        "quote": "Per-user scoped stores, explicit write policies, retention limits, PII filtering, retrieval with user filters."
+      }
+    },
+    {
+      "id": "module-05-q15",
+      "sectionId": "module-05",
+      "topic": "Testing agents",
+      "type": "application",
+      "difficulty": 2,
+      "stem": "A team tests its agent by unit-testing each tool function and spot-checking a few conversations by hand. Which addition would most improve the test strategy?",
+      "options": [
+        "Exact-match assertions on the complete text of every final response",
+        "Scenario-based evals with expected outcomes and trajectory checks",
+        "Higher unit-test coverage of the functions behind each tool",
+        "Manual review of a larger sample of production conversations"
+      ],
+      "answerIndex": 1,
+      "explanation": "Agents are tested with scenario-based evals that have expected outcomes, trajectory evaluation, tool-call mocks, sandboxes, regression suites and red-teaming, which exercise the whole loop. More unit tests on tool functions say nothing about whether the agent chooses and sequences the tools correctly.",
+      "source": {
+        "page": 15,
+        "quote": "Scenario-based evals with expected outcomes, trajectory evaluation, tool-call mocks, sandboxed environments, regression suites, red-teaming."
+      }
+    }
+  ]
+}

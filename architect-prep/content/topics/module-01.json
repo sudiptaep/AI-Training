@@ -1,0 +1,324 @@
+{
+  "sectionId": "module-01",
+  "topics": [
+    {
+      "id": "module-01-t01",
+      "title": "Four learning paradigms",
+      "covers": ["Supervised, unsupervised, self-supervised and reinforcement learning"],
+      "explanation": "Supervised learning uses labels, unsupervised finds structure without them, self-supervised takes its labels from the data itself, and reinforcement learning follows a reward. One GenAI stack uses all four, each at a different stage.",
+      "takeaway": "Pre-training is self-supervised, fine-tuning is supervised, RLHF is RL: the signal you have picks the method.",
+      "diagram": {
+        "direction": "TB",
+        "nodes": [
+          { "id": "corpus", "label": "Raw text", "kind": "data", "note": "no labels" },
+          { "id": "pretrain", "label": "Pre-training", "kind": "service", "note": "self-supervised: next token" },
+          { "id": "sft", "label": "Fine-tuning", "kind": "service", "note": "supervised: labelled pairs" },
+          { "id": "rlhf", "label": "RLHF", "kind": "service", "note": "reinforcement: reward signal" },
+          { "id": "raters", "label": "Human raters", "kind": "human" },
+          { "id": "llm", "label": "Chat model", "kind": "model" },
+          { "id": "logs", "label": "Chat logs", "kind": "data", "note": "unlabelled" },
+          { "id": "cluster", "label": "Clustering", "kind": "service", "note": "unsupervised: find themes" }
+        ],
+        "edges": [
+          { "from": "corpus", "to": "pretrain" },
+          { "from": "pretrain", "to": "sft", "label": "base model" },
+          { "from": "sft", "to": "rlhf" },
+          { "from": "raters", "to": "rlhf", "label": "preferences", "style": "control" },
+          { "from": "rlhf", "to": "llm" },
+          { "from": "llm", "to": "logs", "label": "live chats" },
+          { "from": "logs", "to": "cluster" },
+          { "from": "cluster", "to": "sft", "label": "new labelled data", "style": "control" }
+        ]
+      },
+      "scenario": {
+        "title": "Why 9% of chats ended in a handoff",
+        "setting": "A travel booking site runs an open-weight chat model for 30,000 chats a month. 9% end in a handoff to a human agent, and nobody knows why.",
+        "steps": [
+          { "nodes": ["corpus", "pretrain"], "text": "The model first learned language from raw text by predicting the next token: self-supervised, because the text is its own label." },
+          { "nodes": ["sft", "raters", "rlhf"], "text": "Labelled instruction-answer pairs (supervised) and a reward learned from rater preferences (RL) then made it a helpful assistant." },
+          { "nodes": ["llm", "logs"], "text": "The 2,700 failed chats a month carry no labels, so there is nothing to train a supervised model on yet.", "mood": "problem" },
+          { "nodes": ["cluster"], "text": "Clustering the failed chats' embeddings needs no labels. One cluster holds 40%: refunds where the bot never asks for the booking reference.", "mood": "fix" },
+          { "nodes": ["sft"], "text": "Staff write 800 corrected refund dialogues from that cluster and the model is fine-tuned on them: supervised learning again." }
+        ],
+        "outcome": "Handoffs fell from 9% to 6% in a month. Each step used the learning type that matched the signal on hand: raw text, labels, preferences or none."
+      }
+    },
+    {
+      "id": "module-01-t02",
+      "title": "Bias-variance trade-off",
+      "covers": ["Bias-variance trade-off"],
+      "explanation": "A model that is too simple misses the pattern (high bias); one that is too flexible memorises noise in its training data (high variance, or overfitting). Regularisation (L1/L2 penalties, dropout, early stopping) holds the flexible model back.",
+      "takeaway": "High error on training and validation alike is bias; a wide gap between them is variance: regularise, stop early or add data.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "train", "label": "Training set", "kind": "data" },
+          { "id": "trainer", "label": "Training loop", "kind": "service", "note": "L2 penalty + dropout" },
+          { "id": "model", "label": "Model checkpoint", "kind": "model", "note": "saved every epoch" },
+          { "id": "val", "label": "Validation set", "kind": "data", "note": "never trained on" },
+          { "id": "monitor", "label": "Loss curves", "kind": "metric", "note": "train vs validation gap" },
+          { "id": "stop", "label": "Early stopping", "kind": "guard", "note": "halt, keep the best checkpoint" }
+        ],
+        "edges": [
+          { "from": "train", "to": "trainer" },
+          { "from": "trainer", "to": "model", "label": "each epoch" },
+          { "from": "model", "to": "monitor", "label": "scored" },
+          { "from": "val", "to": "monitor", "label": "held out" },
+          { "from": "monitor", "to": "stop", "label": "gap widens", "style": "control" },
+          { "from": "stop", "to": "trainer", "label": "halt", "style": "control" }
+        ]
+      },
+      "scenario": {
+        "title": "99% in training, 82% on new photos",
+        "setting": "An agritech firm trains a crop-disease classifier on 6,000 labelled leaf photos, holding out 1,000 more for validation.",
+        "steps": [
+          { "nodes": ["train", "trainer"], "text": "The network trains for 60 epochs and its training loss keeps falling toward zero." },
+          { "nodes": ["model", "monitor"], "text": "Training accuracy reaches 99% but validation accuracy sticks at 82%: the model has memorised the 6,000 photos.", "mood": "problem" },
+          { "nodes": ["val", "monitor"], "text": "The curves show when it happened: validation loss bottomed out at epoch 14, then climbed while training loss kept dropping." },
+          { "nodes": ["trainer"], "text": "Dropout of 0.3 and an L2 penalty on the weights make it harder for the network to memorise single photos.", "mood": "fix" },
+          { "nodes": ["monitor", "stop", "trainer"], "text": "Early stopping halts training once validation loss has not improved for 5 epochs and keeps the best checkpoint.", "mood": "fix" }
+        ],
+        "outcome": "Training accuracy fell to 94% and validation rose from 82% to 90%: a little more bias bought much less variance. The gap closed from 17 points to 4; that gap is the number to ask for."
+      }
+    },
+    {
+      "id": "module-01-t03",
+      "title": "Data splits and leakage",
+      "covers": ["Train / validation / test splits"],
+      "explanation": "Train fits the model, validation tunes it and test scores it once at the end; cross-validation rotates the folds when data is scarce. Leakage is future or target information slipping into training, so offline scores beat what production will see.",
+      "takeaway": "Split time-series by time, never at random; a score that looks too good is leakage until proven otherwise.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "raw", "label": "Sales history", "kind": "data", "note": "24 months" },
+          { "id": "split", "label": "Temporal split", "kind": "service", "note": "cut by date, not at random" },
+          { "id": "train", "label": "Train", "kind": "data", "note": "months 1-18: fit" },
+          { "id": "val", "label": "Validation", "kind": "data", "note": "months 19-21: tune" },
+          { "id": "test", "label": "Test", "kind": "data", "note": "months 22-24: score once" },
+          { "id": "future", "label": "Future data", "kind": "data", "note": "later days, target proxies" },
+          { "id": "model", "label": "Forecast model", "kind": "model" },
+          { "id": "report", "label": "Reported error", "kind": "metric", "note": "should match production" }
+        ],
+        "edges": [
+          { "from": "raw", "to": "split" },
+          { "from": "split", "to": "train" },
+          { "from": "split", "to": "val" },
+          { "from": "split", "to": "test" },
+          { "from": "train", "to": "model", "label": "fit" },
+          { "from": "val", "to": "model", "label": "tune", "style": "control" },
+          { "from": "test", "to": "model", "label": "score once", "style": "control" },
+          { "from": "model", "to": "report" },
+          { "from": "future", "to": "train", "label": "kept out", "style": "blocked" }
+        ]
+      },
+      "scenario": {
+        "title": "The forecast that had seen the future",
+        "setting": "An online grocer forecasts daily demand for 3,000 products from 24 months of sales. The first model reports a 6% error offline.",
+        "steps": [
+          { "nodes": ["raw", "split"], "text": "The first split is a random 80/20 over all days, the default in most tutorials." },
+          { "nodes": ["future", "train", "test"], "text": "Training days now sit on both sides of every test day, and a rolling-average feature includes the day being predicted.", "mood": "problem" },
+          { "nodes": ["model", "report"], "text": "Offline error is 6%, but the first month in production comes in at 19%: the model was graded on days it had half-seen.", "mood": "problem" },
+          { "nodes": ["split", "train", "val"], "text": "The split is redone by date: fit on months 1-18, tune on 19-21, and build rolling features from past days only.", "mood": "fix" },
+          { "nodes": ["test", "model", "report"], "text": "Months 22-24 are scored once, at the end. The error is 14%: worse on paper, but honest." }
+        ],
+        "outcome": "Offline error of 14% against 15% live: the offline score now predicts production. The earlier 6% was leakage, not skill."
+      }
+    },
+    {
+      "id": "module-01-t04",
+      "title": "Choosing an evaluation metric",
+      "covers": ["Metrics"],
+      "explanation": "Precision: how many flagged cases are real. Recall: how many real cases you catch. F1 balances the two. With rare positives, accuracy and ROC-AUC flatter the model, so use PR-AUC. For numbers use MAE or RMSE, and check calibration when a score is read as a probability.",
+      "takeaway": "Use PR-AUC for imbalanced data, then set the threshold from the cost of a miss versus a false alarm.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "items", "label": "Inspected boards", "kind": "data", "note": "2% defective" },
+          { "id": "model", "label": "Defect model", "kind": "model", "note": "score 0 to 1, calibrated" },
+          { "id": "eval", "label": "PR curve, PR-AUC", "kind": "metric", "note": "judge here, not on accuracy" },
+          { "id": "thr", "label": "Threshold", "kind": "decision", "note": "set by error costs" },
+          { "id": "review", "label": "Re-inspection", "kind": "human", "note": "precision = real / flagged" },
+          { "id": "pass", "label": "Shipped", "kind": "external", "note": "missed defects lower recall" }
+        ],
+        "edges": [
+          { "from": "items", "to": "model" },
+          { "from": "model", "to": "thr", "label": "score" },
+          { "from": "model", "to": "eval", "label": "scores vs labels", "style": "control" },
+          { "from": "eval", "to": "thr", "label": "pick point", "style": "control" },
+          { "from": "thr", "to": "review", "label": "above: flag" },
+          { "from": "thr", "to": "pass", "label": "below: pass" }
+        ]
+      },
+      "scenario": {
+        "title": "98% accurate and useless",
+        "setting": "An electronics plant inspects 50,000 circuit boards a month; about 1,000 (2%) are defective. The new defect model reports 98% accuracy.",
+        "steps": [
+          { "nodes": ["items", "model"], "text": "The model scores every board, and on paper it is right 98 times in 100." },
+          { "nodes": ["thr", "pass"], "text": "At the default threshold it passes almost everything and catches only 50 of the 1,000 defects. Recall is 5%; accuracy is high because 49,000 boards are fine.", "mood": "problem" },
+          { "nodes": ["eval"], "text": "The team switches to a confusion matrix and PR-AUC. Precision and recall never count the easy good boards, so the 950 misses stand out.", "mood": "fix" },
+          { "nodes": ["eval", "thr"], "text": "A shipped defect costs about 20 re-inspections, so they lower the threshold along the PR curve until the re-inspection bench is nearly full.", "mood": "fix" },
+          { "nodes": ["review", "pass"], "text": "The model now flags 2,400 boards a month and inspectors confirm 800 as defective: 80% recall at 33% precision." }
+        ],
+        "outcome": "Recall rose from 5% to 80% inside the bench's 2,500-board capacity, while accuracy fell to 96.4%. Accuracy was the wrong metric."
+      }
+    },
+    {
+      "id": "module-01-t05",
+      "title": "Backpropagation and gradient descent",
+      "covers": ["Neural network basics"],
+      "explanation": "A network learns by repeating one loop: predict on a batch, measure the loss, backpropagate a gradient to every weight, and let an optimiser such as Adam nudge the weights. Learning rate and batch size decide whether that loop converges.",
+      "takeaway": "When training will not converge, look at the learning rate first: warm it up, then decay it.",
+      "diagram": {
+        "direction": "TB",
+        "nodes": [
+          { "id": "batch", "label": "Mini-batch", "kind": "data", "note": "e.g. 32 examples" },
+          { "id": "net", "label": "Forward pass", "kind": "model", "note": "embeddings, then layers" },
+          { "id": "loss", "label": "Loss", "kind": "metric", "note": "prediction vs label" },
+          { "id": "backprop", "label": "Backpropagation", "kind": "service", "note": "gradient for every weight" },
+          { "id": "sched", "label": "Learning-rate schedule", "kind": "service", "note": "warm up, then decay" },
+          { "id": "opt", "label": "Adam optimiser", "kind": "service", "note": "per-weight adaptive step" },
+          { "id": "weights", "label": "Updated weights", "kind": "data", "note": "used by the next batch" }
+        ],
+        "edges": [
+          { "from": "batch", "to": "net" },
+          { "from": "net", "to": "loss", "label": "prediction" },
+          { "from": "loss", "to": "backprop" },
+          { "from": "backprop", "to": "opt", "label": "gradients" },
+          { "from": "sched", "to": "opt", "label": "learning rate", "style": "control" },
+          { "from": "opt", "to": "weights", "label": "small step" },
+          { "from": "weights", "to": "net", "label": "next batch", "style": "control" }
+        ]
+      },
+      "scenario": {
+        "title": "The loss that would not come down",
+        "setting": "A job board fine-tunes a small pre-trained text model on 40,000 labelled job adverts to sort them into 12 categories, 32 adverts per batch.",
+        "steps": [
+          { "nodes": ["batch", "net"], "text": "Each step takes 32 adverts. Embeddings turn their tokens into vectors and the layers predict a category for each advert." },
+          { "nodes": ["loss"], "text": "The loss measures how far the 32 predictions are from the true categories." },
+          { "nodes": ["backprop", "opt", "weights"], "text": "Backpropagation works out a gradient for every weight, embeddings included, and Adam moves each weight a small step against it." },
+          { "nodes": ["opt", "weights", "net"], "text": "With a fixed learning rate of 1e-3 the steps overshoot and wreck the pre-trained weights, so each next batch starts worse: the loss swings and never settles.", "mood": "problem" },
+          { "nodes": ["sched", "opt"], "text": "A schedule warms the rate up to 2e-5 over the first 400 steps, then decays it linearly to zero.", "mood": "fix" }
+        ],
+        "outcome": "The loss fell smoothly and validation F1 reached 0.91 after 3 epochs (3,750 steps). Nothing changed except the learning rate."
+      }
+    },
+    {
+      "id": "module-01-t06",
+      "title": "Choosing a model architecture",
+      "covers": ["Architectures"],
+      "explanation": "Transformers have replaced RNN/LSTMs for sequences and now compete with CNNs in vision. The choice that remains is the Transformer's shape: an encoder to understand text, a decoder to generate it, an encoder-decoder to turn one sequence into another.",
+      "takeaway": "Encoders for embeddings and classification, decoders for generation, encoder-decoders for translation and summarisation.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "ticket", "label": "Support ticket", "kind": "data" },
+          { "id": "enc", "label": "Encoder", "kind": "model", "note": "BERT-style, reads both ways" },
+          { "id": "encdec", "label": "Encoder-decoder", "kind": "model", "note": "T5-style, sequence in and out" },
+          { "id": "dec", "label": "Decoder", "kind": "model", "note": "GPT-style, writes left to right" },
+          { "id": "label", "label": "Intent label", "kind": "data", "note": "classify, embed, search" },
+          { "id": "trans", "label": "English version", "kind": "data", "note": "translate, summarise" },
+          { "id": "draft", "label": "Draft reply", "kind": "data", "note": "chat, code, free text" }
+        ],
+        "edges": [
+          { "from": "ticket", "to": "enc", "label": "understand" },
+          { "from": "ticket", "to": "encdec", "label": "transform" },
+          { "from": "ticket", "to": "dec", "label": "generate" },
+          { "from": "enc", "to": "label" },
+          { "from": "encdec", "to": "trans" },
+          { "from": "dec", "to": "draft" },
+          { "from": "dec", "to": "label", "label": "tagging at volume", "style": "blocked" }
+        ]
+      },
+      "scenario": {
+        "title": "A label does not need a chat model",
+        "setting": "A telecom support desk must tag 200,000 tickets a day with one of 40 intents. 5% of the tickets arrive in Spanish.",
+        "steps": [
+          { "nodes": ["ticket", "dec"], "text": "The first build prompts a large decoder LLM to tag every ticket: 1.2 s each, and a bill that grows with every ticket.", "mood": "problem" },
+          { "nodes": ["enc", "label"], "text": "Tagging needs a label, not prose. A BERT-style encoder fine-tuned on 20,000 labelled tickets tags each one in 15 ms.", "mood": "fix" },
+          { "nodes": ["ticket", "encdec", "trans"], "text": "The 10,000 Spanish tickets a day go through an encoder-decoder, which turns each one into an English version for the agents." },
+          { "nodes": ["ticket", "dec", "draft"], "text": "The decoder is kept for what it is built for: drafting replies for the 8% of tickets that need a custom answer." }
+        ],
+        "outcome": "Tagging latency fell from 1.2 s to 15 ms with intent accuracy steady at 93%, and LLM calls dropped from 200,000 a day to 16,000."
+      }
+    },
+    {
+      "id": "module-01-t07",
+      "title": "Embedding similarity metrics",
+      "covers": ["Embeddings and similarity"],
+      "explanation": "An embedding is a vector that places similar meanings close together. Closeness is measured by cosine (angle only), dot product (angle and length) or Euclidean distance; on vectors scaled to length 1, cosine and dot product are the same number.",
+      "takeaway": "On normalised vectors cosine and dot product are equivalent and dot is faster; match the metric the model was trained with.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "docs", "label": "Product listings", "kind": "data", "note": "3 million" },
+          { "id": "query", "label": "Shopper query", "kind": "user" },
+          { "id": "embed", "label": "Embedding model", "kind": "model", "note": "trained with cosine" },
+          { "id": "norm", "label": "Normalise", "kind": "service", "note": "scale each vector to length 1" },
+          { "id": "card", "label": "Model card", "kind": "data", "note": "names the metric to use" },
+          { "id": "index", "label": "Vector index", "kind": "data", "note": "metric: dot product" },
+          { "id": "top", "label": "Nearest listings", "kind": "data", "note": "top 10" }
+        ],
+        "edges": [
+          { "from": "docs", "to": "embed" },
+          { "from": "query", "to": "embed" },
+          { "from": "embed", "to": "norm", "label": "raw vectors" },
+          { "from": "norm", "to": "index", "label": "unit vectors" },
+          { "from": "card", "to": "index", "label": "metric", "style": "control" },
+          { "from": "index", "to": "top", "label": "top-k" }
+        ]
+      },
+      "scenario": {
+        "title": "The same ten listings for every search",
+        "setting": "An online marketplace builds \"similar items\" search over 3 million listings. Its embedding model was trained with cosine similarity.",
+        "steps": [
+          { "nodes": ["docs", "embed"], "text": "Every listing is embedded once; the vectors come out with different lengths." },
+          { "nodes": ["card", "index"], "text": "The model card says cosine, but the index was created with raw dot product. Length now counts: large-norm vectors score high on any query.", "mood": "problem" },
+          { "nodes": ["query", "embed", "top"], "text": "Shoppers keep seeing the same few listings, and recall@10 on a 300-query golden set is only 71%.", "mood": "problem" },
+          { "nodes": ["norm"], "text": "The pipeline now scales every vector to length 1, both when indexing listings and when embedding a query.", "mood": "fix" },
+          { "nodes": ["index", "top"], "text": "On unit vectors dot product equals cosine, so the index keeps the faster metric and ranks by angle alone." }
+        ],
+        "outcome": "Recall@10 rose from 71% to 89% with search latency unchanged at 12 ms. The model card names the metric; the index must match it."
+      }
+    },
+    {
+      "id": "module-01-t08",
+      "title": "Classical ML first",
+      "covers": ["Classical ML still wins for tabular data"],
+      "explanation": "For labelled rows and columns, gradient-boosted trees such as XGBoost and LightGBM beat LLMs on cost, latency and explainability. An LLM earns a place only upstream, turning unstructured text into features for the trees.",
+      "takeaway": "Classical ML first for tabular prediction: cheap and explainable, at the price of feature engineering.",
+      "diagram": {
+        "direction": "LR",
+        "nodes": [
+          { "id": "row", "label": "Payment row", "kind": "data", "note": "60 numeric features" },
+          { "id": "text", "label": "Merchant text", "kind": "data", "note": "free-text descriptions" },
+          { "id": "llm", "label": "LLM extractor", "kind": "model", "note": "nightly batch" },
+          { "id": "feats", "label": "Feature store", "kind": "data", "note": "merchant risk category" },
+          { "id": "gbt", "label": "Gradient-boosted trees", "kind": "model", "note": "LightGBM, ~4 ms on CPU" },
+          { "id": "shap", "label": "SHAP reasons", "kind": "metric", "note": "top 3 per decision, logged" },
+          { "id": "decide", "label": "Approve or decline", "kind": "decision", "note": "budget: 50 ms" }
+        ],
+        "edges": [
+          { "from": "row", "to": "gbt", "label": "live features" },
+          { "from": "text", "to": "llm" },
+          { "from": "llm", "to": "feats", "label": "text feature" },
+          { "from": "feats", "to": "gbt", "label": "precomputed" },
+          { "from": "gbt", "to": "decide", "label": "fraud score" },
+          { "from": "gbt", "to": "shap", "label": "explain" },
+          { "from": "row", "to": "llm", "label": "not per call", "style": "blocked" }
+        ]
+      },
+      "scenario": {
+        "title": "Fraud scoring inside 50 ms",
+        "setting": "A regional bank must approve or decline up to 400 card payments a second, each within 50 ms, and explain every decline to its regulator.",
+        "steps": [
+          { "nodes": ["row", "llm"], "text": "A proof of concept sends each payment to an LLM: about 900 ms per call, answers that vary between runs, and no reason code.", "mood": "problem" },
+          { "nodes": ["row", "gbt"], "text": "A LightGBM model trained on two years of labelled payments scores each row in about 4 ms on a CPU.", "mood": "fix" },
+          { "nodes": ["shap", "decide"], "text": "SHAP values give the top three reasons behind every decline, and they are written to the decision log." },
+          { "nodes": ["text", "llm", "feats"], "text": "The LLM still helps, offline: a nightly batch turns merchant descriptions into a risk-category feature for the trees." },
+          { "nodes": ["gbt"], "text": "At scoring time the trees read that feature from the feature store like any other column, so no LLM call sits on the live path." }
+        ],
+        "outcome": "p99 scoring latency is 12 ms against the 50 ms budget, the text feature added 3 points of fraud recall, and every decline has logged reasons."
+      }
+    }
+  ]
+}

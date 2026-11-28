@@ -1,0 +1,41 @@
+AI Architect Interview Handbook
+
+Pattern                          Use when                   Trade-off
+AI gateway                       More than one team or      Central control and visibility; extra
+                                 model                      hop, platform to run
+Model cascade /                  Traffic mix of easy and    Large savings; quality risk on
+routing                          hard                       misroutes
+Semantic cache                   Repetitive queries (FAQ,   Cuts cost and latency;
+                                 support)                   stale/incorrect hits
+Streaming responses              User-facing chat           Better perceived latency; harder
+                                                            validation
+Async / queue-based              Long tasks, batch, agent   Resilient, scalable; no instant
+processing                       runs                       answer
+Batch API for offline            Summaries, classification  Cheaper; hours of latency
+jobs                             at volume
+Multi-provider failover          High availability SLO      Resilience; behaviour differences
+                                                            between models
+Speculative decoding             Self-hosted, latency-      Faster decode; needs a draft model
+                                 sensitive
+Multi-LoRA serving               Many fine-tunes on one     High GPU utilisation; adapter
+                                 base                       management
+
+Interview questions
+
+  1. Estimate monthly cost for 50,000 users, 10 chats/day each, 2K input + 500 output
+     tokens per chat. Show the arithmetic, then name 3 levers: caching, routing to smaller
+     models, shorter outputs, RAG context trimming.
+
+  2. p95 latency is 9 s and the SLO is 3 s. Where do you look? Break down by stage with
+     traces; output length, sequential tool calls, retrieval, cold starts, queueing; stream,
+     parallelise, smaller model, cache.
+
+  3. How much GPU memory do you need to serve a 70B model? Weights by precision plus
+     KV cache per concurrent request; explain tensor parallelism across GPUs.
+
+  4. What does an AI gateway do and would you build or buy? Auth, routing, quotas,
+     fallback, caching, logging, cost; buy/open-source first, build only for unique policy
+     needs.
+
+                                                            Page 18 of 34
+

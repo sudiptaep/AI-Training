@@ -1,0 +1,43 @@
+AI Architect Interview Handbook
+
+       Design: intent router → RAG for policy answers → tool-calling agent for order lookups
+       → policy engine (code) decides refund eligibility → human approval above a threshold
+       → handoff with summary.
+       Key trade-offs: autonomy vs risk; workflow for refunds (deterministic) vs agent for
+       open questions.
+       Watch-outs: prompt injection via customer messages, tone, multilingual support, cost
+       per resolved ticket.
+
+ Case 3 — Natural-language-to-PR coding platform (your Agentic SDLC story)
+
+       Requirements: developer describes a change in plain language; system produces a
+       tested pull request against the right repos.
+       Design: requirement agent → planner → code-context retrieval (repo map,
+       embeddings, symbol search) → coder agents in sandboxes → test runner → reviewer
+       agent → PR with human review; MCP for tools (Git, Jira, CI).
+       Key trade-offs: one agent vs specialised agents; how much context per agent; when
+       to stop and ask a human.
+       Watch-outs: compounding errors, flaky tests, secrets in code, cost per PR, measuring
+       acceptance rate and rework.
+
+ Case 4 — Multi-tenant AI SaaS (e.g. embeddable chat widget for colleges or
+ hotels)
+
+       Requirements: 500 tenants, each with own documents and branding, strict isolation,
+       per-tenant billing.
+       Design: tenant-aware gateway → namespace-per-tenant vector index or shared index
+       with tenant filter → per-tenant config (prompt, model tier) → usage metering → noisy-
+       neighbour rate limits.
+       Key trade-offs: shared vs isolated index (cost vs isolation), model tier per plan, BYO-
+       key options.
+       Watch-outs: cross-tenant leakage tests, onboarding pipeline, regional data residency.
+
+ Case 5 — Document processing pipeline (invoices, claims, KYC)
+
+       Requirements: 200K documents/day, extract 30 fields, 99% field accuracy, audit trail.
+       Design: queue-based ingestion → classifier → vision-LLM or OCR + LLM extraction to
+       schema → validation rules → confidence scoring → human review queue for low
+       confidence → write to system of record.
+
+                                                                                                                                                                                                                                                  Page 28 of 34
+

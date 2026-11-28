@@ -1,0 +1,508 @@
+[
+  {
+    "id": "study-plan",
+    "title": "12-week preparation path",
+    "description": "The six phases of the handbook's 12-week plan, in order, each with the build or milestone that closes it. Use it to check which phase you are in and what you must be able to show before the next one.",
+    "sectionIds": [
+      "intro"
+    ],
+    "steps": [
+      {
+        "node": "foundations",
+        "title": "Weeks 1-2: foundations",
+        "detail": "Start with Modules 1-2: ML basics, transformers, tokens, KV cache, sampling, reasoning models and model selection. Across the whole path, plan for 8-10 hours a week, about 60% reading and building and 40% answering questions out loud."
+      },
+      {
+        "node": "foundations_milestone",
+        "title": "Milestone: explain a transformer, choose a model",
+        "detail": "You finish the phase when you can explain a transformer and choose a model with a cost estimate. Module 2 sets the bar: a 2-minute explanation and a model pick backed by numbers. If your interview is sooner, compress these two weeks into a weekend."
+      },
+      {
+        "node": "retrieval_context",
+        "title": "Weeks 3-4: retrieval and context",
+        "detail": "Modules 3-4 cover context engineering, chunking, embeddings, hybrid search, reranking and RAG evals. The handbook calls RAG the most-asked topic in AI Architect interviews and expects you to design one end to end, then defend every choice."
+      },
+      {
+        "node": "rag_build",
+        "title": "Build: hybrid RAG with a reranker",
+        "detail": "Build hybrid RAG plus a reranker on your own documents and score it on a 50-question golden set. Every build in weeks 3-9 doubles as a fresh interview story, and the handbook wants a number in every story's result, so keep the scores."
+      },
+      {
+        "node": "agents_customisation",
+        "title": "Weeks 5-7: agents and customisation",
+        "detail": "Modules 5-6 cover agent patterns, tool design, memory, multi-agent systems, MCP, A2A, LoRA and distillation. This is the only three-week phase in the plan. Both modules turn on judgment: when an agent is the wrong choice, and when fine-tuning is the wrong answer."
+      },
+      {
+        "node": "agent_build",
+        "title": "Build: an MCP server and a bounded agent",
+        "detail": "Build an MCP server plus an agent with budgets and a human approval gate. Budgets and the gate are how you bound autonomy, which is what interviewers push on in the agent round."
+      },
+      {
+        "node": "production",
+        "title": "Weeks 8-9: production",
+        "detail": "Modules 7-10 cover serving, the gateway, caching, cost math, evals, tracing, security, regulation and data. Module 7 is where senior interviewers separate architects from prototype-builders, so bring numbers: cost per request, p95 latency, cache hit rate."
+      },
+      {
+        "node": "production_build",
+        "title": "Build: tracing, an eval gate and a threat model",
+        "detail": "Add tracing and an eval gate to the RAG system you built in weeks 3-4, then threat-model your agent from weeks 5-7 against OWASP. You harden the two earlier builds instead of starting a third."
+      },
+      {
+        "node": "system_design",
+        "title": "Weeks 10-11: system design practice",
+        "detail": "Do two timed 45-minute designs a week with the 8-step framework, out loud, using the 5 case studies and the patterns catalog. The handbook highlights this phase because system design carries the most weight in AI Architect loops."
+      },
+      {
+        "node": "catalog_milestone",
+        "title": "Milestone: every row of the catalog",
+        "detail": "For every row of the patterns catalog, name a pattern, say when you would use it and give one trade-off. The handbook says that three-part answer signals architect-level thinking."
+      },
+      {
+        "node": "mock_interviews",
+        "title": "Week 12: mock interviews and polish",
+        "detail": "Run three full mock loops, prepare six STAR stories with numbers and re-read the cheat sheet. If you have to compress the plan, weeks 10-12 are the ones to protect."
+      },
+      {
+        "node": "narrative_milestone",
+        "title": "Milestone: narrative and deep-dive rehearsed",
+        "detail": "Rehearse your 30-second narrative and the Agentic SDLC deep-dive until both are smooth. The Agentic SDLC platform is the flagship architecture story the handbook tells you to lead with."
+      }
+    ]
+  },
+  {
+    "id": "design-answer-framework",
+    "title": "8-step answer framework for a design round",
+    "description": "The order in which to answer a system design question in a 45-60 minute round, with the time guidance the handbook gives. Use the same eight steps for every design question.",
+    "sectionIds": [
+      "case-studies",
+      "reference-architecture"
+    ],
+    "steps": [
+      {
+        "node": "question",
+        "title": "One framework for every design question",
+        "detail": "A system design round is 45-60 minutes on a whiteboard. Use the same 8 steps whatever the question is, for example an enterprise knowledge assistant or a multi-agent workflow."
+      },
+      {
+        "node": "clarify",
+        "title": "Step 1: clarify for 5-8 minutes",
+        "detail": "Ask about users, use cases, the success metric, scale (users, QPS, corpus size), latency SLO, budget, data sensitivity and regions. Spend the first 5-8 minutes here: interviewers mark you down for jumping to a vector database in minute one."
+      },
+      {
+        "node": "decide_ai",
+        "title": "Step 2: decide if AI is needed",
+        "detail": "Say whether the problem needs AI at all, and which kind: rules, classical ML, an LLM workflow or an agent. Choose the least autonomy that solves the problem."
+      },
+      {
+        "node": "architecture",
+        "title": "Step 3: draw the high-level architecture",
+        "detail": "Draw the layers: client, gateway, orchestration, retrieval and tools, models, data, observability. The handbook tells you to have this picture on the board in the first 10 minutes of any design round."
+      },
+      {
+        "node": "deep_dive",
+        "title": "Step 4: deep-dive the hardest component",
+        "detail": "Zoom into the layer the question is really about. It is usually retrieval, agent control or serving."
+      },
+      {
+        "node": "evaluation",
+        "title": "Step 5: evaluation plan",
+        "detail": "Say how you will know the system works: an offline golden set, online metrics and a business KPI."
+      },
+      {
+        "node": "security",
+        "title": "Step 6: security and governance",
+        "detail": "Cover access control, injection defence, PII and audit. Every system design answer should include a security pass, because the model is not a security boundary."
+      },
+      {
+        "node": "scale_cost",
+        "title": "Step 7: scale, cost and latency",
+        "detail": "Give back-of-envelope numbers, then cover caching, routing and failure modes. For cost, multiply tokens per request by requests per day by price."
+      },
+      {
+        "node": "rollout",
+        "title": "Step 8: roll-out and evolution",
+        "detail": "Finish with the path from MVP to v2: what you would build first and what you deliberately skip. One of the handbook's ten winning sentences is \"For the MVP I'd deliberately skip X; here's when we'd add it.\""
+      }
+    ]
+  },
+  {
+    "id": "rag-pipeline",
+    "title": "RAG ingestion and query pipelines",
+    "description": "The two pipelines of a RAG system: ingestion builds the index, and the query pipeline searches it to answer a question. Draw it when you are asked to design a RAG system end to end.",
+    "sectionIds": [
+      "module-04"
+    ],
+    "steps": [
+      {
+        "node": "load",
+        "title": "Ingestion: load the documents",
+        "detail": "Ingestion is the first of the two pipelines: load, parse, clean, chunk, enrich metadata, embed, index. It starts by loading the source documents, for example SharePoint, Confluence and Jira in the handbook's knowledge-assistant case."
+      },
+      {
+        "node": "parse",
+        "title": "Parse and clean",
+        "detail": "Parsing has to handle PDFs, tables, scanned documents (with OCR or vision models) and slides, and the parsed text is cleaned before it is chunked. Layout-aware parsing is often the biggest quality lever in the whole system."
+      },
+      {
+        "node": "chunk",
+        "title": "Chunk",
+        "detail": "Split the cleaned text into chunks. A typical start is 300-800 tokens with 10-20% overlap. Parent-child chunking retrieves on small chunks and passes the larger parent as context."
+      },
+      {
+        "node": "enrich",
+        "title": "Enrich metadata",
+        "detail": "Attach metadata to every chunk, including document-level ACLs. The query pipeline uses it later to filter results by permission, tenant or time range."
+      },
+      {
+        "node": "embed",
+        "title": "Embed",
+        "detail": "Turn each chunk into a vector. Weigh dimension against cost and check multilingual and domain fit, because changing the embedding model later means paying to re-embed the corpus."
+      },
+      {
+        "node": "index_store",
+        "title": "The index connects the two pipelines",
+        "detail": "The index step, the last one in ingestion, writes chunks, vectors and metadata into the index. The retrieve step in the query pipeline reads from it. In most production systems it is a hybrid index: BM25 for keywords, IDs and codes, plus dense vectors for meaning."
+      },
+      {
+        "node": "rewrite",
+        "title": "Query: rewrite",
+        "detail": "The query pipeline runs for every question: rewrite, retrieve with permission and metadata pre-filters, rerank, assemble context, generate, cite, validate. Query transformation covers rewriting, multi-query, HyDE and decomposition for multi-hop questions."
+      },
+      {
+        "node": "filter",
+        "title": "Pre-filter on ACLs",
+        "detail": "Enforce access control here, before anything is ranked: the ACLs carried as metadata are a condition inside the search, so only chunks this user may read are candidates. Never do it by asking the model to hide things."
+      },
+      {
+        "node": "retrieve",
+        "title": "Retrieve",
+        "detail": "Search the permitted part of the index with BM25 and dense vectors, then fuse the two result lists with Reciprocal Rank Fusion. BM25 catches exact terms, product codes, names and acronyms that dense models blur."
+      },
+      {
+        "node": "rerank",
+        "title": "Rerank",
+        "detail": "Run a cross-encoder or an LLM reranker over the top 20-100 results and keep the top 3-8. It is usually the cheapest big quality gain. Hybrid search plus a reranker gives the best quality per rupee, for an extra 50-200 ms."
+      },
+      {
+        "node": "generate",
+        "title": "Assemble context and generate",
+        "detail": "Put the 3-8 chunks you kept into the prompt and generate the answer from them. Context is a budget: every token costs money and attention, so you do not pass everything you retrieved."
+      },
+      {
+        "node": "validate",
+        "title": "Cite and validate",
+        "detail": "The answer cites the sources it used and is validated before it goes back to the user. The handbook's one-line rule for data is that every answer is traceable to a source."
+      }
+    ]
+  },
+  {
+    "id": "rag-debugging",
+    "title": "Debugging wrong RAG answers",
+    "description": "A decision flow that finds whether a wrong answer comes from ingestion, retrieval or generation. Use it when you are asked \"Your RAG answers are wrong. How do you debug?\"",
+    "sectionIds": [
+      "module-04",
+      "module-08"
+    ],
+    "steps": [
+      {
+        "node": "wrong_answers",
+        "title": "Start from the wrong answers",
+        "detail": "Collect the questions the system answered wrongly. Do not swap the model yet: the handbook's rule for retrieval is to fix retrieval before blaming the model."
+      },
+      {
+        "node": "separate",
+        "title": "Separate retrieval from generation",
+        "detail": "For each failing question, look at two things separately: the context that was retrieved, and the answer generated from it. The fix is different depending on which half failed."
+      },
+      {
+        "node": "retrieval_check",
+        "title": "Check retrieval first",
+        "detail": "Measure recall@k and context relevance: did the chunks that hold the answer come back in the top k, and are the retrieved chunks about the question? Module 8 lists the same pair as context precision and recall."
+      },
+      {
+        "node": "inspect_chunks",
+        "title": "Retrieval failed: inspect parsing and chunks",
+        "detail": "Open the parsed text and the chunks of the source document. Look hardest at tables, scanned pages and slides: tables in PDFs are a named watch-out, and layout-aware parsing is often the biggest quality lever."
+      },
+      {
+        "node": "chunk_check",
+        "title": "Is the answer in a usable chunk?",
+        "detail": "Look for the passage that answers the question. It may be missing, garbled by the parser, or split so that no single chunk carries it."
+      },
+      {
+        "node": "fix_ingestion",
+        "title": "No: fix parsing and chunking",
+        "detail": "Fix the parser for that document type or change the chunking. Start from 300-800 tokens with 10-20% overlap and run experiments on retrieval metrics. Parent-child chunking decouples retrieval size from context size."
+      },
+      {
+        "node": "fix_retrieval",
+        "title": "Yes: fix retrieval",
+        "detail": "The chunk exists but search did not return it. Add BM25 next to dense vectors for exact terms, codes and names, and rerank the top 20-100. Hybrid search plus a reranker is the handbook's default before anything fancier."
+      },
+      {
+        "node": "faithfulness_check",
+        "title": "Retrieval is fine: check faithfulness",
+        "detail": "Now look at generation. Faithfulness, also called groundedness, asks whether the answer is supported by the context that was retrieved."
+      },
+      {
+        "node": "fix_generation",
+        "title": "Not faithful: fix generation",
+        "detail": "The right context was there and the answer did not stick to it. Work on the generation half: how the context is assembled, citations to the provided text, and an \"I don't know\" when the context has no answer."
+      },
+      {
+        "node": "answer_check",
+        "title": "Faithful: check relevance and citations",
+        "detail": "The remaining generation metrics are answer relevance and citation correctness. Does the answer address the question that was asked, and do its citations point to the chunks that support it?"
+      },
+      {
+        "node": "golden_set",
+        "title": "Add the case to the golden set",
+        "detail": "Add each failing question, with its expected answer, to the golden set and re-run the set after the fix. A golden set starts at 50-500 cases and grows from production failures, and every change is measured against it."
+      }
+    ]
+  },
+  {
+    "id": "agent-loop",
+    "title": "Agent loop with budgets and an approval gate",
+    "description": "The loop an agent runs (observe, think and plan, act, observe the result) with the checks that bound it: a human approval gate before irreversible actions, and budgets that stop the run. Draw it when you are asked how you bound an agent's autonomy.",
+    "sectionIds": [
+      "module-05"
+    ],
+    "steps": [
+      {
+        "node": "budgets",
+        "title": "Give the run its budgets",
+        "detail": "Before the loop starts, set max steps, max tokens, max cost and a wall-clock timeout. Every agent gets a step, token and cost budget plus a kill switch. Without them, one run can loop forever or burn ₹1 lakh overnight."
+      },
+      {
+        "node": "observe",
+        "title": "Observe",
+        "detail": "The agent loop is observe, think and plan, act, observe the result, then repeat until done or a budget is hit. It starts by taking in the task and the current state."
+      },
+      {
+        "node": "plan",
+        "title": "Think and plan",
+        "detail": "The model chooses the next action. That is the difference from a workflow: a workflow has a fixed code path with LLM steps, an agent lets the model choose the next action in a loop."
+      },
+      {
+        "node": "irreversible_check",
+        "title": "Is the action irreversible?",
+        "detail": "Before the tool call, check in code whether the action is irreversible or high-impact: payments, emails, deletes, deploys. The check sits outside the model because the model is not a security boundary."
+      },
+      {
+        "node": "approval_gate",
+        "title": "Human approval gate",
+        "detail": "An irreversible action waits until a person approves it. You gain safety and pay for it in speed, and the approver needs a UX. The handbook does not say what a rejection does: in this diagram the tool is not called and the rejection is the result the agent observes, so the next attempt still passes the budget check."
+      },
+      {
+        "node": "act",
+        "title": "Act: the tool call",
+        "detail": "The agent calls the tool. Good tools are narrow, typed and idempotent, so a retry after a failure does not repeat the side effect."
+      },
+      {
+        "node": "observe_result",
+        "title": "Observe the result",
+        "detail": "The tool result, or the approver's rejection, goes back to the model for the next round. Verify each step and checkpoint state here: with 95% per-step reliability, a 10-step chain succeeds only about 60% of the time."
+      },
+      {
+        "node": "done_check",
+        "title": "Is the task done?",
+        "detail": "The loop repeats until the task is done or a budget is hit, so ask this after every result. If the task is not done, the run checks its budget before it goes round again."
+      },
+      {
+        "node": "finish",
+        "title": "Done",
+        "detail": "The loop ends and the agent returns its result. Record what the run took: Module 8 lists task success rate, steps per task, and cost and time per task among the agent metrics."
+      },
+      {
+        "node": "budget_check",
+        "title": "Budget hit or loop detected?",
+        "detail": "Compare the run with its stop conditions: max steps, max tokens, max cost, wall-clock timeout and loop detection. Inside the budget, the loop repeats from think and plan. Every way back to planning passes this check, which is what keeps the loop bounded."
+      },
+      {
+        "node": "stop_run",
+        "title": "Stop the run",
+        "detail": "When a budget is hit or a loop is detected, the run stops. A kill switch ends it, alerting tells a person, and per-tenant quotas cap the spend across runs."
+      }
+    ]
+  },
+  {
+    "id": "choose-the-approach",
+    "title": "Choosing rules, classical ML, an LLM workflow or an agent",
+    "description": "A decision flow for step 2 of the design framework: it tries rules, classical ML, an LLM workflow and an agent in that order, least autonomy first, and stops at the first one that solves the problem. Draw it when you are asked when you would not use an LLM, or how you decide between a workflow and an agent.",
+    "sectionIds": [
+      "module-01",
+      "module-05",
+      "case-studies",
+      "patterns-catalog"
+    ],
+    "steps": [
+      {
+        "node": "problem",
+        "title": "Step 2 of the design framework",
+        "detail": "After you clarify requirements, decide if AI is needed and which kind: rules, classical ML, an LLM workflow or an agent. Go through them in that order, from least to most autonomy."
+      },
+      {
+        "node": "rules_check",
+        "title": "Do deterministic rules solve it?",
+        "detail": "Deterministic rules are on the handbook's list of cases where you would not use an LLM. In the customer support case study, a policy engine written in code decides refund eligibility, not the model."
+      },
+      {
+        "node": "rules",
+        "title": "Rules",
+        "detail": "Write the rules as plain code and use no model. The handbook gives the same advice for reliable agents: deterministic code where possible."
+      },
+      {
+        "node": "tabular_check",
+        "title": "Tabular prediction with labelled data?",
+        "detail": "Forecasting, churn and fraud are structured prediction problems. If you have labelled tabular data, the pattern is classical ML first."
+      },
+      {
+        "node": "constraints_check",
+        "title": "Strict latency, explainability or high volume?",
+        "detail": "The handbook gives three more reasons not to use an LLM: strict latency under 50 ms, a regulated decision that needs explainability, and very high volume where cost per call dominates. It does not name the alternative. With rules already ruled out, this diagram sends all three to classical ML, which the handbook credits with lower cost, lower latency and explainability."
+      },
+      {
+        "node": "classical_ml",
+        "title": "Classical ML",
+        "detail": "Gradient-boosted trees such as XGBoost and LightGBM beat LLMs on cost, latency and explainability for tabular data. For high-volume text classification, an embedding plus a classifier is fast and cheap at inference."
+      },
+      {
+        "node": "flowchart_check",
+        "title": "Can you draw the flowchart?",
+        "detail": "The problem needs an LLM, so the choice is now workflow or agent. If you can draw the flowchart, the path is known in advance and a workflow is enough."
+      },
+      {
+        "node": "workflow",
+        "title": "LLM workflow",
+        "detail": "A workflow has a fixed code path with LLM steps, so it is predictable and testable. It is the handbook's default: start with a workflow and only add agent autonomy where the path cannot be known in advance."
+      },
+      {
+        "node": "agent",
+        "title": "Agent",
+        "detail": "Use an agent for open-ended paths, where the model has to choose the next action in a loop. Weigh cost, latency, testability and blast radius first: a single autonomous agent is powerful, and the hardest pattern to bound and test."
+      },
+      {
+        "node": "least_autonomy",
+        "title": "The least autonomy that solves the problem",
+        "detail": "Every branch ends on the same rule: use the least autonomy that solves the problem. The anti-pattern interviewers listen for is an agent for a problem a 5-step workflow solves."
+      }
+    ]
+  },
+  {
+    "id": "safe-release",
+    "title": "Releasing a new model or prompt version safely",
+    "description": "The release path for a prompt, model or retrieval change: offline eval gate, shadow traffic, a 1-5% canary watched on online metrics, then automated rollback or a pinned version. Draw it when you are asked how you release a new model version safely.",
+    "sectionIds": [
+      "module-07",
+      "module-08"
+    ],
+    "steps": [
+      {
+        "node": "new_version",
+        "title": "Version the change as one unit",
+        "detail": "Prompt, model and retrieval config are versioned and released together. A change to any one of the three is a new version and takes the same path."
+      },
+      {
+        "node": "eval_gate",
+        "title": "Offline eval gate",
+        "detail": "Run the golden set in CI/CD and compare the new version with the current one. The gate applies to any prompt, model or retrieval change. It prevents regressions, and the price is maintaining the eval set."
+      },
+      {
+        "node": "no_release",
+        "title": "Fail: no release",
+        "detail": "A version that fails does not ship. The handbook's one-line rule for quality is \"No eval, no release\". Fix the regression and run the evals again."
+      },
+      {
+        "node": "shadow",
+        "title": "Shadow traffic",
+        "detail": "Send real production requests to the new version without showing its answers to users. You see how it behaves on real traffic with no user impact, at double the cost while it runs. Use it for a risky model swap."
+      },
+      {
+        "node": "shadow_check",
+        "title": "Compare with the current version",
+        "detail": "Judge the shadow outputs against the current version's outputs. Pairwise A/B judging is more reliable than absolute scores when you compare two versions."
+      },
+      {
+        "node": "canary",
+        "title": "Canary at 1-5%",
+        "detail": "Give the new version 1-5% of live traffic. If it is worse than the evals and the shadow run suggested, only a small share of users see it."
+      },
+      {
+        "node": "metrics_check",
+        "title": "Watch online metrics",
+        "detail": "Watch the online signals for the canary: thumbs up and down, edits, retries, abandonment, escalation to a human and resolution rate, next to latency and cost."
+      },
+      {
+        "node": "rollback",
+        "title": "Automated rollback",
+        "detail": "If the metrics drop, roll back automatically. Because prompt, model and retrieval config are versioned together, you can be back on the previous version in minutes."
+      },
+      {
+        "node": "pin_version",
+        "title": "Pin the version",
+        "detail": "When the metrics hold, pin the version you released. Pinning stops a vendor's silent model update from changing behaviour, and scheduled eval runs against the production config plus online metric alerts catch it if quality drops later."
+      }
+    ]
+  },
+  {
+    "id": "reference-architecture",
+    "title": "Reference architecture: enterprise GenAI platform",
+    "description": "The handbook's reference picture: five layers from channels down to the data foundation, plus three cross-cutting concerns. Draw it in the first 10 minutes of any design round, then zoom into the layer the question is really about.",
+    "sectionIds": [
+      "reference-architecture"
+    ],
+    "steps": [
+      {
+        "node": "channels",
+        "title": "Channels",
+        "detail": "Requests arrive from web and mobile apps, an embeddable chat widget, an IDE plugin, Slack and Teams, and partner APIs. Whatever the channel, every request passes the gateway."
+      },
+      {
+        "node": "gateway",
+        "title": "AI gateway and policy layer",
+        "detail": "The gateway handles auth and user identity, quotas and rate limits, model routing and failover, response and semantic caching, input and output guardrails, PII redaction, prompt-injection filters and cost tagging per tenant. If a design has no gateway, interviewers will ask why."
+      },
+      {
+        "node": "orchestration",
+        "title": "Orchestration",
+        "detail": "This layer runs the workflows and agents. It holds the prompt registry, context assembly, session and long-term memory, durable state and checkpoints, step and cost budgets, and human approval gates."
+      },
+      {
+        "node": "retrieval",
+        "title": "Capabilities: retrieval",
+        "detail": "Retrieval is a hybrid index plus a reranker, with an ACL pre-filter and citations. This is where permissions are enforced, outside the model."
+      },
+      {
+        "node": "tools",
+        "title": "Capabilities: tools via MCP",
+        "detail": "Tools reach business APIs, SQL and search through MCP. Code execution runs in a sandbox."
+      },
+      {
+        "node": "models",
+        "title": "Capabilities: models",
+        "detail": "The model layer mixes frontier APIs, open-weight models served on vLLM and LoRA adapters. The gateway above it routes each request to one of them."
+      },
+      {
+        "node": "data_foundation",
+        "title": "Data foundation",
+        "detail": "Underneath sit the lakehouse and document stores, ingestion and CDC pipelines, the vector database and embedding versions, the semantic layer and catalogue, lineage from answer to source, and retention and deletion."
+      },
+      {
+        "node": "evaluation",
+        "title": "Cross-cutting: evaluation",
+        "detail": "Evaluation is wired into every layer above: golden sets, LLM judges and an eval gate in CI/CD."
+      },
+      {
+        "node": "observability",
+        "title": "Cross-cutting: observability",
+        "detail": "Observability means traces per call and per tool, with latency, cost and feedback recorded for each."
+      },
+      {
+        "node": "governance",
+        "title": "Cross-cutting: governance",
+        "detail": "Governance covers the model registry, audit logs, risk tiers and red-teaming. Map any case study onto these layers to check you have not skipped evaluation, observability or governance."
+      }
+    ]
+  }
+]

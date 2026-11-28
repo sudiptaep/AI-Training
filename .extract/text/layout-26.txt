@@ -1,0 +1,11 @@
+AI Architect Interview Handbook
+
+  Enterprise GenAI platform · 5 layers + cross-cutting concerns
+
+  The gateway is highlighted because it is where routing, quotas, guardrails and cost
+  tagging live for every team; if a design has no gateway, interviewers will ask why. Map any
+  case study onto these layers to make sure you have not skipped evaluation, observability
+  or governance.
+
+                                                                                                                                                                                                                                                  Page 26 of 34
+

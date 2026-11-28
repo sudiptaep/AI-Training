@@ -1,0 +1,27 @@
+AI Architect Interview Handbook
+
+Category Integration Serving / ops
+Customisation Quality
+Data Classic architecture still applies
+
+Patterns to name
+MCP servers, MCP/tool gateway, A2A delegation, event-driven agents, async job queue
+AI gateway, semantic cache, prompt caching, streaming, batch API, multi-provider failover, multiLoRA, speculative decoding, quantisation
+RAG-first, LoRA per task, distillation, embedding fine-tune, synthetic data
+Eval gate in CI, LLM-as-judge, pairwise A/B, shadow deploy, failure flywheel, end-to-end tracing
+Medallion corpus, CDC index refresh, dual-index migration, semantic layer, lineage
+Strangler fig (migrate legacy to AI gradually), anti-corruption layer, CQRS, saga for multi-step actions, circuit breaker, bulkhead
+
+The one-line rule Standard protocols over bespoke glue
+Measure cost and latency per request, always
+Knowledge → RAG; behaviour → fine-tune
+No eval, no release
+Every answer traceable to a source
+AI systems are distributed systems
+
+Common anti-patterns to call out (interviewers love these):
+Agent for a problem a 5-step workflow solves. Asking the model to enforce permissions ("don't show confidential docs"). Fine-tuning to add facts that change weekly. No eval set, judging quality by "looks good in the demo". One giant prompt with 40 tools attached. Unbounded agent loops with no cost ceiling. Logging full prompts with customer PII and no retention policy. Hard-wiring one vendor's SDK everywhere instead of a gateway or abstraction.
+
+Page 30 of 34
+
+

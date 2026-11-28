@@ -1,0 +1,5 @@
+AI Architect Interview Handbook
+Sources used for current facts in this handbook MCP 2026-07-28 release post Linux Foundation: A2A one-year milestones (Apr 2026) OWASP Top 10 for Agentic Applications Gibson Dunn: EU AI Act Omnibus agreement
+Page 34 of 34
+
+
